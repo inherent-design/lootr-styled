@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -39,10 +40,37 @@ final class SemanticProfilesProbe {
   private java.lang.ref.WeakReference<ClientMeshGraphic> rotatedGraphic =
       new java.lang.ref.WeakReference<>(null);
   private final JsonArray cameraChecks = new JsonArray();
+  private final boolean subjectMatrix;
+  private final JsonArray subjectChecks = new JsonArray();
+  private final JsonArray artworkChecks = new JsonArray();
+  private GraphicCamera appearanceCamera;
+  private int subjectIndex, containerNavigation;
+  private String subjectCapture;
+  private boolean matrixComplete;
+
+  private record SubjectCase(String container, String title, boolean looted, boolean opened) {}
+
+  private static final List<SubjectCase> SUBJECTS =
+      List.of(
+          new SubjectCase("BARREL", "Barrel", false, false),
+          new SubjectCase("BARREL", "Barrel", false, true),
+          new SubjectCase("BARREL", "Barrel", true, true),
+          new SubjectCase("BARREL", "Barrel", true, false),
+          new SubjectCase("CHEST", "Chest", true, false),
+          new SubjectCase("CHEST", "Chest", true, true),
+          new SubjectCase("CHEST", "Chest", false, true),
+          new SubjectCase("CHEST", "Chest", false, false),
+          new SubjectCase("TRAPPED_CHEST", "Trapped chest", false, false),
+          new SubjectCase("TRAPPED_CHEST", "Trapped chest", false, true),
+          new SubjectCase("TRAPPED_CHEST", "Trapped chest", true, true),
+          new SubjectCase("TRAPPED_CHEST", "Trapped chest", true, false));
+
   private java.lang.ref.WeakReference<ClientMeshGraphic> lastGraphic =
       new java.lang.ref.WeakReference<>(null);
 
   SemanticProfilesProbe(Minecraft mc) throws Exception {
+    subjectMatrix =
+        Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-subjects"));
     settings = ClientRuntime.configuration().root().resolve("settings.json");
     originalBytes = Files.readAllBytes(settings);
     original = ClientSettings.parse(originalBytes);
@@ -104,6 +132,7 @@ final class SemanticProfilesProbe {
       case 6 -> {
         if (!candidate().equals(original) || !drawn("DRAFT", original)) return null;
         requireCamera("Appearance replacement");
+        appearanceCamera = expectedCamera;
         capture = new FrameCapture(root);
         next(7);
       }
@@ -169,13 +198,19 @@ final class SemanticProfilesProbe {
       case 14 -> {
         if (!capture.poll(mc, "semantic-audition")) return null;
         captures.add(capture.receipt("semantic-audition"));
-        workflow.close();
-        NativeUi.open(parent);
-        next(15);
+        if (subjectMatrix) {
+          drawBaseline = GraphicDrawAudit.state().rendered();
+          NativeBindings.press(UiProbe.button(root, "Preview current draft"));
+          next(20);
+        } else {
+          workflow.close();
+          NativeUi.open(parent);
+          next(15);
+        }
       }
       case 15 -> {
         if (!drained()) return null;
-        if (SemanticProfileAudit.count() != 4 || workflow.isOpen())
+        if (SemanticProfileAudit.count() != (subjectMatrix ? 18 : 4) || workflow.isOpen())
           throw new IllegalStateException(
               "Unexpected preparation count or live workflow after close");
         next(16);
@@ -198,9 +233,189 @@ final class SemanticProfilesProbe {
         NativeBindings.press(UiProbe.button(root, "Try for Artwork"));
         next(13);
       }
+      case 20 -> {
+        var wanted = SUBJECTS.get(subjectIndex);
+        if (SemanticProfileAudit.count() > 5 + subjectIndex)
+          throw new IllegalStateException("Subject gesture scheduled extra preparations");
+        if (SemanticProfileAudit.count() < 5 + subjectIndex
+            || !SemanticProfileAudit.lastSubject(
+                wanted.container(), wanted.looted(), wanted.opened())
+            || !drawn("DRAFT", original)) return null;
+        var sample = GraphicDrawAudit.lastRendered();
+        if (!sample.camera().equals(expectedCamera))
+          throw new IllegalStateException("Subject change reset the edited camera");
+        var row = new JsonObject();
+        row.addProperty("container", wanted.container());
+        row.addProperty("looted", wanted.looted());
+        row.addProperty("opened", wanted.opened());
+        row.addProperty("inputIndex", SemanticProfileAudit.count() - 1);
+        row.addProperty("drawSequence", sample.sequence());
+        row.addProperty("camera", sample.camera().toString());
+        subjectChecks.add(row);
+        subjectCapture =
+            switch (subjectIndex) {
+              case 1 -> "semantic-subject-barrel-open";
+              case 5 -> "semantic-subject-chest-open";
+              case 9 -> "semantic-subject-trapped-open";
+              default -> null;
+            };
+        if (subjectCapture != null) {
+          capture = new FrameCapture(root);
+          next(21);
+        } else advanceSubject();
+      }
+      case 21 -> {
+        if (!capture.poll(mc, subjectCapture)) return null;
+        captures.add(capture.receipt(subjectCapture));
+        advanceSubject();
+      }
+      case 22 -> {
+        var wanted = SUBJECTS.get(subjectIndex);
+        var list = subjectList();
+        if (!UiProbe.focusControl(root, list) || focusedLeaf() != list)
+          throw new IllegalStateException("Subject list did not receive current native focus");
+        int index = wanted.container().equals("CHEST") ? 1 : 2;
+        if (containerNavigation == 0) {
+          subjectKey(list, "key.keyboard.home");
+          containerNavigation++;
+        } else if (containerNavigation <= index) {
+          subjectKey(list, "key.keyboard.down");
+          containerNavigation++;
+        } else {
+          if (!NativeBindings.narration(list).contains("Container. " + wanted.title())) return null;
+          if (SemanticProfileAudit.count() != 4 + subjectIndex)
+            throw new IllegalStateException("Subject navigation prepared before acceptance");
+          drawBaseline = GraphicDrawAudit.state().rendered();
+          subjectKey(list, "key.keyboard.enter");
+          next(20);
+        }
+      }
+      case 23 -> {
+        if (!pending.isDone()) return null;
+        pending.join();
+        if (!drained()) return null;
+        if (SemanticProfileAudit.count() != 16)
+          throw new IllegalStateException("Home changed matrix preparation count");
+        pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
+        next(24);
+      }
+      case 24 -> {
+        if (!pending.isDone()) return null;
+        pending.join();
+        if (queries().size() != 2) return null;
+        if (workflow.editor(StyleSettingsStore.DEFINITION) != editor
+            || SemanticProfileAudit.count() != 16)
+          throw new IllegalStateException(
+              "Appearance return replaced owner or replayed preparation");
+        expectedCamera = appearanceCamera;
+        queries().get(1).setValue("Vanilla");
+        next(25);
+      }
+      case 25 -> {
+        if (chooseDown("Vanilla", 1)) next(26);
+      }
+      case 26 -> {
+        if (accept("Vanilla", 1)) next(27);
+        else next(25);
+      }
+      case 27 -> {
+        var expected =
+            new ClientSettings(
+                original.enabled(), original.models(), ClientSettings.VANILLA, original.fresh());
+        if (!candidate().equals(expected) || !drawn("DRAFT", expected)) return null;
+        recordArtwork("Vanilla", expected);
+        capture = new FrameCapture(root);
+        next(28);
+      }
+      case 28 -> {
+        if (!capture.poll(mc, "semantic-artwork")) return null;
+        captures.add(capture.receipt("semantic-artwork"));
+        queries().get(1).setValue("Default");
+        next(29);
+      }
+      case 29 -> {
+        if (chooseDown("Default", 1)) next(30);
+      }
+      case 30 -> {
+        if (accept("Default", 1)) next(31);
+        else next(29);
+      }
+      case 31 -> {
+        if (!candidate().equals(original) || !drawn("DRAFT", original)) return null;
+        recordArtwork("Default", original);
+        matrixComplete = true;
+        workflow.close();
+        NativeUi.open(parent);
+        next(15);
+      }
       default -> throw new IllegalStateException("Unknown semantic fixture phase");
     }
     return null;
+  }
+
+  private void advanceSubject() {
+    if (++subjectIndex == SUBJECTS.size()) {
+      navigate(new ClientDestination.Home());
+      next(23);
+      return;
+    }
+    var before = SUBJECTS.get(subjectIndex - 1);
+    var wanted = SUBJECTS.get(subjectIndex);
+    if (!before.container().equals(wanted.container())) {
+      containerNavigation = 0;
+      next(22);
+      return;
+    }
+    String label = before.opened() != wanted.opened() ? "Open" : "Looted";
+    var matches =
+        UiProbe.children(root).stream()
+            .filter(Checkbox.class::isInstance)
+            .map(Checkbox.class::cast)
+            .filter(widget -> widget.getMessage().getString().equals(label))
+            .toList();
+    if (matches.size() != 1)
+      throw new IllegalStateException("Expected one current subject checkbox: " + label);
+    var button = matches.getFirst();
+    drawBaseline = GraphicDrawAudit.state().rendered();
+    if (!button.active
+        || !button.visible
+        || !UiProbe.focusControl(root, button)
+        || focusedLeaf() != button)
+      throw new IllegalStateException("Current native subject toggle refused: " + label);
+    observeGesture("subject-toggle:" + label, button);
+    if (!NativeBindings.activateFocused(root))
+      throw new IllegalStateException("Focused native subject checkbox refused Space: " + label);
+    next(20);
+  }
+
+  private AbstractWidget subjectList() {
+    return UiProbe.children(root).stream()
+        .filter(AbstractWidget.class::isInstance)
+        .map(AbstractWidget.class::cast)
+        .filter(widget -> widget.getMessage().getString().equals("Container"))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  private void subjectKey(AbstractWidget widget, String name) {
+    observeGesture("subject:" + name, widget);
+    if (!NativeBindings.key(root, name))
+      throw new IllegalStateException("Native subject list refused " + name);
+  }
+
+  private void recordArtwork(String choice, ClientSettings expected) {
+    if (!GraphicDrawAudit.lastRendered().camera().equals(expectedCamera))
+      throw new IllegalStateException("Artwork acceptance reset Appearance camera");
+    if (SemanticProfileAudit.count() != (choice.equals("Vanilla") ? 17 : 18))
+      throw new IllegalStateException("Artwork acceptance scheduled extra preparations");
+    var row = new JsonObject();
+    row.addProperty("choice", choice);
+    row.addProperty("models", expected.models().toString());
+    row.addProperty("artwork", expected.artwork().toString());
+    row.addProperty("inputIndex", SemanticProfileAudit.count() - 1);
+    row.addProperty("drawSequence", GraphicDrawAudit.lastRendered().sequence());
+    row.addProperty("camera", expectedCamera.toString());
+    artworkChecks.add(row);
   }
 
   private CompletableFuture<?> pending;
@@ -251,9 +466,14 @@ final class SemanticProfilesProbe {
   }
 
   private boolean chooseDown(String title) {
+    return chooseDown(title, 0);
+  }
+
+  private boolean chooseDown(String title, int index) {
     var lists = profileLists();
-    if (lists.isEmpty() || !lists.getFirst().active) return false;
-    var target = lists.getFirst();
+    if (index >= lists.size()) return false;
+    var target = lists.get(index);
+    if (!target.active || !target.visible) return false;
     if (!UiProbe.focusControl(root, target) || focusedLeaf() != target)
       throw new IllegalStateException("Native list is not the actual dispatched focus leaf");
     observeGesture("down", target);
@@ -263,7 +483,11 @@ final class SemanticProfilesProbe {
   }
 
   private boolean accept(String title) {
-    var target = profileLists().getFirst();
+    return accept(title, 0);
+  }
+
+  private boolean accept(String title, int index) {
+    var target = profileLists().get(index);
     if (focusedLeaf() != target
         || !NativeBindings.narration(target).contains("Available profiles. " + title)) return false;
     observeGesture("enter", target);
@@ -274,11 +498,16 @@ final class SemanticProfilesProbe {
   }
 
   private void observeGesture(String kind, AbstractWidget target) {
-    if (gestures.size() >= 32)
+    if (gestures.size() >= 64)
       throw new IllegalStateException("Semantic gesture observer exceeded bound");
     var row = new JsonObject();
     row.addProperty("stage", stage);
     row.addProperty("gesture", kind);
+    row.addProperty("widgetClass", target.getClass().getName());
+    row.addProperty(
+        "screenClass", NativeBindings.screen(Minecraft.getInstance()).getClass().getName());
+    row.addProperty("active", target.active);
+    row.addProperty("visible", target.visible);
     row.addProperty("x", target.getX());
     row.addProperty("y", target.getY());
     row.addProperty("actualFocusLeaf", focusedLeaf() == target);
@@ -412,6 +641,19 @@ final class SemanticProfilesProbe {
     result.add("captures", captures);
     result.add("gestures", gestures);
     result.add("cameraChecks", cameraChecks);
+    if (subjectMatrix) {
+      var matrix = new JsonObject();
+      matrix.addProperty("complete", matrixComplete);
+      matrix.add("subjects", subjectChecks);
+      matrix.add("artwork", artworkChecks);
+      matrix.addProperty(
+          "camera",
+          subjectChecks.isEmpty()
+              ? ""
+              : subjectChecks.get(0).getAsJsonObject().get("camera").getAsString());
+      result.add("subjectMatrix", matrix);
+    }
+
     if (expectedCamera != null) {
       var sample = GraphicDrawAudit.lastRendered();
       var diagnostic = new JsonObject();

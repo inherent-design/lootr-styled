@@ -15,6 +15,8 @@ abstract class ProviderCostMixin {
       design.inherent.reform.minecraft.client.ClientGraphicWork work,
       CallbackInfoReturnable<?> callback) {
     UiCostAudit.providerEntered();
-    design.inherent.lootr_styled.verification.SemanticProfileAudit.observe(request);
+    design.inherent.lootr_styled.verification.SemanticProfileAudit.observe(
+        request,
+        ((design.inherent.reform.minecraft.client.ClientGraphicProvider<?, ?>) this).subjectType());
   }
 }

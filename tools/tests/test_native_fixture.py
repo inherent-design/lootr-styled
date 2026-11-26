@@ -334,6 +334,59 @@ class NativeFixtureTest(unittest.TestCase):
         native_probe.prepare('neoforge-1_21_1', 'native')
         self.assertFalse(marker.exists())
 
+    def test_semantic_subject_extension_requires_native_scope_and_clears(self):
+        marker = self.fixture / '.lootr-styled-semantic-subjects'
+        with self.assertRaisesRegex(ValueError, 'requires --semantic-profiles'):
+            native_probe.prepare('neoforge-1_21_1', 'native', semantic_subjects=True)
+        for options in (dict(mode='fresh'), dict(mode='native', local_profile=self.root)):
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, 'native baseline'):
+                native_probe.prepare('neoforge-1_21_1', semantic_profiles=True,
+                                     semantic_subjects=True, **options)
+        native_probe.prepare('neoforge-1_21_1', 'native', semantic_profiles=True, semantic_subjects=True)
+        self.assertTrue(marker.is_file())
+        native_probe.prepare('neoforge-1_21_1', 'native', semantic_profiles=True)
+        self.assertFalse(marker.exists())
+
+    def test_semantic_subject_report_requires_all_combinations_draws_and_siblings(self):
+        base = dict(enabled=True, models='lootr_styled:default',
+                    artwork='lootr_styled:default', freshObjects='AUTO')
+        inputs = [dict(basis='DRAFT', **base) for _ in range(4)]
+        subjects = []
+        for container in ('BARREL', 'CHEST', 'TRAPPED_CHEST'):
+            for looted in (False, True):
+                for opened in (False, True):
+                    subject = dict(container=container, looted=looted, opened=opened,
+                                   open=opened if container == 'BARREL' else False,
+                                   lid=0 if container == 'BARREL' else int(opened))
+                    index = len(inputs)
+                    inputs.append(dict(basis='DRAFT', subject=subject, **base))
+                    subjects.append(dict(container=container, looted=looted, opened=opened,
+                                         inputIndex=index, drawSequence=index, camera='edited camera'))
+        artwork = []
+        for choice, identity in (('Vanilla', 'lootr_styled:vanilla'), ('Default', base['artwork'])):
+            index = len(inputs)
+            inputs.append(dict(basis='DRAFT', **{**base, 'artwork':identity}))
+            artwork.append(dict(choice=choice, inputIndex=index, drawSequence=index))
+        value = dict(complete=True, retainedInputBytes=0, retainedOutputBytes=0, nativeBytes=0,
+                     capturedInputs=inputs, subjectMatrix=dict(complete=True, subjects=subjects,
+                                                              artwork=artwork, camera='edited camera'))
+        native_probe.require_semantic_subjects(dict(semanticProfiles=value))
+        bad_cases = []
+        bad = copy.deepcopy(value); bad['subjectMatrix']['subjects'].pop(); bad_cases.append(bad)
+        bad = copy.deepcopy(value); bad['capturedInputs'].append(copy.deepcopy(inputs[-1])); bad_cases.append(bad)
+        bad = copy.deepcopy(value); bad['subjectMatrix']['subjects'][1]['camera']='reset'; bad_cases.append(bad)
+        bad = copy.deepcopy(value); bad['subjectMatrix']['subjects'][1]['drawSequence']=4; bad_cases.append(bad)
+        bad = copy.deepcopy(value); bad['capturedInputs'][5]['subject']=copy.deepcopy(inputs[4]['subject']); bad_cases.append(bad)
+        bad = copy.deepcopy(value); bad['capturedInputs'][4]['models']='lootr_styled:vanilla'; bad_cases.append(bad)
+        bad = copy.deepcopy(value); bad['capturedInputs'][16]['models']='lootr_styled:vanilla'; bad_cases.append(bad)
+        bad = copy.deepcopy(value); bad['capturedInputs'][16]['basis']='AUDITION'; bad_cases.append(bad)
+        bad = copy.deepcopy(value); bad['nativeBytes']=False; bad_cases.append(bad)
+        bad = copy.deepcopy(value); bad['capturedInputs'][4]['subject']['lid']=float('nan'); bad_cases.append(bad)
+        bad = copy.deepcopy(value); bad['subjectMatrix']['complete']=False; bad_cases.append(bad)
+        for index, bad in enumerate(bad_cases):
+            with self.subTest(index=index), self.assertRaises(RuntimeError):
+                native_probe.require_semantic_subjects(dict(semanticProfiles=bad))
+
     def test_production_chooser_scope_is_exclusive_and_cleared(self):
         marker = self.fixture / '.lootr-styled-production-chooser'
         native_probe.prepare('neoforge-1_21_1', 'native', production_chooser=True)

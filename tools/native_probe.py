@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGETS = ('fabric-1_21_1', 'neoforge-1_21_1', 'fabric-26_3', 'neoforge-26_3')
 PREVIEW_SUBJECTS = tuple((c, looted, opened) for c in ('CHEST', 'TRAPPED_CHEST', 'BARREL')
                          for looted in (False, True) for opened in ((False, True) if c == 'BARREL' else (False,)))
-EFFECT_CAPTURES = ('semantic-appearance', 'semantic-audition',
+EFFECT_CAPTURES = ('semantic-artwork', 'semantic-subject-trapped-open', 'semantic-subject-chest-open', 'semantic-subject-barrel-open', 'semantic-appearance', 'semantic-audition',
                    'production-effects-failed', 'production-effects-retried',
                    'production-effects-failed-technical', 'production-effects-failed-hidden',
                    'production-effects-retried-technical', 'production-effects-resources',
@@ -77,7 +77,11 @@ def require_stopped(fixture):
     raise ValueError(f'Fixture process {pid} may still be running; stop it before preparing {fixture}')
 
 
-def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False):
+def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False):
+    if semantic_subjects and not semantic_profiles:
+        raise ValueError('--semantic-subjects requires --semantic-profiles')
+    if semantic_subjects and (mode != 'native' or local_profile is not None):
+        raise ValueError('--semantic-subjects requires the native baseline without a local profile')
     if sum((graphics_only, preview_host, scene, production_shutdown, production_viewport, production_close, production_effects, production_document, production_input, production_chooser, production_operation, production_locale, production_preparation, production_failure, unavailable_home, semantic_profiles)) > 1:
         raise ValueError('Choose one check: --graphics-only, --preview-host, --production-shutdown, --production-viewport, --production-close, --production-effects, --production-document, --production-input, --production-chooser, --production-operation, --production-locale, --production-preparation, --production-failure, --unavailable-home, --semantic-profiles, or --scene')
     if unavailable_home and (mode != 'native' or local_profile):
@@ -220,6 +224,11 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         semantic_marker.write_text('Actual semantic product fields, auditions and native domain preview\n')
     else:
         semantic_marker.unlink(missing_ok=True)
+    subject_marker = fixture / '.lootr-styled-semantic-subjects'
+    if semantic_subjects:
+        subject_marker.write_text('Factored subject matrix and independent Artwork acceptance\n')
+    else:
+        subject_marker.unlink(missing_ok=True)
     chooser_marker = fixture / '.lootr-styled-production-chooser'
     if production_chooser:
         chooser_marker.write_text('Actual reference search/inspection and window reflow without selection or persistence\n')
@@ -1047,6 +1056,55 @@ def require_preview_selection_states(data, fixture):
         raise RuntimeError('Disabled, missing, or recovered preview coverage is incomplete')
 
 
+def require_semantic_subjects(data):
+    value = data.get('semanticProfiles', {})
+    matrix = value.get('subjectMatrix', {})
+    inputs = value.get('capturedInputs', [])
+    subjects = matrix.get('subjects', [])
+    artwork = matrix.get('artwork', [])
+    if (value.get('complete') is not True or matrix.get('complete') is not True
+            or len(inputs) != 18 or len(subjects) != 12 or len(artwork) != 2
+            or any(type(value.get(k)) is not int or value[k] != 0
+                   for k in ('retainedInputBytes', 'retainedOutputBytes', 'nativeBytes'))):
+        raise RuntimeError('Incomplete semantic subject matrix')
+    base = dict(enabled=True, models='lootr_styled:default',
+                artwork='lootr_styled:default', freshObjects='AUTO')
+    wanted = {(c, looted, opened) for c in ('BARREL', 'CHEST', 'TRAPPED_CHEST')
+              for looted in (False, True) for opened in (False, True)}
+    seen = set()
+    previous_draw = -1
+    for index, check in enumerate(subjects):
+        if check.get('inputIndex') != index + 4:
+            raise RuntimeError('Wrong subject preparation index')
+        row = inputs[index + 4]
+        actual = row.get('subject', {})
+        key = (actual.get('container'), actual.get('looted'), actual.get('opened'))
+        lid = actual.get('lid')
+        if (type(actual.get('looted')) is not bool or type(actual.get('open')) is not bool
+                or type(actual.get('opened')) is not bool or type(lid) not in (int, float)
+                or not 0 <= lid <= 1 or key not in wanted or key in seen
+                or actual['opened'] != (actual['open'] if actual['container'] == 'BARREL' else lid > 0)
+                or (actual['container'] != 'BARREL' and lid != (1 if actual['opened'] else 0))
+                or key != (check.get('container'), check.get('looted'), check.get('opened'))
+                or row.get('basis') != 'DRAFT' or any(row.get(k) != v for k, v in base.items())
+                or type(check.get('drawSequence')) is not int or check['drawSequence'] <= previous_draw
+                or not matrix.get('camera') or check.get('camera') != matrix['camera']):
+            raise RuntimeError('Wrong actual subject, complete draft, draw, or camera')
+        seen.add(key)
+        previous_draw = check['drawSequence']
+    if seen != wanted:
+        raise RuntimeError('Missing semantic subject combination')
+    for index, choice in enumerate(('Vanilla', 'Default')):
+        expected = {**base, 'artwork': 'lootr_styled:vanilla' if index == 0 else base['artwork']}
+        row = inputs[index + 16]
+        if (artwork[index].get('choice') != choice or artwork[index].get('inputIndex') != index + 16
+                or row.get('basis') != 'DRAFT' or any(row.get(k) != v for k, v in expected.items())
+                or type(artwork[index].get('drawSequence')) is not int
+                or artwork[index]['drawSequence'] <= previous_draw):
+            raise RuntimeError('Wrong independent Artwork acceptance or sibling draft')
+        previous_draw = artwork[index]['drawSequence']
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', choices=TARGETS, required=True)
@@ -1061,6 +1119,7 @@ def main():
     parser.add_argument('--production-locale', action='store_true', help='Check invalid native input across real language/font reload and restoration')
     parser.add_argument('--production-operation', action='store_true', help='Check running reload/disclosure through actual window reflow, then one real reload')
     parser.add_argument('--semantic-profiles', action='store_true', help='Check semantic inline selection, read-only auditions, actual domain draws and retirement')
+    parser.add_argument('--semantic-subjects', action='store_true', help='Extend semantic profile checks with twelve native subject combinations and independent Artwork acceptance')
     parser.add_argument('--production-chooser', action='store_true', help='Check actual profile search/inspection across real window reflow without choosing')
     parser.add_argument('--production-failure', action='store_true', help='Check actual unsupported tint feedback and explicit healthy preview recovery with an owned local profile')
     parser.add_argument('--production-preparation', action='store_true', help='Check actual task entered-worker cancellation, native reload, hidden return, and late closure')
@@ -1074,7 +1133,7 @@ def main():
     parser.add_argument('--expected-private-sprites', type=int, help='Require an exact local-fixture private sprite count (0..128); default retains the existing minimum-six control')
     parser.add_argument('--reform-repository', type=Path, help='Staged Maven repository for the pinned unpublished re:form candidate')
     args = parser.parse_args()
-    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles)
+    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects)
     chooser_choice = None
     if args.production_chooser and args.local_profile:
         title = json.loads((args.local_profile / 'profile.json').read_text())['title']
@@ -1124,6 +1183,10 @@ def main():
         raise RuntimeError(f'Client did not pass; inspect {fixture.relative_to(ROOT)}/launcher.log and report')
     if args.semantic_profiles and data['semanticProfiles'].get('complete') is not True:
         raise RuntimeError('Semantic profile fixture did not complete')
+    if args.semantic_subjects:
+        require_semantic_subjects(data)
+    elif args.semantic_profiles and 'subjectMatrix' in data['semanticProfiles']:
+        raise RuntimeError('Unexpected semantic subject scope')
     require_runtime_artifacts(data, fixture)
     if data.get('nativeWidgetsComplete') is True:
         require_header_offers(data)
@@ -1193,7 +1256,7 @@ def main():
         require_preview_cleanup_modes(data)
         require_preview_review(data)
         require_preview_selection_states(data, fixture)
-    print(json.dumps({'target': args.target, 'mode': args.mode, 'scope': 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}))
+    print(json.dumps({'target': args.target, 'mode': args.mode, 'scope': 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}))
 
 
 if __name__ == '__main__':
