@@ -408,7 +408,7 @@ class NativeFixtureTest(unittest.TestCase):
         self.assertEqual(b'Preserve consequential report', report.read_bytes())
         self.assertEqual(b'Preserve exact runtime copy', archive.read_bytes())
 
-    def test_semantic_completion_rejects_lost_input_guard_or_private_source(self):
+    def completion_evidence(self):
         names = ('offer does not edit', 'highlight only', 'dismiss retains raw',
                  'explicit acceptance', 'custom raw and selection', 'blur and refocus',
                  'malformed with valid sibling', 'disclosure retains input',
@@ -425,6 +425,10 @@ class NativeFixtureTest(unittest.TestCase):
             rows[i]['sourceGeneration'] = generation
         value = dict(complete=True, sourceRestored=True, sourceReloads=2, initialGeneration='before', observations=rows, providerEntries=0,
                      retainedInputBytes=0, retainedOutputBytes=0, nativeBytes=0)
+        return value
+
+    def test_semantic_completion_rejects_lost_input_guard_or_private_source(self):
+        value = self.completion_evidence()
         native_probe.require_semantic_completion(dict(semanticCompletion=value))
         bad = []
         for index, key, replacement in ((4, 'raw', 'normalized'), (5, 'caret', 0),
@@ -439,6 +443,34 @@ class NativeFixtureTest(unittest.TestCase):
         for case in bad:
             with self.assertRaises(RuntimeError):
                 native_probe.require_semantic_completion(dict(semanticCompletion=case))
+
+    def test_paired_completion_requires_original_scope_and_clears_modifier(self):
+        with self.assertRaisesRegex(ValueError, 'requires --semantic-completion'):
+            native_probe.prepare('neoforge-1_21_1', 'native', semantic_completion_pair=True)
+        fixture, _, _ = native_probe.prepare('neoforge-1_21_1', 'native', semantic_completion=True, semantic_completion_pair=True)
+        marker = fixture / '.lootr-styled-semantic-completion-pair'
+        self.assertTrue(marker.is_file())
+        native_probe.prepare('neoforge-1_21_1', 'native', semantic_completion=True)
+        self.assertFalse(marker.exists())
+
+    def test_paired_completion_refuses_duplicate_fields_foreign_source_and_owner_loss(self):
+        models = dict(self.completion_evidence(), field='models', sameEditor=True, editorIdentityChecks=10)
+        artwork = copy.deepcopy(models)
+        artwork.update(field='artwork', editorIdentityChecks=20, initialGeneration='restored')
+        for row, generation in zip(artwork['observations'][-3:], ('restored', 'withdrawn-artwork', 'restored-artwork')):
+            row['sourceGeneration'] = generation
+        value = dict(complete=True, paired=True, sameEditor=True, roles=[models, artwork], providerEntries=0,
+                     retainedInputBytes=0, retainedOutputBytes=0, nativeBytes=0)
+        native_probe.require_semantic_completion_pair(dict(semanticCompletion=value))
+        for key, replacement in (('field', 'models'), ('sameEditor', False), ('editorIdentityChecks', 10),
+                                 ('initialGeneration', 'foreign')):
+            bad = copy.deepcopy(value); bad['roles'][1][key] = replacement
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                native_probe.require_semantic_completion_pair(dict(semanticCompletion=bad))
+        for key, replacement in (('paired', False), ('complete', False), ('providerEntries', 1)):
+            bad = copy.deepcopy(value); bad[key] = replacement
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                native_probe.require_semantic_completion_pair(dict(semanticCompletion=bad))
 
     def test_semantic_subject_extension_requires_native_scope_and_clears(self):
         marker = self.fixture / '.lootr-styled-semantic-subjects'

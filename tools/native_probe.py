@@ -19,6 +19,10 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGETS = ('fabric-1_21_1', 'neoforge-1_21_1', 'fabric-26_3', 'neoforge-26_3')
 PREVIEW_SUBJECTS = tuple((c, looted, opened) for c in ('CHEST', 'TRAPPED_CHEST', 'BARREL')
                          for looted in (False, True) for opened in ((False, True) if c == 'BARREL' else (False,)))
+COMPLETION_PAIR_CAPTURES = tuple(
+    f'semantic-completion-{field}-{phase}'
+    for field in ('models', 'artwork') for phase in ('offer', 'invalid', 'reopen')
+)
 LAYOUT_CAPTURES = tuple(
     f'semantic-layout-{location}-{size}{suffix}'
     for location in ('appearance', 'profiles')
@@ -36,6 +40,7 @@ CAPTURES = (
     'production-close-ready', 'production-close-decision',
     *EFFECT_CAPTURES,
     *LAYOUT_CAPTURES,
+    *COMPLETION_PAIR_CAPTURES,
     'production-document-conflict', 'production-document-import',
     'production-viewport-narrow', 'production-viewport-returned',
     'production-input-narrow', 'production-input-returned',
@@ -85,7 +90,9 @@ def require_stopped(fixture):
     raise ValueError(f'Fixture process {pid} may still be running; stop it before preparing {fixture}')
 
 
-def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False):
+def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False, semantic_completion_pair=False):
+    if semantic_completion_pair and not semantic_completion:
+        raise ValueError('--semantic-completion-pair requires --semantic-completion')
     if semantic_layout and (not semantic_profiles or semantic_subjects or mode != 'native' or local_profile is not None):
         raise ValueError('--semantic-layout requires native semantic profiles without subject matrix or local profile')
     if semantic_completion and (mode != 'native' or local_profile is not None):
@@ -252,6 +259,11 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         input_marker.unlink(missing_ok=True)
     semantic_marker = fixture / '.lootr-styled-semantic-profiles'
     completion_marker = fixture / '.lootr-styled-semantic-completion'
+    completion_pair_marker = fixture / '.lootr-styled-semantic-completion-pair'
+    if semantic_completion_pair:
+        completion_pair_marker.write_text('Models and Artwork completions on one retained editor\n')
+    else:
+        completion_pair_marker.unlink(missing_ok=True)
     if semantic_completion:
         completion_marker.write_text('Actual consumer ID input/completion and owned source lifecycle\n')
     else:
@@ -1212,6 +1224,27 @@ def require_semantic_completion(data):
         raise RuntimeError('Withdrawn completion source stayed selectable or narrated')
 
 
+def require_semantic_completion_pair(data):
+    value = data.get('semanticCompletion', {})
+    roles = value.get('roles', [])
+    if (value.get('paired') is not True or value.get('complete') is not True
+            or len(roles) != 2 or [r.get('field') for r in roles] != ['models', 'artwork']
+            or any(r.get('sameEditor') is not True or type(r.get('editorIdentityChecks')) is not int
+                   or r['editorIdentityChecks'] <= 0 for r in roles)
+            or roles[1]['editorIdentityChecks'] <= roles[0]['editorIdentityChecks']):
+        raise RuntimeError('Paired completion lost actual retained editor or field coverage')
+    for role in roles:
+        require_semantic_completion(dict(semanticCompletion=role))
+    if roles[1].get('initialGeneration') != roles[0]['observations'][-1].get('sourceGeneration'):
+        raise RuntimeError('Paired completion did not retain its actual restored source')
+    epochs = {row.get('sourceGeneration') for role in roles for row in role['observations'][-3:]}
+    if len(epochs) != 5:
+        raise RuntimeError('Paired completion lacks four actual source reloads')
+    if (value.get('sameEditor') is not True or any(type(value.get(k)) is not int or value[k] != 0
+            for k in ('providerEntries', 'retainedInputBytes', 'retainedOutputBytes', 'nativeBytes'))):
+        raise RuntimeError('Paired completion left preview work or ownership')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', choices=TARGETS, required=True)
@@ -1225,6 +1258,7 @@ def main():
     parser.add_argument('--production-input', action='store_true', help='Check invalid native text and a valid sibling across actual window reflow')
     parser.add_argument('--production-locale', action='store_true', help='Check invalid native input across real language/font reload and restoration')
     parser.add_argument('--production-operation', action='store_true', help='Check running reload/disclosure through actual window reflow, then one real reload')
+    parser.add_argument('--semantic-completion-pair', action='store_true', help='Extend completion checks to Models and Artwork on the same retained editor')
     parser.add_argument('--semantic-completion', action='store_true', help='Check actual ID completion, malformed input and generated-source withdrawal/restoration')
     parser.add_argument('--semantic-profiles', action='store_true', help='Check semantic inline selection, read-only auditions, actual domain draws and retirement')
     parser.add_argument('--semantic-layout', action='store_true', help='Extend semantic profiles with actual height/width reflow and retained camera/query')
@@ -1242,7 +1276,7 @@ def main():
     parser.add_argument('--expected-private-sprites', type=int, help='Require an exact local-fixture private sprite count (0..128); default retains the existing minimum-six control')
     parser.add_argument('--reform-repository', type=Path, help='Staged Maven repository for the pinned unpublished re:form candidate')
     args = parser.parse_args()
-    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout)
+    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout, args.semantic_completion_pair)
     chooser_choice = None
     if args.production_chooser and args.local_profile:
         title = json.loads((args.local_profile / 'profile.json').read_text())['title']
@@ -1293,7 +1327,15 @@ def main():
         raise RuntimeError(f'Client did not pass; inspect {fixture.relative_to(ROOT)}/launcher.log and report')
     if args.semantic_profiles and data['semanticProfiles'].get('complete') is not True:
         raise RuntimeError('Semantic profile fixture did not complete')
-    if args.semantic_completion:
+    if args.semantic_completion_pair:
+        require_semantic_completion_pair(data)
+        for name in COMPLETION_PAIR_CAPTURES:
+            path = fixture / (name + '.png')
+            if not path.is_file() or not path.stat().st_size:
+                raise RuntimeError(f'Paired completion capture missing: {name}')
+    elif args.semantic_completion:
+        if data['semanticCompletion'].get('paired') is True:
+            raise RuntimeError('Unexpected paired completion scope')
         require_semantic_completion(data)
     if args.semantic_layout:
         require_semantic_layout(data)
@@ -1376,7 +1418,7 @@ def main():
         require_preview_cleanup_modes(data)
         require_preview_review(data)
         require_preview_selection_states(data, fixture)
-    print(json.dumps({'target': args.target, 'mode': args.mode, 'scope': 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}))
+    print(json.dumps({'target': args.target, 'mode': args.mode, 'scope': 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}))
 
 
 if __name__ == '__main__':

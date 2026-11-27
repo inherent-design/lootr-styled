@@ -23,7 +23,10 @@ import net.minecraft.client.gui.screens.Screen;
 
 /** Actual consumer completion over the original field; no substituted source or writer. */
 final class SemanticCompletionProbe {
-  private static final FieldPath MODELS = FieldPath.ROOT.field("models");
+  private FieldPath selected = FieldPath.ROOT.field("models");
+  private String caption = "Models";
+  private final boolean paired;
+  private final JsonArray completedRoles = new JsonArray();
   private static final FieldPath ENABLED = FieldPath.ROOT.field("enabled");
   private static final String PREFIX = "lootr_styled:";
   private static final String CUSTOM = "fixture:retained_id";
@@ -36,21 +39,25 @@ final class SemanticCompletionProbe {
   private final byte[] saved, sourceBytes;
   private final BasicFileAttributes attributes;
   private final ClientSettings original;
-  private final JsonArray observations = new JsonArray(), captures = new JsonArray();
+  private JsonArray observations = new JsonArray(), captures = new JsonArray();
   private ClientEditor<ClientSettings> editor;
   private ClientGraphicHost host;
   private CompletableFuture<?> pending;
   private UUID generation;
-  private final UUID initialGeneration;
+  private UUID initialGeneration;
   private int sourceReloads;
   private int stage, ticks;
   private int recoveryNavigation;
   private long blurDraw;
   private boolean reloading, complete;
   private boolean offerCaptured, reopenCaptured;
+  private int editorIdentityChecks;
   private FrameCapture capture;
 
   SemanticCompletionProbe(Minecraft mc) throws Exception {
+    paired =
+        Files.isRegularFile(
+            mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-completion-pair"));
     var directory = ClientRuntime.configuration().root();
     settings = directory.resolve("settings.json");
     saved = Files.readAllBytes(settings);
@@ -84,11 +91,13 @@ final class SemanticCompletionProbe {
       case 0 -> {
         if (!pending.isDone()) return null;
         pending.join();
-        editor = workflow.editor(StyleSettingsStore.DEFINITION);
+        var actual = workflow.editor(StyleSettingsStore.DEFINITION);
+        require(editor == null || actual == editor, "Completion role change replaced the editor");
+        editor = actual;
         host =
             workflow.graphics(
                 new GraphicLimits(16L << 20, 32L << 20, 16L << 20, 256, 128L << 20), 1);
-        NativeBindings.press(UiProbe.button(root, "Show Models ID"));
+        NativeBindings.press(UiProbe.button(root, "Show " + caption + " ID"));
         next(1);
       }
       case 1 -> {
@@ -100,12 +109,12 @@ final class SemanticCompletionProbe {
         if (!readyOffer()) return null;
         if (!offerCaptured) {
           if (capture == null) capture = new FrameCapture(root);
-          if (!capture.poll(mc, "semantic-completion-offer")) return null;
-          captures.add(capture.receipt("semantic-completion-offer"));
+          if (!capture.poll(mc, captureName("offer"))) return null;
+          captures.add(capture.receipt(captureName("offer")));
           offerCaptured = true;
           capture = null;
         }
-        if (!raw(MODELS).equals(PREFIX)) return null;
+        if (!raw(selected).equals(PREFIX)) return null;
         observe("offer does not edit");
         key("key.keyboard.down");
         next(3);
@@ -140,8 +149,8 @@ final class SemanticCompletionProbe {
         next(6);
       }
       case 6 -> {
-        if (!raw(MODELS).equals(original.models().toString())
-            || !input().getValue().equals(original.models().toString())) return null;
+        if (!raw(selected).equals(selectedOriginalId())
+            || !input().getValue().equals(selectedOriginalId())) return null;
         require(
             input().getCursorPosition() == input().getValue().length()
                 && input().getHighlighted().isEmpty(),
@@ -154,7 +163,7 @@ final class SemanticCompletionProbe {
       }
       case 7 -> {
         if (!narration().contains("No suggestions. You can keep this ID.")) return null;
-        require(raw(MODELS).equals(CUSTOM), "Custom ID was normalized or removed");
+        require(raw(selected).equals(CUSTOM), "Custom ID was normalized or removed");
         require(
             input().getCursorPosition() == 7
                 && input().getHighlighted().equals(CUSTOM.substring(2, 7)),
@@ -191,7 +200,7 @@ final class SemanticCompletionProbe {
         next(9);
       }
       case 9 -> {
-        if (!raw(MODELS).equals("bad id")) return null;
+        if (!raw(selected).equals("bad id")) return null;
         if (saveButton().isEmpty()) return null;
         require(
             !editor.canSubmit() && !UiProbe.button(root, "Save settings").active,
@@ -206,7 +215,7 @@ final class SemanticCompletionProbe {
         if (!raw(ENABLED).equals(Boolean.toString(!original.enabled()))) return null;
         if (saveButton().isEmpty()) return null;
         require(
-            raw(MODELS).equals("bad id") && !editor.canSubmit(),
+            raw(selected).equals("bad id") && !editor.canSubmit(),
             "Valid sibling lost malformed input or guard");
         if (!focusInput()) return null;
         observe("malformed with valid sibling");
@@ -214,23 +223,23 @@ final class SemanticCompletionProbe {
         next(11);
       }
       case 11 -> {
-        if (!capture.poll(mc, "semantic-completion-invalid")) return null;
-        captures.add(capture.receipt("semantic-completion-invalid"));
-        NativeBindings.press(UiProbe.button(root, "Hide Models ID"));
+        if (!capture.poll(mc, captureName("invalid"))) return null;
+        captures.add(capture.receipt(captureName("invalid")));
+        NativeBindings.press(UiProbe.button(root, "Hide " + caption + " ID"));
         next(12);
       }
       case 12 -> {
         require(
-            raw(MODELS).equals("bad id") && !editor.canSubmit(),
+            raw(selected).equals("bad id") && !editor.canSubmit(),
             "Hidden malformed ID was repaired implicitly");
-        NativeBindings.press(UiProbe.button(root, "Show Models ID"));
+        NativeBindings.press(UiProbe.button(root, "Show " + caption + " ID"));
         capture = new FrameCapture(root);
         next(13);
       }
       case 13 -> {
         if (!reopenCaptured) {
-          if (!capture.poll(mc, "semantic-completion-reopen")) return null;
-          captures.add(capture.receipt("semantic-completion-reopen"));
+          if (!capture.poll(mc, captureName("reopen"))) return null;
+          captures.add(capture.receipt(captureName("reopen")));
           reopenCaptured = true;
         }
         if (!focusInput()) return null;
@@ -255,7 +264,7 @@ final class SemanticCompletionProbe {
         next(16);
       }
       case 16 -> {
-        if (!raw(MODELS).equals(original.models().toString())) return null;
+        if (!raw(selected).equals(selectedOriginalId())) return null;
         NativeBindings.press((AbstractButton) editor.form().fieldControl(ENABLED).orElseThrow());
         next(17);
       }
@@ -295,7 +304,7 @@ final class SemanticCompletionProbe {
       }
       case 21 -> {
         require(
-            input().getValue().equals(SOURCE_QUERY) && raw(MODELS).equals(SOURCE_QUERY),
+            input().getValue().equals(SOURCE_QUERY) && raw(selected).equals(SOURCE_QUERY),
             "Stale source acceptance changed raw ID");
         if (narration().contains(SOURCE_TITLE)
             || root.getNarrationMessage().getString().contains(SOURCE_TITLE)) return null;
@@ -335,7 +344,7 @@ final class SemanticCompletionProbe {
         }
         require(input().getValue().equals(SOURCE_QUERY), "Source restoration edited raw ID");
         observe("explicit recovery after source restoration");
-        input().setValue(original.models().toString());
+        input().setValue(selectedOriginalId());
         next(24);
       }
       case 24 -> {
@@ -355,9 +364,26 @@ final class SemanticCompletionProbe {
             Arrays.equals(sourceBytes, Files.readAllBytes(source.resolve("profile.json")))
                 && !Files.exists(retired),
             "Generated source not restored");
-        workflow.close();
-        NativeUi.open(parent);
-        next(25);
+        if (paired && caption.equals("Models")) {
+          complete = true;
+          completedRoles.add(roleReport().deepCopy());
+          complete = false;
+          selected = FieldPath.ROOT.field("artwork");
+          caption = "Artwork";
+          observations = new JsonArray();
+          captures = new JsonArray();
+          initialGeneration = generation;
+          sourceReloads = 0;
+          recoveryNavigation = 0;
+          offerCaptured = false;
+          reopenCaptured = false;
+          capture = null;
+          next(0);
+        } else {
+          workflow.close();
+          NativeUi.open(parent);
+          next(25);
+        }
       }
       case 25 -> {
         if (host.retainedInput().bytes() != 0
@@ -365,6 +391,7 @@ final class SemanticCompletionProbe {
             || host.nativeOwnership().bytes() != 0) return null;
         require(!workflow.isOpen(), "Completion workflow remains open");
         complete = true;
+        if (paired) completedRoles.add(roleReport().deepCopy());
         return report();
       }
       default -> throw new IllegalStateException("Unknown completion phase");
@@ -383,19 +410,43 @@ final class SemanticCompletionProbe {
         reloading || generation().equals(generation),
         "Completion changed resources without explicit reload");
     require(SemanticProfileAudit.count() == 0, "Unactivated ID interaction prepared a preview");
-    if (editor != null && workflow.isOpen())
+    if (editor != null && workflow.isOpen()) {
       require(
-          raw(FieldPath.ROOT.field("artwork")).equals(original.artwork().toString())
+          workflow.editor(StyleSettingsStore.DEFINITION) == editor,
+          "Completion replaced its retained editor");
+      editorIdentityChecks++;
+      require(
+          raw(otherField()).equals(otherOriginalId())
               && raw(FieldPath.ROOT.field("freshObjects")).equals(original.fresh().name()),
           "Completion changed an unrelated sibling");
+    }
+  }
+
+  private String selectedOriginalId() {
+    return caption.equals("Models") ? original.models().toString() : original.artwork().toString();
+  }
+
+  private FieldPath otherField() {
+    return FieldPath.ROOT.field(caption.equals("Models") ? "artwork" : "models");
+  }
+
+  private String otherOriginalId() {
+    return caption.equals("Models") ? original.artwork().toString() : original.models().toString();
+  }
+
+  private String captureName(String suffix) {
+    return "semantic-completion"
+        + (paired ? "-" + caption.toLowerCase(java.util.Locale.ROOT) : "")
+        + "-"
+        + suffix;
   }
 
   private EditBox input() {
-    return (EditBox) editor.form().fieldControl(MODELS).orElseThrow();
+    return (EditBox) editor.form().fieldControl(selected).orElseThrow();
   }
 
   private boolean focusInput() {
-    if (!(editor.form().fieldControl(MODELS).orElse(null) instanceof EditBox widget)
+    if (!(editor.form().fieldControl(selected).orElse(null) instanceof EditBox widget)
         || !widget.active
         || !widget.visible) return false;
     var ancestor =
@@ -462,7 +513,7 @@ final class SemanticCompletionProbe {
     item.addProperty("stage", stage);
     item.addProperty("sourceGeneration", generation.toString());
     item.addProperty("raw", input().getValue());
-    item.addProperty("draft", raw(MODELS));
+    item.addProperty("draft", raw(selected));
     item.addProperty("caret", input().getCursorPosition());
     item.addProperty("highlighted", input().getHighlighted());
     item.addProperty("focused", UiProbe.focusedPath(root, input()));
@@ -474,7 +525,19 @@ final class SemanticCompletionProbe {
   }
 
   JsonObject report() {
+    var out = roleReport();
+    if (paired) {
+      out.addProperty("paired", true);
+      out.add("roles", completedRoles);
+    }
+    return out;
+  }
+
+  private JsonObject roleReport() {
     var out = new JsonObject();
+    out.addProperty("field", caption.toLowerCase(java.util.Locale.ROOT));
+    out.addProperty("sameEditor", editorIdentityChecks > 0);
+    out.addProperty("editorIdentityChecks", editorIdentityChecks);
     out.addProperty("stage", stage);
     out.addProperty("complete", complete);
     out.add("observations", observations);
@@ -485,8 +548,8 @@ final class SemanticCompletionProbe {
     var disclosure = new JsonArray();
     for (var node : UiProbe.children(root))
       if (node instanceof Button button
-          && (button.getMessage().getString().equals("Show Models ID")
-              || button.getMessage().getString().equals("Hide Models ID")))
+          && (button.getMessage().getString().equals("Show " + caption + " ID")
+              || button.getMessage().getString().equals("Hide " + caption + " ID")))
         disclosure.add(button.getMessage().getString());
     out.add("manualDisclosure", disclosure);
     out.addProperty(
@@ -499,11 +562,11 @@ final class SemanticCompletionProbe {
     }
     if (workflow.isOpen()
         && editor != null
-        && editor.form().fieldControl(MODELS).orElse(null) instanceof EditBox widget) {
+        && editor.form().fieldControl(selected).orElse(null) instanceof EditBox widget) {
       var current = new JsonObject();
       current.addProperty("class", widget.getClass().getName());
       current.addProperty("raw", widget.getValue());
-      current.addProperty("draft", raw(MODELS));
+      current.addProperty("draft", raw(selected));
       current.addProperty("caret", widget.getCursorPosition());
       current.addProperty("highlighted", widget.getHighlighted());
       current.addProperty("active", widget.active);
