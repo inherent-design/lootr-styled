@@ -16,7 +16,10 @@
     "CatalogueCostMixin",
     "SettingsReadMixin",
     "ProductionRequestMixin",
-    "ProductionWorkerMixin"
+    "ProductionWorkerMixin",
+    "ProfileActionsIdentityMixin",
+    "ProfileActionsMixin",
+    "ProfileSearchMixin"
   ],
   "injectors": {
     "defaultRequire": 1

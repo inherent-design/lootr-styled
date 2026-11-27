@@ -18,6 +18,78 @@ import native_probe
 
 
 class NativeFixtureTest(unittest.TestCase):
+    def test_search_fixture_preserves_changed_catalogue_before_clearing_evidence(self):
+        for options in ({'mode': 'fresh'}, {'mode': 'native', 'local_profile': Path('foreign')},
+                        {'mode': 'native', 'semantic_completion': True}):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                native_probe.prepare('neoforge-1_21_1', semantic_search=True, **options)
+        fixture, _, command = native_probe.prepare('neoforge-1_21_1', 'native', semantic_search=True)
+        self.assertEqual(self.fixture.with_name('native-search2'), fixture)
+        self.assertIn('-PsearchProbe=true', command)
+        sources = list((fixture / 'config/lootr_styled').glob('search_fixture_*/profile.json'))
+        self.assertEqual(63, len(sources))
+        report = fixture / 'lootr-styled-probe-report.json'
+        report.write_bytes(b'Keep causal evidence')
+        source = sources[0]
+        original = source.read_bytes()
+        source.write_bytes(b'User-modified owned fixture')
+        with self.assertRaisesRegex(ValueError, 'Preserve unexpected search source'):
+            native_probe.prepare('neoforge-1_21_1', 'native', semantic_search=True)
+        self.assertEqual(b'Keep causal evidence', report.read_bytes())
+        self.assertEqual(b'User-modified owned fixture', source.read_bytes())
+        source.write_bytes(original)
+        source.unlink()
+        source.symlink_to(sources[1])
+        with self.assertRaisesRegex(ValueError, 'Preserve unexpected search source'):
+            native_probe.prepare('neoforge-1_21_1', 'native', semantic_search=True)
+        self.assertEqual(b'Keep causal evidence', report.read_bytes())
+
+    def test_search_evidence_refuses_early_debounce_unpaged_and_stale_results(self):
+        kinds = ('debounced-latest', 'paged-final', 'enter-flush', 'latest-explicit', 'resolved-empty', 'reset')
+        titles = ('', 'Search fixture 062', 'Vanilla (Inherited)', 'Available profiles. Default', 'No choices in this window', '')
+        rows = [dict(kind=k, elapsedNanos=250_000_000 if i == 0 else 10_000_000,
+                     sameEditor=True, providerCount=0, listNarration=title)
+                for i, (k, title) in enumerate(zip(kinds, titles))]
+        def event(kind, text, **kw):
+            return dict(kind=kind, filter=text, match='TEXT', nanos=1, **kw)
+        keys = ['lootr_styled:default', 'lootr_styled:vanilla', 'lootr_styled_local:default'] + [f'lootr_styled_local:search_fixture_{i:03d}' for i in range(63)]
+        pages = [event('backendReturn', '', offset=offset, next=offset == 0,
+                       exhausted=offset != 0, snapshot='actual', availability='READY',
+                       choices=[dict(key=key) for key in keys[offset:offset+64]])
+                 for offset in (0, 64)]
+        for page in pages:
+            page['nanos'] = page['offset'] + 2
+        events = pages + [event('submit', 'Search fixture 0')] + [event('submit', text) for text in ('Vanilla', 'Search fixture 06', 'Default', 'zzzz_no_profile')]
+        events.append(event('backendReturn', 'zzzz_no_profile', choices=[], next=False, exhausted=True, availability='READY'))
+        edits = [dict(text=text, beforeNanos=100, afterNanos=200, focused=True, caret=len(text), highlighted='')
+                 for text in ('Search', 'Search fixture', 'Search fixture 0', '', 'Vanilla', 'Search fixture 06', 'Default', 'zzzz_no_profile', '')]
+        for e in events:
+            if e['kind'] == 'submit':
+                e['nanos'] = 250_000_100 if e['filter'] == 'Search fixture 0' else 10_000_100
+        frames = [dict(name=name, expectedRootDrawn=True,
+                       expectedScreen='design.inherent.reform.minecraft.client.ClientEditingWorkflow$Overview',
+                       baselineRootDraw=1, requestedRootDraw=5, requestedLoop=6, completedLoop=7)
+                  for name in native_probe.SEARCH_CAPTURES]
+        value = dict(complete=True, catalogueProfiles=66, generatedProfiles=63, debounceNanos=200_000_000, identityChecks=10,
+                     providerCount=0, retainedInputBytes=0, retainedOutputBytes=0, nativeBytes=0,
+                     observations=rows, events=events, captures=frames, edits=edits, pagingStartNanos=1, pagingEndNanos=100,
+                     navigation=[dict(key=key, active=True, visible=True, actualFocusLeaf=True, handled=True)
+                                 for key in ('key.keyboard.home', 'key.keyboard.end')])
+        native_probe.require_semantic_search(dict(semanticSearch=value))
+        for mutate in (lambda v: v['observations'][0].update(elapsedNanos=1),
+                       lambda v: v['observations'][2].update(elapsedNanos=200_000_000),
+                       lambda v: v['observations'][3].update(listNarration='Available profiles. Old result'),
+                       lambda v: v['events'][1].update(offset=0),
+                       lambda v: v['events'][1]['choices'].pop(),
+                       lambda v: v['events'].append(event('submit', 'Search')),
+                       lambda v: v.update(providerCount=1),
+                       lambda v: v['navigation'][0].update(active=False),
+                       lambda v: v['navigation'][0].update(actualFocusLeaf=False)):
+            bad = copy.deepcopy(value)
+            mutate(bad)
+            with self.assertRaises(RuntimeError):
+                native_probe.require_semantic_search(dict(semanticSearch=bad))
+
     def test_layout_modifier_requires_isolated_native_semantic_scope(self):
         for options in ({}, {'semantic_profiles': True, 'semantic_subjects': True},
                         {'semantic_profiles': True, 'local_profile': Path('foreign')}):
