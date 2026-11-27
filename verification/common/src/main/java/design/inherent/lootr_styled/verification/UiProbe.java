@@ -1961,9 +1961,9 @@ final class UiProbe {
         .orElseThrow(() -> new IllegalStateException("The production preview subject is missing"));
   }
 
-  static List<GuiEventListener> children(Screen screen) {
+  static List<GuiEventListener> children(ContainerEventHandler parent) {
     var output = new ArrayList<GuiEventListener>();
-    var pending = new ArrayList<GuiEventListener>(screen.children());
+    var pending = new ArrayList<GuiEventListener>(parent.children());
     var seen =
         java.util.Collections.newSetFromMap(
             new java.util.IdentityHashMap<GuiEventListener, Boolean>());

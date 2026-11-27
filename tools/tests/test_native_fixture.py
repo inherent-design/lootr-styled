@@ -334,6 +334,74 @@ class NativeFixtureTest(unittest.TestCase):
         native_probe.prepare('neoforge-1_21_1', 'native')
         self.assertFalse(marker.exists())
 
+    def test_semantic_completion_has_isolated_source_and_refuses_unreconciled_retirement(self):
+        for options in ({'mode': 'fresh'}, {'mode': 'native', 'semantic_profiles': True}):
+            with self.assertRaises(ValueError):
+                native_probe.prepare('neoforge-1_21_1', semantic_completion=True, **options)
+        fixture, _, command = native_probe.prepare('neoforge-1_21_1', 'native', semantic_completion=True)
+        self.assertEqual(self.fixture.with_name('native-completion'), fixture)
+        self.assertIn('-PcompletionProbe=true', command)
+        self.assertTrue((fixture / '.lootr-styled-semantic-completion').is_file())
+        source = fixture / 'config/lootr_styled/completion_fixture/profile.json'
+        self.assertEqual({'format': 1, 'title': 'Completion source marker'}, json.loads(source.read_text()))
+        self.assertEqual('Preserve running client input', self.settings.read_text())
+        expected = source.read_bytes()
+        report = fixture / 'lootr-styled-probe-report.json'
+        report.write_bytes(b'Preserve consequential report')
+        runtime = fixture / 'runtime-artifacts'
+        runtime.mkdir()
+        archive = runtime / 'previous.jar'
+        archive.write_bytes(b'Preserve exact runtime copy')
+        source.write_bytes(b'{"format":1,"title":"Preserve changed source"}')
+        with self.assertRaisesRegex(ValueError, 'Preserve unexpected'):
+            native_probe.prepare('neoforge-1_21_1', 'native', semantic_completion=True)
+        self.assertIn(b'Preserve changed source', source.read_bytes())
+        self.assertEqual(b'Preserve consequential report', report.read_bytes())
+        self.assertEqual(b'Preserve exact runtime copy', archive.read_bytes())
+        source.write_bytes(expected)
+        held = source.parent.with_name('completion_fixture.retired')
+        source.parent.rename(held)
+        settings = source.parent.parent / 'settings.json'
+        before = settings.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'Retain and reconcile'):
+            native_probe.prepare('neoforge-1_21_1', 'native', semantic_completion=True)
+        self.assertEqual(before, settings.read_bytes())
+        self.assertTrue((held / 'profile.json').is_file())
+        self.assertEqual(b'Preserve consequential report', report.read_bytes())
+        self.assertEqual(b'Preserve exact runtime copy', archive.read_bytes())
+
+    def test_semantic_completion_rejects_lost_input_guard_or_private_source(self):
+        names = ('offer does not edit', 'highlight only', 'dismiss retains raw',
+                 'explicit acceptance', 'custom raw and selection', 'blur and refocus',
+                 'malformed with valid sibling', 'disclosure retains input',
+                 'repair restores complete draft', 'source offer before withdrawal',
+                 'withdrawn source cannot accept or narrate old offer',
+                 'explicit recovery after source restoration')
+        rows = [dict(check=name) for name in names]
+        for i in (4, 5):
+            rows[i].update(raw='fixture:retained_id', draft='fixture:retained_id', caret=7, highlighted='xture')
+        for i in (6, 7):
+            rows[i].update(raw='bad id', draft='bad id', caret=3, highlighted='ad', canSubmit=False, saveActive=False)
+        rows[10].update(raw='lootr_styled_local:completion_f', draft='lootr_styled_local:completion_f', inputNarration='', rootNarration='')
+        for i, generation in zip((9, 10, 11), ('before', 'withdrawn', 'restored')):
+            rows[i]['sourceGeneration'] = generation
+        value = dict(complete=True, sourceRestored=True, sourceReloads=2, initialGeneration='before', observations=rows, providerEntries=0,
+                     retainedInputBytes=0, retainedOutputBytes=0, nativeBytes=0)
+        native_probe.require_semantic_completion(dict(semanticCompletion=value))
+        bad = []
+        for index, key, replacement in ((4, 'raw', 'normalized'), (5, 'caret', 0),
+                                        (6, 'saveActive', True), (7, 'highlighted', ''),
+                                        (10, 'rootNarration', 'Completion source marker'),
+                                        (10, 'raw', 'lootr_styled_local:completion_fixture')):
+            copy_value = copy.deepcopy(value)
+            copy_value['observations'][index][key] = replacement
+            bad.append(copy_value)
+        for key, replacement in (('complete', False), ('sourceRestored', False), ('providerEntries', 1), ('nativeBytes', False), ('sourceReloads', 1), ('initialGeneration', 'wrong')):
+            copy_value = copy.deepcopy(value); copy_value[key] = replacement; bad.append(copy_value)
+        for case in bad:
+            with self.assertRaises(RuntimeError):
+                native_probe.require_semantic_completion(dict(semanticCompletion=case))
+
     def test_semantic_subject_extension_requires_native_scope_and_clears(self):
         marker = self.fixture / '.lootr-styled-semantic-subjects'
         with self.assertRaisesRegex(ValueError, 'requires --semantic-profiles'):
