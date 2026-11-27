@@ -18,6 +18,44 @@ import native_probe
 
 
 class NativeFixtureTest(unittest.TestCase):
+    def test_layout_modifier_requires_isolated_native_semantic_scope(self):
+        for options in ({}, {'semantic_profiles': True, 'semantic_subjects': True},
+                        {'semantic_profiles': True, 'local_profile': Path('foreign')}):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                native_probe.prepare('neoforge-1_21_1', 'native', semantic_layout=True, **options)
+        native_probe.prepare('neoforge-1_21_1', 'native', semantic_profiles=True, semantic_layout=True)
+        marker = self.fixture / '.lootr-styled-semantic-layout'
+        self.assertTrue(marker.is_file())
+        native_probe.prepare('neoforge-1_21_1', 'native', semantic_profiles=True)
+        self.assertFalse(marker.exists())
+
+    def test_layout_receipt_refuses_missing_reflow_and_false_retention(self):
+        value = dict(complete=True, capturedInputs=[{}] * 4, retainedInputBytes=0,
+                     retainedOutputBytes=0, nativeBytes=0, layouts=[])
+        for location, count in (('appearance', 2), ('profiles', 4)):
+            rows = []
+            for index, name in enumerate(('wide', 'short', 'height-return', 'narrow', 'width-return', 'original')):
+                rows.append(dict(name=name, preparations=count, focused=True, sameControls=True,
+                                 sameGraphic=True, caret=2, highlighted='De', camera='edited',
+                                 viewportFocused=True, viewportFullyVisible=True,
+                                 previewDrawBaseline=8, previewDrawSequence=10,
+                                 adjacent=index not in (1, 3), viewport=dict(height=220),
+                                 capture=dict(name=f'semantic-layout-{location}-{name}',
+                                              expectedRootDrawn=True,
+                                              expectedScreen='design.inherent.reform.minecraft.client.ClientEditingWorkflow$Overview',
+                                              baselineRootDraw=1, requestedRootDraw=5,
+                                              requestedLoop=6, completedLoop=7)))
+                rows[-1]['previewCapture'] = dict(rows[-1]['capture'], name=f'semantic-layout-{location}-{name}-viewport')
+            value['layouts'].append(dict(location=location, preparations=count, complete=True, samples=rows))
+        native_probe.require_semantic_layout(dict(semanticProfiles=value))
+        for key, replacement in (('adjacent', True), ('sameControls', False), ('sameGraphic', False),
+                                 ('preparations', 3), ('focused', False), ('caret', 0),
+                                 ('viewportFullyVisible', False), ('previewDrawSequence', 8)):
+            bad = copy.deepcopy(value)
+            bad['layouts'][0]['samples'][1][key] = replacement
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                native_probe.require_semantic_layout(dict(semanticProfiles=bad))
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

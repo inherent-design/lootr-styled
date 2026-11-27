@@ -32,6 +32,7 @@ final class StyleProfileViews {
 
   private static final StyleGraphicSubject INITIAL_SUBJECT =
       new StyleGraphicSubject(StyleGraphicSubject.Container.BARREL, false, false, 0);
+  private static final UiLayout.Offer PREVIEW_HEIGHT = new UiLayout.Offer(96, 220, 320, 1, 1);
 
   private StyleProfileViews() {}
 
@@ -45,13 +46,14 @@ final class StyleProfileViews {
     return Views.column(
         "appearance-profiles",
         List.of(
-            Views.row(
+            Views.browser(
                 "selectors",
-                new UiLayout.Row(12, 12),
+                12,
+                12,
                 List.of(
                     frame("models", inline(scope, parts, models, MODELS, "Models")),
                     frame("artwork", inline(scope, parts, artwork, ARTWORK, "Artwork")))),
-            preview.content()));
+            preview.content(PREVIEW_HEIGHT)));
   }
 
   static ViewSpec profiles(
@@ -112,10 +114,13 @@ final class StyleProfileViews {
         text("Profiles"),
         List.of(
             roleActions,
-            Views.row(
+            Views.browser(
                 "browser-preview",
-                new UiLayout.Row(12, 12),
-                List.of(frame("browser", browser), frame("preview", preview.content())))));
+                12,
+                12,
+                List.of(
+                    frame("browser", browser),
+                    frame("preview", preview.content(PREVIEW_HEIGHT))))));
   }
 
   private static ReferencePicker<ClientSettings, String> inlinePicker(
@@ -163,15 +168,18 @@ final class StyleProfileViews {
         List.of(
             field.label("label"),
             field.description("description"),
-            field.controlSurface(
-                "control",
-                browser,
-                UiBindings.local(expanded),
-                text(caption + " ID"),
-                new CompletionParts(
-                    picker.suggestions(ReferenceSuggestions.Policy.STANDARD),
-                    text("Profile ID suggestions"),
-                    4)),
+            Views.padding(
+                "input-spacing",
+                new UiLayout.Insets(0, 0, 6, 0),
+                field.controlSurface(
+                    "control",
+                    browser,
+                    UiBindings.local(expanded),
+                    text(caption + " ID"),
+                    new CompletionParts(
+                        picker.suggestions(ReferenceSuggestions.Policy.STANDARD),
+                        text("Profile ID suggestions"),
+                        4))),
             field.feedback("feedback")));
   }
 

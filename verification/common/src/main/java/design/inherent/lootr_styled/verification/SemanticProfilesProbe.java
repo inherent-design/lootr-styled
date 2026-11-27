@@ -47,6 +47,9 @@ final class SemanticProfilesProbe {
   private int subjectIndex, containerNavigation;
   private String subjectCapture;
   private boolean matrixComplete;
+  private final boolean layoutChecks;
+  private SemanticLayoutProbe layout;
+  private final JsonArray layouts = new JsonArray();
 
   private record SubjectCase(String container, String title, boolean looted, boolean opened) {}
 
@@ -69,6 +72,8 @@ final class SemanticProfilesProbe {
       new java.lang.ref.WeakReference<>(null);
 
   SemanticProfilesProbe(Minecraft mc) throws Exception {
+    layoutChecks =
+        Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-layout"));
     subjectMatrix =
         Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-subjects"));
     settings = ClientRuntime.configuration().root().resolve("settings.json");
@@ -137,6 +142,7 @@ final class SemanticProfilesProbe {
         next(7);
       }
       case 7 -> {
+        if (!layout(mc, "appearance")) return null;
         if (!capture.poll(mc, "semantic-appearance")) return null;
         captures.add(capture.receipt("semantic-appearance"));
         navigate(new ClientDestination.Home());
@@ -196,6 +202,7 @@ final class SemanticProfilesProbe {
         next(14);
       }
       case 14 -> {
+        if (!layout(mc, "profiles")) return null;
         if (!capture.poll(mc, "semantic-audition")) return null;
         captures.add(capture.receipt("semantic-audition"));
         if (subjectMatrix) {
@@ -386,6 +393,15 @@ final class SemanticProfilesProbe {
     if (!NativeBindings.activateFocused(root))
       throw new IllegalStateException("Focused native subject checkbox refused Space: " + label);
     next(20);
+  }
+
+  private boolean layout(Minecraft mc, String location) throws Exception {
+    if (!layoutChecks) return true;
+    if (layout == null || !layout.location().equals(location))
+      layout = new SemanticLayoutProbe(mc, root, location, queries(), expectedCamera);
+    if (!layout.tick(mc, queries(), profileLists())) return false;
+    if (layouts.size() < (location.equals("appearance") ? 1 : 2)) layouts.add(layout.report());
+    return true;
   }
 
   private AbstractWidget subjectList() {
@@ -641,6 +657,10 @@ final class SemanticProfilesProbe {
     result.add("captures", captures);
     result.add("gestures", gestures);
     result.add("cameraChecks", cameraChecks);
+    if (layoutChecks) {
+      result.add("layouts", layouts);
+      if (layout != null) result.add("currentLayout", layout.report());
+    }
     if (subjectMatrix) {
       var matrix = new JsonObject();
       matrix.addProperty("complete", matrixComplete);

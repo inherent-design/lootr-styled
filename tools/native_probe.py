@@ -19,6 +19,12 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGETS = ('fabric-1_21_1', 'neoforge-1_21_1', 'fabric-26_3', 'neoforge-26_3')
 PREVIEW_SUBJECTS = tuple((c, looted, opened) for c in ('CHEST', 'TRAPPED_CHEST', 'BARREL')
                          for looted in (False, True) for opened in ((False, True) if c == 'BARREL' else (False,)))
+LAYOUT_CAPTURES = tuple(
+    f'semantic-layout-{location}-{size}{suffix}'
+    for location in ('appearance', 'profiles')
+    for size in ('wide', 'short', 'height-return', 'narrow', 'width-return', 'original')
+    for suffix in ('', '-viewport')
+)
 EFFECT_CAPTURES = ('semantic-artwork', 'semantic-subject-trapped-open', 'semantic-subject-chest-open', 'semantic-subject-barrel-open', 'semantic-appearance', 'semantic-audition',
                    'production-effects-failed', 'production-effects-retried',
                    'production-effects-failed-technical', 'production-effects-failed-hidden',
@@ -29,6 +35,7 @@ CAPTURES = (
     'semantic-completion-invalid', 'semantic-completion-offer', 'semantic-completion-reopen',
     'production-close-ready', 'production-close-decision',
     *EFFECT_CAPTURES,
+    *LAYOUT_CAPTURES,
     'production-document-conflict', 'production-document-import',
     'production-viewport-narrow', 'production-viewport-returned',
     'production-input-narrow', 'production-input-returned',
@@ -78,7 +85,9 @@ def require_stopped(fixture):
     raise ValueError(f'Fixture process {pid} may still be running; stop it before preparing {fixture}')
 
 
-def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False):
+def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False):
+    if semantic_layout and (not semantic_profiles or semantic_subjects or mode != 'native' or local_profile is not None):
+        raise ValueError('--semantic-layout requires native semantic profiles without subject matrix or local profile')
     if semantic_completion and (mode != 'native' or local_profile is not None):
         raise ValueError('--semantic-completion requires its native generated-profile fixture')
     if semantic_subjects and not semantic_profiles:
@@ -251,6 +260,11 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         semantic_marker.write_text('Actual semantic product fields, auditions and native domain preview\n')
     else:
         semantic_marker.unlink(missing_ok=True)
+    layout_marker = fixture / '.lootr-styled-semantic-layout'
+    if semantic_layout:
+        layout_marker.write_text('Actual height/width browser reflow and retained native input/camera\n')
+    else:
+        layout_marker.unlink(missing_ok=True)
     subject_marker = fixture / '.lootr-styled-semantic-subjects'
     if semantic_subjects:
         subject_marker.write_text('Factored subject matrix and independent Artwork acceptance\n')
@@ -879,8 +893,8 @@ def require_production_cancellation(value):
     require_capture_frames(value.get('captureFrames'))
 
 
-def require_capture_frames(rows):
-    names = ('production-effects-cancel-pending', 'production-effects-cancelled',
+def require_capture_frames(rows, names=None):
+    names = names or ('production-effects-cancel-pending', 'production-effects-cancelled',
              'production-effects-cancelled-details')
     if (not isinstance(rows, list) or len(rows) != len(names)
             or any(not isinstance(row, dict) or row.get('name') != name
@@ -1085,6 +1099,33 @@ def require_preview_selection_states(data, fixture):
         raise RuntimeError('Disabled, missing, or recovered preview coverage is incomplete')
 
 
+def require_semantic_layout(data):
+    value = data.get('semanticProfiles', {})
+    layouts = value.get('layouts', [])
+    if (value.get('complete') is not True or len(value.get('capturedInputs', [])) != 4
+            or len(layouts) != 2 or any(type(value.get(k)) is not int or value[k] != 0
+                for k in ('retainedInputBytes', 'retainedOutputBytes', 'nativeBytes'))):
+        raise RuntimeError('Incomplete semantic layout scope')
+    for location, count, layout in zip(('appearance', 'profiles'), (2, 4), layouts):
+        rows = layout.get('samples', [])
+        if (layout.get('location') != location or layout.get('complete') is not True
+                or layout.get('preparations') != count or len(rows) != 6):
+            raise RuntimeError('Missing layout journey')
+        for index, (name, row) in enumerate(zip(('wide', 'short', 'height-return', 'narrow', 'width-return', 'original'), rows)):
+            if (row.get('name') != name or row.get('preparations') != count
+                    or any(row.get(k) is not True for k in ('focused', 'sameControls', 'sameGraphic', 'viewportFocused', 'viewportFullyVisible'))
+                    or row.get('caret') != 2 or len(row.get('highlighted', '')) != 2
+                    or not row.get('camera') or row['camera'] != rows[0].get('camera')
+                    or (index < 5 and row.get('adjacent') is not (index not in (1, 3)))
+                    or not 0 < row.get('viewport', {}).get('height', 0) <= 320
+                    or type(row.get('previewDrawBaseline')) is not int
+                    or type(row.get('previewDrawSequence')) is not int
+                    or row['previewDrawSequence'] <= row['previewDrawBaseline']):
+                raise RuntimeError('Wrong layout geometry, current input, scene or camera')
+            require_capture_frames([row.get('capture', {})], (f'semantic-layout-{location}-{name}',))
+            require_capture_frames([row.get('previewCapture', {})], (f'semantic-layout-{location}-{name}-viewport',))
+
+
 def require_semantic_subjects(data):
     value = data.get('semanticProfiles', {})
     matrix = value.get('subjectMatrix', {})
@@ -1186,6 +1227,7 @@ def main():
     parser.add_argument('--production-operation', action='store_true', help='Check running reload/disclosure through actual window reflow, then one real reload')
     parser.add_argument('--semantic-completion', action='store_true', help='Check actual ID completion, malformed input and generated-source withdrawal/restoration')
     parser.add_argument('--semantic-profiles', action='store_true', help='Check semantic inline selection, read-only auditions, actual domain draws and retirement')
+    parser.add_argument('--semantic-layout', action='store_true', help='Extend semantic profiles with actual height/width reflow and retained camera/query')
     parser.add_argument('--semantic-subjects', action='store_true', help='Extend semantic profile checks with twelve native subject combinations and independent Artwork acceptance')
     parser.add_argument('--production-chooser', action='store_true', help='Check actual profile search/inspection across real window reflow without choosing')
     parser.add_argument('--production-failure', action='store_true', help='Check actual unsupported tint feedback and explicit healthy preview recovery with an owned local profile')
@@ -1200,7 +1242,7 @@ def main():
     parser.add_argument('--expected-private-sprites', type=int, help='Require an exact local-fixture private sprite count (0..128); default retains the existing minimum-six control')
     parser.add_argument('--reform-repository', type=Path, help='Staged Maven repository for the pinned unpublished re:form candidate')
     args = parser.parse_args()
-    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion)
+    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout)
     chooser_choice = None
     if args.production_chooser and args.local_profile:
         title = json.loads((args.local_profile / 'profile.json').read_text())['title']
@@ -1253,6 +1295,14 @@ def main():
         raise RuntimeError('Semantic profile fixture did not complete')
     if args.semantic_completion:
         require_semantic_completion(data)
+    if args.semantic_layout:
+        require_semantic_layout(data)
+        for name in LAYOUT_CAPTURES:
+            path = fixture / (name + '.png')
+            if not path.is_file() or not path.stat().st_size:
+                raise RuntimeError(f'Semantic layout capture missing: {name}')
+    elif args.semantic_profiles and 'layouts' in data['semanticProfiles']:
+        raise RuntimeError('Unexpected semantic layout scope')
     if args.semantic_subjects:
         require_semantic_subjects(data)
     elif args.semantic_profiles and 'subjectMatrix' in data['semanticProfiles']:
@@ -1326,7 +1376,7 @@ def main():
         require_preview_cleanup_modes(data)
         require_preview_review(data)
         require_preview_selection_states(data, fixture)
-    print(json.dumps({'target': args.target, 'mode': args.mode, 'scope': 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}))
+    print(json.dumps({'target': args.target, 'mode': args.mode, 'scope': 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}))
 
 
 if __name__ == '__main__':
