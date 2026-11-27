@@ -19,7 +19,9 @@
     "ProductionWorkerMixin",
     "ProfileActionsIdentityMixin",
     "ProfileActionsMixin",
-    "ProfileSearchMixin"
+    "ProfileSearchMixin",
+    "ListPaintMixin",
+    "ListTextMixin"
   ],
   "injectors": {
     "defaultRequire": 1

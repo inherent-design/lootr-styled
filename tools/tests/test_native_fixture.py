@@ -90,6 +90,63 @@ class NativeFixtureTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 native_probe.require_semantic_search(dict(semanticSearch=bad))
 
+    def test_pointer_list_has_own_fixture_and_excludes_search_scope(self):
+        for options in ({'mode': 'fresh'}, {'mode': 'native', 'semantic_search': True}):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                native_probe.prepare('neoforge-1_21_1', semantic_list=True, **options)
+        fixture, _, command = native_probe.prepare('neoforge-1_21_1', 'native', semantic_list=True)
+        self.assertEqual(self.fixture.with_name('native-search2-list'), fixture)
+        self.assertIn('-PsearchProbe=true', command)
+        self.assertIn('-PlistProbe=true', command)
+        self.assertTrue((fixture / '.lootr-styled-semantic-list').is_file())
+        self.assertFalse((fixture / '.lootr-styled-semantic-search').exists())
+        self.assertEqual(63, len(list((fixture / 'config/lootr_styled').glob('search_fixture_*/profile.json'))))
+
+    def test_pointer_cli_prepares_the_selected_scope(self):
+        import contextlib
+        import io
+        output = io.StringIO()
+        with patch.object(sys, 'argv', ['native_probe.py', '--target', 'neoforge-1_21_1', '--semantic-list']), contextlib.redirect_stdout(output):
+            native_probe.main()
+        value = json.loads(output.getvalue())
+        self.assertTrue(value['prepared'].endswith('/native-search2-list'))
+        fixture = self.root / value['prepared']
+        self.assertTrue((fixture / '.lootr-styled-semantic-list').is_file())
+        self.assertFalse((fixture / '.lootr-styled-semantic-search').exists())
+
+    def test_pointer_list_refuses_stale_rows_wrong_routes_and_duplicate_search(self):
+        texts = [
+            ['Default', 'Vanilla (Inherited)', 'Local inherited profile', 'Search fixture 000'],
+            ['Vanilla (Inherited)', 'Local inherited profile', 'Search fixture 000', 'Search fixture 001'],
+            [f'Search fixture {i:03d}' for i in range(59, 63)],
+            ['Default', 'Vanilla (Inherited)', 'Local inherited profile', 'Search fixture 000'],
+        ]
+        samples = [dict(name=name, sequence=i+1, x=10, y=10, width=100, height=80,
+                        sameList=True, sameQuery=True, sameEditor=True,
+                        rows=[dict(text=text, x=15, y=15+20*j) for j, text in enumerate(t)])
+                   for i, (name, t) in enumerate(zip(('first','wheel','bar','restored'), texts))]
+        gestures = [dict(name=name, handled=True, active=True, visible=True, focusedPath=True)
+                    for name in ('wheel','thumb-down','thumb-drag','thumb-up','home')]
+        pages = [dict(kind='backendReturn', filter='', availability='READY', offset=offset,
+                      choices=[{}]*count, next=offset==0) for offset,count in ((0,64),(64,2))]
+        frames = [dict(name=name, expectedRootDrawn=True,
+                       expectedScreen='design.inherent.reform.minecraft.client.ClientEditingWorkflow$Overview',
+                       baselineRootDraw=1, requestedRootDraw=5, requestedLoop=6, completedLoop=7)
+                  for name in native_probe.LIST_CAPTURES]
+        value = dict(complete=True, identityChecks=10, providerCount=0, retainedInputBytes=0,
+                     retainedOutputBytes=0, nativeBytes=0, samples=samples, gestures=gestures,
+                     searchEvents=pages, captures=frames)
+        native_probe.require_semantic_list(dict(semanticList=value))
+        for mutate in (lambda v: v['samples'][1].update(sequence=1),
+                       lambda v: v['samples'][1]['rows'][0].update(text='Default'),
+                       lambda v: v['samples'][2].update(sameList=False),
+                       lambda v: v['gestures'][1].update(focusedPath=False),
+                       lambda v: v['gestures'][2].update(handled=False),
+                       lambda v: v['searchEvents'].append(dict(v['searchEvents'][0]))):
+            bad=copy.deepcopy(value);mutate(bad)
+            with self.assertRaises(RuntimeError):
+                native_probe.require_semantic_list(dict(semanticList=bad))
+
     def test_layout_modifier_requires_isolated_native_semantic_scope(self):
         for options in ({}, {'semantic_profiles': True, 'semantic_subjects': True},
                         {'semantic_profiles': True, 'local_profile': Path('foreign')}):

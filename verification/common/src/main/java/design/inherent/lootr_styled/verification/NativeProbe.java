@@ -18,6 +18,7 @@ public final class NativeProbe {
   private static SemanticProfilesProbe semanticProfiles;
   private static SemanticCompletionProbe semanticCompletion;
   private static SemanticSearchProbe semanticSearch;
+  private static SemanticListProbe semanticList;
   private static UnavailableHomeProbe unavailableHome;
   private static IsolatedGraphicProbe graphics;
   private static SharedGraphicHostProbe sharedHost;
@@ -69,6 +70,7 @@ public final class NativeProbe {
       if (productionInput != null) progress += ":input=" + productionInput.progress();
       if (productionChooser != null) progress += ":chooser=" + productionChooser.progress();
       if (semanticProfiles != null) progress += ":semantic=" + semanticProfiles.progress();
+      if (semanticList != null) progress += ":list=" + semanticList.progress();
       if (semanticSearch != null) progress += ":search=" + semanticSearch.progress();
       if (semanticCompletion != null) progress += ":completion=" + semanticCompletion.progress();
       if (productionFailure != null) progress += ":failure=" + productionFailure.progress();
@@ -140,7 +142,11 @@ public final class NativeProbe {
       } else if (stage == 1 && reloaded) {
         snapshots.add(NativeBindings.capture(mc, mode));
         REPORT.add("snapshots", snapshots);
-        if (Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-search"))) {
+        if (Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-list"))) {
+          semanticList = new SemanticListProbe(mc);
+          stage = 35;
+        } else if (Files.exists(
+            mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-search"))) {
           semanticSearch = new SemanticSearchProbe(mc);
           stage = 34;
         } else if (Files.exists(
@@ -201,6 +207,12 @@ public final class NativeProbe {
           ui = new UiProbe();
           stage = 10;
         }
+      } else if (stage == 35) {
+        var observed = semanticList.tick(mc);
+        if (observed == null) return;
+        REPORT.add("semanticList", observed);
+        REPORT.addProperty("passed", true);
+        finish(mc, null);
       } else if (stage == 34) {
         var observed = semanticSearch.tick(mc);
         if (observed == null) return;
@@ -377,6 +389,7 @@ public final class NativeProbe {
       }
     } catch (Throwable error) {
       if (semanticProfiles != null) REPORT.add("semanticProfiles", semanticProfiles.report());
+      if (semanticList != null) REPORT.add("semanticList", semanticList.report());
       if (semanticSearch != null) REPORT.add("semanticSearch", semanticSearch.report());
       if (semanticCompletion != null) REPORT.add("semanticCompletion", semanticCompletion.report());
       if (stage == 2) REPORT.add("scene", SceneProbe.snapshot());

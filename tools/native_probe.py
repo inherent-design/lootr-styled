@@ -23,6 +23,7 @@ COMPLETION_PAIR_CAPTURES = tuple(
     f'semantic-completion-{field}-{phase}'
     for field in ('models', 'artwork') for phase in ('offer', 'invalid', 'reopen')
 )
+LIST_CAPTURES = tuple(f'semantic-list-{name}' for name in ('first', 'wheel', 'bar', 'restored'))
 SEARCH_CAPTURES = ('semantic-search-first', 'semantic-search-last', 'semantic-search-empty')
 LAYOUT_CAPTURES = tuple(
     f'semantic-layout-{location}-{size}{suffix}'
@@ -43,6 +44,7 @@ CAPTURES = (
     *LAYOUT_CAPTURES,
     *COMPLETION_PAIR_CAPTURES,
     *SEARCH_CAPTURES,
+    *LIST_CAPTURES,
     'production-document-conflict', 'production-document-import',
     'production-viewport-narrow', 'production-viewport-returned',
     'production-input-narrow', 'production-input-returned',
@@ -92,7 +94,9 @@ def require_stopped(fixture):
     raise ValueError(f'Fixture process {pid} may still be running; stop it before preparing {fixture}')
 
 
-def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False, semantic_completion_pair=False, semantic_search=False):
+def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False, semantic_completion_pair=False, semantic_search=False, semantic_list=False):
+    if semantic_list and (mode != 'native' or local_profile is not None):
+        raise ValueError('--semantic-list requires its native generated catalogue fixture')
     if semantic_search and (mode != 'native' or local_profile is not None):
         raise ValueError('--semantic-search requires its native generated catalogue fixture')
     if semantic_completion_pair and not semantic_completion:
@@ -105,8 +109,8 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         raise ValueError('--semantic-subjects requires --semantic-profiles')
     if semantic_subjects and (mode != 'native' or local_profile is not None):
         raise ValueError('--semantic-subjects requires the native baseline without a local profile')
-    if sum((graphics_only, preview_host, scene, production_shutdown, production_viewport, production_close, production_effects, production_document, production_input, production_chooser, production_operation, production_locale, production_preparation, production_failure, unavailable_home, semantic_profiles, semantic_completion, semantic_search)) > 1:
-        raise ValueError('Choose one check: --graphics-only, --preview-host, --production-shutdown, --production-viewport, --production-close, --production-effects, --production-document, --production-input, --production-chooser, --production-operation, --production-locale, --production-preparation, --production-failure, --unavailable-home, --semantic-profiles, --semantic-completion, --semantic-search, or --scene')
+    if sum((graphics_only, preview_host, scene, production_shutdown, production_viewport, production_close, production_effects, production_document, production_input, production_chooser, production_operation, production_locale, production_preparation, production_failure, unavailable_home, semantic_profiles, semantic_completion, semantic_search, semantic_list)) > 1:
+        raise ValueError('Choose one check: --graphics-only, --preview-host, --production-shutdown, --production-viewport, --production-close, --production-effects, --production-document, --production-input, --production-chooser, --production-operation, --production-locale, --production-preparation, --production-failure, --unavailable-home, --semantic-profiles, --semantic-completion, --semantic-search, --semantic-list, or --scene')
     if unavailable_home and (mode != 'native' or local_profile):
         raise ValueError('--unavailable-home requires native mode without a local profile')
     if production_failure and not local_profile:
@@ -120,7 +124,7 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
     product = ROOT / f'build/distributions/lootr-styled-{game}-{loader}-{version}.jar'
     if not product.is_file():
         raise ValueError('Build the four product distributions first')
-    fixture = ROOT / f'verification/{target}/runs/{mode}{"-profile" if local_profile else ""}{"-scene" if scene else ""}{"-unavailable" if unavailable_home else ""}{"-completion" if semantic_completion else ""}{"-search2" if semantic_search else ""}'
+    fixture = ROOT / f'verification/{target}/runs/{mode}{"-profile" if local_profile else ""}{"-scene" if scene else ""}{"-unavailable" if unavailable_home else ""}{"-completion" if semantic_completion else ""}{"-search2" if semantic_search or semantic_list else ""}{"-list" if semantic_list else ""}'
     require_stopped(fixture)
     if fixture.is_symlink() or any(parent.is_symlink() for parent in fixture.parents if parent != ROOT.parent):
         raise ValueError('Fixture paths must not contain symbolic links')
@@ -140,7 +144,7 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
     if fixture.exists() and not marker.is_file():
         raise ValueError('Refusing a pre-existing directory without this fixture owner marker')
     configuration = fixture / 'config/lootr_styled'
-    if semantic_search:
+    if semantic_search or semantic_list:
         search_sources = [(configuration / f'search_fixture_{i:03d}' / 'profile.json',
                            f'{{"format":1,"title":"Search fixture {i:03d}"}}\n'.encode())
                           for i in range(63)]
@@ -188,7 +192,7 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
                      *(f'{name}.png' for name in CAPTURES)):
         (fixture / previous).unlink(missing_ok=True)
     configuration.mkdir(parents=True, exist_ok=True)
-    if semantic_search:
+    if semantic_search or semantic_list:
         for path, expected_bytes in search_sources:
             path.parent.mkdir(exist_ok=True)
             if not path.exists():
@@ -283,6 +287,11 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         input_marker.write_text('Actual invalid native input, valid sibling and real window reflow without persistence\n')
     else:
         input_marker.unlink(missing_ok=True)
+    list_marker = fixture / '.lootr-styled-semantic-list'
+    if semantic_list:
+        list_marker.write_text('Actual list wheel/scrollbar handlers and bounded native themed draw requests\n')
+    else:
+        list_marker.unlink(missing_ok=True)
     search_marker = fixture / '.lootr-styled-semantic-search'
     if semantic_search:
         search_marker.write_text('Actual consumer search over an owned 63-profile catalogue\n')
@@ -346,8 +355,10 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
     command = [str(ROOT / 'gradlew'), '--no-daemon', '-p', str(ROOT / 'verification'), f':{target}:runClient', f'-PprobeTarget={target}', f'-PstyledVersion={version}', f'-PstyledSha256={digest(product)}', f'-PprobeMode={mode}']
     if 'repository' in library:
         command.append(f'-Preform_repository={library["repository"]}')
-    if semantic_search:
+    if semantic_search or semantic_list:
         command.append('-PsearchProbe=true')
+    if semantic_list:
+        command.append('-PlistProbe=true')
     if semantic_completion:
         command.append('-PcompletionProbe=true')
     if unavailable_home:
@@ -1278,6 +1289,46 @@ def require_semantic_completion_pair(data):
         raise RuntimeError('Paired completion left preview work or ownership')
 
 
+def require_semantic_list(data):
+    value = data.get('semanticList', {})
+    samples = value.get('samples', [])
+    gestures = value.get('gestures', [])
+    expected = [
+        ['Default', 'Vanilla (Inherited)', 'Local inherited profile', 'Search fixture 000'],
+        ['Vanilla (Inherited)', 'Local inherited profile', 'Search fixture 000', 'Search fixture 001'],
+        [f'Search fixture {i:03d}' for i in range(59, 63)],
+        ['Default', 'Vanilla (Inherited)', 'Local inherited profile', 'Search fixture 000'],
+    ]
+    if (value.get('complete') is not True or type(value.get('identityChecks')) is not int
+            or value['identityChecks'] < 1 or value.get('providerCount') != 0
+            or any(value.get(k) != 0 for k in ('retainedInputBytes', 'retainedOutputBytes', 'nativeBytes'))
+            or [s.get('name') for s in samples] != ['first', 'wheel', 'bar', 'restored']
+            or any(any(s.get(k) is not True for k in ('sameList', 'sameQuery', 'sameEditor')) for s in samples)):
+        raise RuntimeError('List pointer scope lost owner, controls or retirement evidence')
+    sequences = []
+    for sample, texts in zip(samples, expected):
+        rows = sample.get('rows', [])
+        if ([r.get('text') for r in rows] != texts
+                or any(type(sample.get(k)) is not int or sample[k] <= 0 for k in ('sequence', 'width', 'height'))
+                or any(not sample['x'] <= row.get('x', -1) < sample['x'] + sample['width']
+                       or not sample['y'] <= row.get('y', -1) < sample['y'] + sample['height'] for row in rows)):
+            raise RuntimeError('List lacks exact four-row themed draw requests in its bounds')
+        sequences.append(sample['sequence'])
+    if sequences != sorted(set(sequences)):
+        raise RuntimeError('List draw receipts are stale or repeated')
+    if ([g.get('name') for g in gestures] != ['wheel', 'thumb-down', 'thumb-drag', 'thumb-up', 'home']
+            or any(any(g.get(k) is not True for k in ('handled', 'active', 'visible')) for g in gestures)
+            or any(g.get('focusedPath') is not True for g in gestures[1:])):
+        raise RuntimeError('List lacks actual root wheel/scrollbar/focus handlers')
+    pages = [e for e in value.get('searchEvents', []) if e.get('kind') == 'backendReturn']
+    if (len(pages) != 2 or any(p.get('filter') != '' or p.get('availability') != 'READY' for p in pages)
+            or [p.get('offset') for p in pages] != [0, 64]
+            or [len(p.get('choices', [])) for p in pages] != [64, 2]
+            or [p.get('next') for p in pages] != [True, False]):
+        raise RuntimeError('List motion changed or re-searched the original two-page source')
+    require_capture_frames(value.get('captures'), LIST_CAPTURES)
+
+
 def require_semantic_search(data):
     value = data.get('semanticSearch', {})
     names = ('debounced-latest', 'paged-final', 'enter-flush', 'latest-explicit', 'resolved-empty', 'reset')
@@ -1363,6 +1414,7 @@ def main():
     parser.add_argument('--production-input', action='store_true', help='Check invalid native text and a valid sibling across actual window reflow')
     parser.add_argument('--production-locale', action='store_true', help='Check invalid native input across real language/font reload and restoration')
     parser.add_argument('--production-operation', action='store_true', help='Check running reload/disclosure through actual window reflow, then one real reload')
+    parser.add_argument('--semantic-list', action='store_true', help='Check actual list wheel/scrollbar gestures and rendered row windows')
     parser.add_argument('--semantic-search', action='store_true', help='Check real profile search debounce, Enter, paging and empty results')
     parser.add_argument('--semantic-completion-pair', action='store_true', help='Extend completion checks to Models and Artwork on the same retained editor')
     parser.add_argument('--semantic-completion', action='store_true', help='Check actual ID completion, malformed input and generated-source withdrawal/restoration')
@@ -1382,7 +1434,7 @@ def main():
     parser.add_argument('--expected-private-sprites', type=int, help='Require an exact local-fixture private sprite count (0..128); default retains the existing minimum-six control')
     parser.add_argument('--reform-repository', type=Path, help='Staged Maven repository for the pinned unpublished re:form candidate')
     args = parser.parse_args()
-    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout, args.semantic_completion_pair, args.semantic_search)
+    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout, args.semantic_completion_pair, args.semantic_search, args.semantic_list)
     chooser_choice = None
     if args.production_chooser and args.local_profile:
         title = json.loads((args.local_profile / 'profile.json').read_text())['title']
@@ -1425,6 +1477,7 @@ def main():
             or ('productionDocument' in data) != args.production_document
             or ('productionInput' in data) != args.production_input
             or ('semanticProfiles' in data) != args.semantic_profiles
+            or ('semanticList' in data) != args.semantic_list
             or ('semanticSearch' in data) != args.semantic_search
             or ('semanticCompletion' in data) != args.semantic_completion
             or ('productionChooser' in data) != args.production_chooser
@@ -1434,6 +1487,11 @@ def main():
         raise RuntimeError(f'Client did not pass; inspect {fixture.relative_to(ROOT)}/launcher.log and report')
     if args.semantic_profiles and data['semanticProfiles'].get('complete') is not True:
         raise RuntimeError('Semantic profile fixture did not complete')
+    if args.semantic_list:
+        require_semantic_list(data)
+        for name in LIST_CAPTURES:
+            if not (fixture / (name + '.png')).is_file():
+                raise RuntimeError(f'List capture missing: {name}')
     if args.semantic_search:
         require_semantic_search(data)
         for name in SEARCH_CAPTURES:
@@ -1530,7 +1588,7 @@ def main():
         require_preview_cleanup_modes(data)
         require_preview_review(data)
         require_preview_selection_states(data, fixture)
-    print(json.dumps({'target': args.target, 'mode': args.mode, 'scope': 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}))
+    print(json.dumps({'target': args.target, 'mode': args.mode, 'scope': 'semantic-list' if args.semantic_list else 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}))
 
 
 if __name__ == '__main__':

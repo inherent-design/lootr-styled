@@ -71,6 +71,27 @@ final class NativeBindings {
     return screen.keyPressed(new net.minecraft.client.input.KeyEvent(scan, key, 0));
   }
 
+  private static net.minecraft.client.input.MouseButtonEvent pointer(double x, double y) {
+    return new net.minecraft.client.input.MouseButtonEvent(
+        x,
+        y,
+        new net.minecraft.client.input.MouseButtonInfo(
+            com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
+  }
+
+  static boolean pointerDown(net.minecraft.client.gui.screens.Screen screen, double x, double y) {
+    return screen.mouseClicked(pointer(x, y), false);
+  }
+
+  static boolean pointerDrag(
+      net.minecraft.client.gui.screens.Screen screen, double x, double y, double dx, double dy) {
+    return screen.mouseDragged(pointer(x, y), dx, dy);
+  }
+
+  static boolean pointerUp(net.minecraft.client.gui.screens.Screen screen, double x, double y) {
+    return screen.mouseReleased(pointer(x, y));
+  }
+
   static boolean escape(net.minecraft.client.gui.screens.Screen screen) {
     int scan = com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.escape").getValue();
     int key = org.lwjgl.sdl.SDLKeyboard.SDL_GetKeyFromScancode(scan, (short) 0, false);

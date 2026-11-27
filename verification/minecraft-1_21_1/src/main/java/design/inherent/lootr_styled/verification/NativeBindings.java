@@ -55,6 +55,20 @@ final class NativeBindings {
         com.mojang.blaze3d.platform.InputConstants.getKey(name).getValue(), 0, 0);
   }
 
+  static boolean pointerDown(net.minecraft.client.gui.screens.Screen screen, double x, double y) {
+    return screen.mouseClicked(x, y, com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+  }
+
+  static boolean pointerDrag(
+      net.minecraft.client.gui.screens.Screen screen, double x, double y, double dx, double dy) {
+    return screen.mouseDragged(
+        x, y, com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, dx, dy);
+  }
+
+  static boolean pointerUp(net.minecraft.client.gui.screens.Screen screen, double x, double y) {
+    return screen.mouseReleased(x, y, com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+  }
+
   static boolean escape(net.minecraft.client.gui.screens.Screen screen) {
     int key = com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.escape").getValue();
     return screen.keyPressed(key, 0, 0);
