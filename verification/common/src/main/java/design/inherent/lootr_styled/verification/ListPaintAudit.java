@@ -14,6 +14,8 @@ public final class ListPaintAudit {
   private static final ThreadLocal<JsonArray> drawing = new ThreadLocal<>();
   private static volatile JsonObject last = new JsonObject();
   private static long sequence;
+  private static int clickEntries;
+  private static int handledClicks;
 
   private ListPaintAudit() {}
 
@@ -21,6 +23,22 @@ public final class ListPaintAudit {
     target = new WeakReference<>(widget);
     last = new JsonObject();
     sequence = 0;
+    clickEntries = 0;
+    handledClicks = 0;
+  }
+
+  public static void click(Object widget, boolean returned, boolean handled) {
+    if (target.get() != widget) return;
+    if (returned) {
+      if (handled) handledClicks++;
+    } else clickEntries++;
+  }
+
+  static JsonObject clicks() {
+    var value = new JsonObject();
+    value.addProperty("entries", clickEntries);
+    value.addProperty("handledReturns", handledClicks);
+    return value;
   }
 
   public static void begin(Object widget) {

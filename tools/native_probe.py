@@ -1316,6 +1316,8 @@ def require_semantic_list(data):
         sequences.append(sample['sequence'])
     if sequences != sorted(set(sequences)):
         raise RuntimeError('List draw receipts are stale or repeated')
+    if len({tuple(sample[k] for k in ('x','y','width','height')) for sample in samples}) != 1:
+        raise RuntimeError('Child list gestures moved or resized the parent-positioned list')
     if ([g.get('name') for g in gestures] != ['wheel', 'thumb-down', 'thumb-drag', 'thumb-up', 'home']
             or any(any(g.get(k) is not True for k in ('handled', 'active', 'visible')) for g in gestures)
             or any(g.get('focusedPath') is not True for g in gestures[1:])):

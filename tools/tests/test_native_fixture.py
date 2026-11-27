@@ -140,6 +140,7 @@ class NativeFixtureTest(unittest.TestCase):
         for mutate in (lambda v: v['samples'][1].update(sequence=1),
                        lambda v: v['samples'][1]['rows'][0].update(text='Default'),
                        lambda v: v['samples'][2].update(sameList=False),
+                       lambda v: v['samples'][1].update(y=11),
                        lambda v: v['gestures'][1].update(focusedPath=False),
                        lambda v: v['gestures'][2].update(handled=False),
                        lambda v: v['searchEvents'].append(dict(v['searchEvents'][0]))):

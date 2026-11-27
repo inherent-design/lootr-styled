@@ -288,7 +288,66 @@ final class SemanticListProbe {
     row.addProperty("active", list.active);
     row.addProperty("visible", list.visible);
     row.addProperty("focusedPath", UiProbe.focusedPath(root, list));
+    row.addProperty("listFocused", list.isFocused());
+    row.add("listClickCalls", ListPaintAudit.clicks());
+    row.addProperty("attached", UiProbe.children(root).contains(list));
+    var path = targetPath(root, x, y, 0);
+    row.add("targetPath", path == null ? new JsonArray() : path);
+    var focus = new JsonArray();
+    net.minecraft.client.gui.components.events.GuiEventListener current = root;
+    for (int depth = 0; current != null && depth < 16; depth++) {
+      var node = new JsonObject();
+      node.addProperty("class", current.getClass().getName());
+      node.addProperty("identity", System.identityHashCode(current));
+      node.addProperty("focused", current.isFocused());
+      node.addProperty("target", current == list);
+      node.addProperty("hit", current.isMouseOver(x, y));
+      if (current instanceof AbstractWidget widget) {
+        node.addProperty("label", widget.getMessage().getString());
+        node.addProperty("x", widget.getX());
+        node.addProperty("y", widget.getY());
+        node.addProperty("width", widget.getWidth());
+        node.addProperty("height", widget.getHeight());
+      }
+      focus.add(node);
+      current =
+          current instanceof net.minecraft.client.gui.components.events.ContainerEventHandler parent
+              ? parent.getFocused()
+              : null;
+    }
+    row.add("focusChain", focus);
     gestures.add(row);
+  }
+
+  private JsonArray targetPath(
+      net.minecraft.client.gui.components.events.GuiEventListener node,
+      double x,
+      double y,
+      int depth) {
+    if (depth >= 32) return null;
+    JsonArray result = null;
+    if (node == list) result = new JsonArray();
+    else if (node
+        instanceof net.minecraft.client.gui.components.events.ContainerEventHandler parent) {
+      for (var child : parent.children()) {
+        result = targetPath(child, x, y, depth + 1);
+        if (result != null) break;
+      }
+    }
+    if (result == null) return null;
+    var at = new JsonObject();
+    at.addProperty("class", node.getClass().getName());
+    at.addProperty("identity", System.identityHashCode(node));
+    at.addProperty("focused", node.isFocused());
+    at.addProperty("hit", node.isMouseOver(x, y));
+    if (node instanceof net.minecraft.client.gui.components.events.ContainerEventHandler parent) {
+      at.addProperty("dragging", parent.isDragging());
+      at.addProperty("focusedChild", System.identityHashCode(parent.getFocused()));
+    }
+    var path = new JsonArray();
+    path.add(at);
+    path.addAll(result);
+    return path;
   }
 
   private void next(int value) {
