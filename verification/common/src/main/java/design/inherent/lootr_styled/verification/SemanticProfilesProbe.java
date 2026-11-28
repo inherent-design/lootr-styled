@@ -48,6 +48,9 @@ final class SemanticProfilesProbe {
   private String subjectCapture;
   private boolean matrixComplete;
   private final boolean layoutChecks;
+  private final boolean keyboardChecks;
+  private SemanticKeyboardProbe keyboard;
+  private final JsonArray keyboards = new JsonArray();
   private SemanticLayoutProbe layout;
   private final JsonArray layouts = new JsonArray();
 
@@ -74,6 +77,8 @@ final class SemanticProfilesProbe {
   SemanticProfilesProbe(Minecraft mc) throws Exception {
     layoutChecks =
         Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-layout"));
+    keyboardChecks =
+        Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-keyboard"));
     subjectMatrix =
         Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-subjects"));
     settings = ClientRuntime.configuration().root().resolve("settings.json");
@@ -143,6 +148,7 @@ final class SemanticProfilesProbe {
       }
       case 7 -> {
         if (!layout(mc, "appearance")) return null;
+        if (!keyboard(mc, "appearance")) return null;
         if (!capture.poll(mc, "semantic-appearance")) return null;
         captures.add(capture.receipt("semantic-appearance"));
         navigate(new ClientDestination.Home());
@@ -203,6 +209,7 @@ final class SemanticProfilesProbe {
       }
       case 14 -> {
         if (!layout(mc, "profiles")) return null;
+        if (!keyboard(mc, "profiles")) return null;
         if (!capture.poll(mc, "semantic-audition")) return null;
         captures.add(capture.receipt("semantic-audition"));
         if (subjectMatrix) {
@@ -401,6 +408,16 @@ final class SemanticProfilesProbe {
       layout = new SemanticLayoutProbe(mc, root, location, queries(), expectedCamera);
     if (!layout.tick(mc, queries(), profileLists())) return false;
     if (layouts.size() < (location.equals("appearance") ? 1 : 2)) layouts.add(layout.report());
+    return true;
+  }
+
+  private boolean keyboard(Minecraft mc, String location) throws Exception {
+    if (!keyboardChecks) return true;
+    if (keyboard == null || !keyboard.location().equals(location))
+      keyboard = new SemanticKeyboardProbe(root, workflow, location, expectedCamera);
+    if (!keyboard.tick(mc)) return false;
+    if (keyboards.size() < (location.equals("appearance") ? 1 : 2))
+      keyboards.add(keyboard.report());
     return true;
   }
 
@@ -657,6 +674,10 @@ final class SemanticProfilesProbe {
     result.add("captures", captures);
     result.add("gestures", gestures);
     result.add("cameraChecks", cameraChecks);
+    if (keyboardChecks) {
+      result.add("keyboard", keyboards);
+      if (keyboard != null) result.add("currentKeyboard", keyboard.report());
+    }
     if (layoutChecks) {
       result.add("layouts", layouts);
       if (layout != null) result.add("currentLayout", layout.report());

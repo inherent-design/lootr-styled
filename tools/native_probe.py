@@ -23,6 +23,7 @@ COMPLETION_PAIR_CAPTURES = tuple(
     f'semantic-completion-{field}-{phase}'
     for field in ('models', 'artwork') for phase in ('offer', 'invalid', 'reopen')
 )
+KEYBOARD_CAPTURES = ('semantic-keyboard-appearance', 'semantic-keyboard-profiles')
 LIST_CAPTURES = tuple(f'semantic-list-{name}' for name in ('first', 'wheel', 'bar', 'restored'))
 SEARCH_CAPTURES = ('semantic-search-first', 'semantic-search-last', 'semantic-search-empty')
 LAYOUT_CAPTURES = tuple(
@@ -45,6 +46,7 @@ CAPTURES = (
     *COMPLETION_PAIR_CAPTURES,
     *SEARCH_CAPTURES,
     *LIST_CAPTURES,
+    *KEYBOARD_CAPTURES,
     'production-document-conflict', 'production-document-import',
     'production-viewport-narrow', 'production-viewport-returned',
     'production-input-narrow', 'production-input-returned',
@@ -94,7 +96,9 @@ def require_stopped(fixture):
     raise ValueError(f'Fixture process {pid} may still be running; stop it before preparing {fixture}')
 
 
-def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False, semantic_completion_pair=False, semantic_search=False, semantic_list=False):
+def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False, semantic_completion_pair=False, semantic_search=False, semantic_list=False, semantic_keyboard=False):
+    if semantic_keyboard and (not semantic_profiles or semantic_subjects or semantic_layout or mode != 'native' or local_profile is not None):
+        raise ValueError('--semantic-keyboard requires native semantic profiles without layout, subjects or a local profile')
     if semantic_list and (mode != 'native' or local_profile is not None):
         raise ValueError('--semantic-list requires its native generated catalogue fixture')
     if semantic_search and (mode != 'native' or local_profile is not None):
@@ -124,7 +128,7 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
     product = ROOT / f'build/distributions/lootr-styled-{game}-{loader}-{version}.jar'
     if not product.is_file():
         raise ValueError('Build the four product distributions first')
-    fixture = ROOT / f'verification/{target}/runs/{mode}{"-profile" if local_profile else ""}{"-scene" if scene else ""}{"-unavailable" if unavailable_home else ""}{"-completion" if semantic_completion else ""}{"-search2" if semantic_search or semantic_list else ""}{"-list" if semantic_list else ""}'
+    fixture = ROOT / f'verification/{target}/runs/{mode}{"-profile" if local_profile else ""}{"-scene" if scene else ""}{"-unavailable" if unavailable_home else ""}{"-completion" if semantic_completion else ""}{"-search2" if semantic_search or semantic_list else ""}{"-list" if semantic_list else ""}{"-keyboard" if semantic_keyboard else ""}'
     require_stopped(fixture)
     if fixture.is_symlink() or any(parent.is_symlink() for parent in fixture.parents if parent != ROOT.parent):
         raise ValueError('Fixture paths must not contain symbolic links')
@@ -308,6 +312,11 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         completion_marker.write_text('Actual consumer ID input/completion and owned source lifecycle\n')
     else:
         completion_marker.unlink(missing_ok=True)
+    keyboard_marker = fixture / '.lootr-styled-semantic-keyboard'
+    if semantic_keyboard:
+        keyboard_marker.write_text('Actual native Tab traversal of the retained preview\n')
+    else:
+        keyboard_marker.unlink(missing_ok=True)
     if semantic_profiles:
         semantic_marker.write_text('Actual semantic product fields, auditions and native domain preview\n')
     else:
@@ -359,6 +368,8 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         command.append('-PsearchProbe=true')
     if semantic_list:
         command.append('-PlistProbe=true')
+    if semantic_keyboard:
+        command.append('-PkeyboardProbe=true')
     if semantic_completion:
         command.append('-PcompletionProbe=true')
     if unavailable_home:
@@ -1289,6 +1300,29 @@ def require_semantic_completion_pair(data):
         raise RuntimeError('Paired completion left preview work or ownership')
 
 
+def require_semantic_keyboard(data):
+    value = data.get('semanticProfiles', {})
+    rows = value.get('keyboard', [])
+    if (value.get('complete') is not True
+            or [r.get('location') for r in rows] != ['appearance', 'profiles']
+            or any(value.get(k) != 0 for k in ('retainedInputBytes', 'retainedOutputBytes', 'nativeBytes'))):
+        raise RuntimeError('Keyboard journey lacks both completed locations')
+    for row, count in zip(rows, (2, 4)):
+        keys = row.get('keys', [])
+        narration = row.get('narration', '')
+        if (row.get('complete') is not True or row.get('visits') != 2
+                or row.get('leftViewport') is not True
+                or row.get('preparations') != count
+                or not 2 <= len(keys) <= 160
+                or any(k.get('focusChanged') is not True for k in keys)
+                or sum(k.get('viewport') is True for k in keys) != 2
+                or row.get('visibleCorners') != [True] * 4
+                or not all(t in narration for t in ('Appearance preview', 'Read-only preview'))
+                or 'ready' not in narration.lower()):
+            raise RuntimeError('Keyboard lacks actual traversal/reveal/narration without preparation')
+        require_capture_frames([row.get('capture', {})], (f"semantic-keyboard-{row['location']}",))
+
+
 def require_semantic_list(data):
     value = data.get('semanticList', {})
     samples = value.get('samples', [])
@@ -1421,6 +1455,7 @@ def main():
     parser.add_argument('--semantic-completion-pair', action='store_true', help='Extend completion checks to Models and Artwork on the same retained editor')
     parser.add_argument('--semantic-completion', action='store_true', help='Check actual ID completion, malformed input and generated-source withdrawal/restoration')
     parser.add_argument('--semantic-profiles', action='store_true', help='Check semantic inline selection, read-only auditions, actual domain draws and retirement')
+    parser.add_argument('--semantic-keyboard', action='store_true', help='Extend semantic profiles with actual Tab reach, reveal and focused narration')
     parser.add_argument('--semantic-layout', action='store_true', help='Extend semantic profiles with actual height/width reflow and retained camera/query')
     parser.add_argument('--semantic-subjects', action='store_true', help='Extend semantic profile checks with twelve native subject combinations and independent Artwork acceptance')
     parser.add_argument('--production-chooser', action='store_true', help='Check actual profile search/inspection across real window reflow without choosing')
@@ -1436,7 +1471,7 @@ def main():
     parser.add_argument('--expected-private-sprites', type=int, help='Require an exact local-fixture private sprite count (0..128); default retains the existing minimum-six control')
     parser.add_argument('--reform-repository', type=Path, help='Staged Maven repository for the pinned unpublished re:form candidate')
     args = parser.parse_args()
-    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout, args.semantic_completion_pair, args.semantic_search, args.semantic_list)
+    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout, args.semantic_completion_pair, args.semantic_search, args.semantic_list, args.semantic_keyboard)
     chooser_choice = None
     if args.production_chooser and args.local_profile:
         title = json.loads((args.local_profile / 'profile.json').read_text())['title']
@@ -1509,6 +1544,13 @@ def main():
         if data['semanticCompletion'].get('paired') is True:
             raise RuntimeError('Unexpected paired completion scope')
         require_semantic_completion(data)
+    if args.semantic_keyboard:
+        require_semantic_keyboard(data)
+        for name in KEYBOARD_CAPTURES:
+            if not (fixture / (name + '.png')).is_file():
+                raise RuntimeError(f'Keyboard capture missing: {name}')
+    elif args.semantic_profiles and 'keyboard' in data['semanticProfiles']:
+        raise RuntimeError('Unexpected semantic keyboard scope')
     if args.semantic_layout:
         require_semantic_layout(data)
         for name in LAYOUT_CAPTURES:
@@ -1590,7 +1632,7 @@ def main():
         require_preview_cleanup_modes(data)
         require_preview_review(data)
         require_preview_selection_states(data, fixture)
-    print(json.dumps({'target': args.target, 'mode': args.mode, 'scope': 'semantic-list' if args.semantic_list else 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}))
+    print(json.dumps({'target': args.target, 'mode': args.mode, 'scope': 'semantic-keyboard' if args.semantic_keyboard else 'semantic-list' if args.semantic_list else 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}))
 
 
 if __name__ == '__main__':

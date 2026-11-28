@@ -159,6 +159,44 @@ class NativeFixtureTest(unittest.TestCase):
         native_probe.prepare('neoforge-1_21_1', 'native', semantic_profiles=True)
         self.assertFalse(marker.exists())
 
+    def test_keyboard_modifier_requires_isolated_native_semantic_scope(self):
+        for options in ({}, {'semantic_profiles': True, 'semantic_subjects': True},
+                        {'semantic_profiles': True, 'semantic_layout': True},
+                        {'semantic_profiles': True, 'local_profile': Path('foreign')}):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                native_probe.prepare('neoforge-1_21_1', 'native', semantic_keyboard=True, **options)
+        fixture, _, command = native_probe.prepare(
+            'neoforge-1_21_1', 'native', semantic_profiles=True, semantic_keyboard=True)
+        self.assertEqual(fixture.name, 'native-keyboard')
+        self.assertTrue((fixture / '.lootr-styled-semantic-keyboard').is_file())
+        self.assertIn('-PkeyboardProbe=true', command)
+
+    def test_keyboard_receipt_rejects_false_traversal_and_reveal(self):
+        value = dict(complete=True, retainedInputBytes=0, retainedOutputBytes=0,
+                     nativeBytes=0, keyboard=[])
+        for location, count in (('appearance', 2), ('profiles', 4)):
+            value['keyboard'].append(dict(
+                location=location, complete=True, visits=2, leftViewport=True, preparations=count,
+                narration='Appearance preview. Ready. Read-only preview.',
+                visibleCorners=[True] * 4,
+                keys=[dict(focusChanged=True, viewport=v) for v in (True, False, True)],
+                capture=dict(name=f'semantic-keyboard-{location}',
+                             expectedScreen='design.inherent.reform.minecraft.client.ClientEditingWorkflow$Overview',
+                             expectedRootDrawn=True, baselineRootDraw=1, requestedRootDraw=5,
+                             requestedLoop=5, completedLoop=5)))
+        native_probe.require_semantic_keyboard(dict(semanticProfiles=value))
+        for mutate in (lambda v: v['keyboard'].pop(),
+                       lambda v: v['keyboard'][0].update(leftViewport=False),
+                       lambda v: v['keyboard'][0]['keys'][0].update(focusChanged=False),
+                       lambda v: v['keyboard'][0].update(visibleCorners=[True, True, True, False]),
+                       lambda v: v['keyboard'][1].update(preparations=5),
+                       lambda v: v['keyboard'][0].update(narration='Appearance preview'),
+                       lambda v: v.update(nativeBytes=1)):
+            bad = copy.deepcopy(value)
+            mutate(bad)
+            with self.assertRaises(RuntimeError):
+                native_probe.require_semantic_keyboard(dict(semanticProfiles=bad))
+
     def test_layout_receipt_refuses_missing_reflow_and_false_retention(self):
         value = dict(complete=True, capturedInputs=[{}] * 4, retainedInputBytes=0,
                      retainedOutputBytes=0, nativeBytes=0, layouts=[])
