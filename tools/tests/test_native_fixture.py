@@ -209,6 +209,19 @@ class NativeFixtureTest(unittest.TestCase):
         self.assertTrue((fixture / '.lootr-styled-semantic-cancellation').is_file())
         self.assertIn('-PcancellationProbe=true', command)
 
+    def test_connected_journey_is_explicit_and_isolated(self):
+        for options in ({}, {'semantic_profiles': True, 'semantic_cancellation': True},
+                        {'semantic_profiles': True, 'local_profile': Path('foreign')}):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                native_probe.prepare('neoforge-1_21_1', 'native', semantic_journey=True, **options)
+        fixture, _, command = native_probe.prepare(
+            'neoforge-1_21_1', 'native', semantic_profiles=True, semantic_journey=True)
+        self.assertEqual(fixture.name, 'native-keyboard-journey')
+        for name in ('journey', 'layout', 'keyboard', 'subjects'):
+            self.assertTrue((fixture / f'.lootr-styled-semantic-{name}').is_file())
+        self.assertIn('-PjourneyProbe=true', command)
+        self.assertIn('-PkeyboardProbe=true', command)
+
     def test_cancellation_rejects_false_completion_premature_refund_and_missing_basis(self):
         value = dict(complete=True, retainedInputBytes=0, retainedOutputBytes=0, nativeBytes=0,
                      capturedInputs=[{} for _ in range(13)],

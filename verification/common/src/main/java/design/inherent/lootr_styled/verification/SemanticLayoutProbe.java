@@ -32,6 +32,9 @@ final class SemanticLayoutProbe {
   private JsonObject baselineInput, currentInput;
   private JsonObject pendingSample;
   private long previewDrawBaseline;
+  private int setup;
+  private long setupDraw;
+  private JsonObject acknowledgedInput;
 
   SemanticLayoutProbe(
       Minecraft mc, Screen root, String location, List<EditBox> inputs, GraphicCamera camera) {
@@ -47,22 +50,8 @@ final class SemanticLayoutProbe {
     var original = NativeBindings.windowSize(mc);
     sizes = new int[][] {{1280, 900}, {1280, 360}, {1280, 900}, {480, 900}, {1280, 900}, original};
     var query = inputs.getFirst();
-    query.setCursorPosition(Math.min(2, query.getValue().length()));
-    query.setHighlightPos(0);
     if (!UiProbe.focusControl(root, query)) throw new IllegalStateException("Query focus refused");
-    // NativeQueryInput admits its observed caret/anchor after native key dispatch. Direct
-    // setters alone do not publish controlled query state; Shift adds no text or navigation.
-    NativeBindings.key(root, "key.keyboard.left.shift");
-    baselineInput = inputState(query);
-    currentInput = baselineInput.deepCopy();
-    if (!UiProbe.focusedPath(root, query)
-        || query.getCursorPosition() != Math.min(2, query.getValue().length())
-        || !query
-            .getHighlighted()
-            .equals(query.getValue().substring(0, Math.min(2, query.getValue().length()))))
-      throw new IllegalStateException(
-          "Observer did not establish layout input baseline: " + report());
-    NativeBindings.resizeWindow(mc, sizes[0][0], sizes[0][1]);
+    setupDraw = FrameAudit.rootSequence(root);
   }
 
   String location() {
@@ -73,6 +62,33 @@ final class SemanticLayoutProbe {
     if (step == sizes.length) return true;
     if (SemanticProfileAudit.count() != preparations)
       throw new IllegalStateException("Window reflow prepared another scene: " + report());
+    if (setup < 2) {
+      if (FrameAudit.rootSequence(root) <= setupDraw) return false;
+      var query = current.getFirst();
+      if (!current.equals(inputs) || !UiProbe.focusedPath(root, query))
+        throw new IllegalStateException("Layout setup lost its current focused query: " + report());
+      if (setup == 0) {
+        query.setCursorPosition(Math.min(2, query.getValue().length()));
+        query.setHighlightPos(0);
+        // Admit the original native buffer through its current key callback after focused drawing.
+        NativeBindings.key(root, "key.keyboard.left.shift");
+        baselineInput = inputState(query);
+        currentInput = baselineInput.deepCopy();
+        setupDraw = FrameAudit.rootSequence(root);
+        setup = 1;
+        return false;
+      }
+      acknowledgedInput = inputState(query);
+      if (query.getCursorPosition() != Math.min(2, text.getFirst().length())
+          || !query
+              .getHighlighted()
+              .equals(text.getFirst().substring(0, Math.min(2, text.getFirst().length()))))
+        throw new IllegalStateException(
+            "Layout query baseline was not retained before resize: " + report());
+      setup = 2;
+      NativeBindings.resizeWindow(mc, sizes[0][0], sizes[0][1]);
+      return false;
+    }
     if (NativeBindings.screen(mc) != root
         || !NativeBindings.unobscured(mc)
         || !Arrays.equals(NativeBindings.windowSize(mc), sizes[step])) return false;
@@ -230,6 +246,9 @@ final class SemanticLayoutProbe {
     result.addProperty("complete", step == sizes.length);
     result.add("samples", samples);
     result.addProperty("preparations", preparations);
+    result.addProperty("setup", setup);
+    result.addProperty("setupRootDraw", setupDraw);
+    if (acknowledgedInput != null) result.add("acknowledgedInput", acknowledgedInput);
     if (baselineInput != null) result.add("baselineInput", baselineInput);
     if (currentInput != null) result.add("currentInput", currentInput);
     if (pendingSample != null) result.add("pendingSample", pendingSample);

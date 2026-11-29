@@ -75,9 +75,10 @@ tasks.register('stageDistribution', Sync) {
     ['fabric-1_21_1', 'neoforge-1_21_1', 'fabric-26_3', 'neoforge-26_3'].each { target ->
         def product = project(":$target")
         def installable = target == 'fabric-1_21_1' ? 'remapJar' : 'jar'
-        dependsOn product.tasks.named(installable), product.tasks.named('sourcesJar')
+        def publishedSources = target == 'fabric-1_21_1' ? 'remapSourcesJar' : 'sourcesJar'
+        dependsOn product.tasks.named(installable), product.tasks.named(publishedSources)
         from product.tasks.named(installable)
-        from product.tasks.named('sourcesJar')
+        from product.tasks.named(publishedSources).flatMap { it.archiveFile }
     }
 }
 

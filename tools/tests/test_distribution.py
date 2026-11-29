@@ -58,6 +58,24 @@ class DistributionTest(unittest.TestCase):
     def test_actual_build_inventory(self):
         self.assertEqual(8, len(distribution(self.staged, self.version)))
 
+    def test_fabric_source_namespace_cannot_depend_on_a_warm_build(self):
+        target = Path(self.temp.name)
+        for path in self.staged.glob('*.jar'):
+            shutil.copy2(path, target / path.name)
+        source = target / f'lootr-styled-1.21.1-fabric-{self.version}-sources.jar'
+        with zipfile.ZipFile(source) as archive:
+            entries = {n: archive.read(n) for n in archive.namelist()}
+        original = entries['META-INF/MANIFEST.MF']
+        for manifest in (b'Manifest-Version: 1.0\r\n\r\n',
+                         original.replace(b'Fabric-Mapping-Namespace: intermediary',
+                                          b'Fabric-Mapping-Namespace: named')):
+            entries['META-INF/MANIFEST.MF'] = manifest
+            with zipfile.ZipFile(source, 'w') as archive:
+                for name, value in entries.items():
+                    archive.writestr(name, value)
+            with self.assertRaisesRegex(ValueError, 'remapped Fabric source namespace'):
+                distribution(target, self.version)
+
     def test_foreign_classes(self):
         entries = dict(self.entries)
         entries['noobanidus/mods/lootr/Unexpected.class'] = self.entries[

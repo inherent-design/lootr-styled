@@ -10,6 +10,34 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Observe the actual task's public request; never opens a view or starts work. */
 @Mixin(value = ClientGraphicHost.View.class, remap = false)
 abstract class ProductionRequestMixin {
+  @Inject(method = "zoom", at = @At("HEAD"))
+  private void lootrStyled$zoomBefore(
+      double factor, org.spongepowered.asm.mixin.injection.callback.CallbackInfo info) {
+    design.inherent.lootr_styled.verification.SemanticCameraAudit.method(
+        "zoom", "HEAD", (ClientGraphicHost.View<?, ?>) (Object) this);
+  }
+
+  @Inject(method = "zoom", at = @At("RETURN"))
+  private void lootrStyled$zoomAfter(
+      double factor, org.spongepowered.asm.mixin.injection.callback.CallbackInfo info) {
+    design.inherent.lootr_styled.verification.SemanticCameraAudit.method(
+        "zoom", "RETURN", (ClientGraphicHost.View<?, ?>) (Object) this);
+  }
+
+  @Inject(method = "resetCamera", at = @At("HEAD"))
+  private void lootrStyled$resetBefore(
+      org.spongepowered.asm.mixin.injection.callback.CallbackInfo info) {
+    design.inherent.lootr_styled.verification.SemanticCameraAudit.before(
+        (ClientGraphicHost.View<?, ?>) (Object) this);
+  }
+
+  @Inject(method = "resetCamera", at = @At("RETURN"))
+  private void lootrStyled$resetAfter(
+      org.spongepowered.asm.mixin.injection.callback.CallbackInfo info) {
+    design.inherent.lootr_styled.verification.SemanticCameraAudit.after(
+        (ClientGraphicHost.View<?, ?>) (Object) this);
+  }
+
   @Inject(
       method =
           "request(Ljava/lang/Object;)Ldesign/inherent/reform/minecraft/client/ClientGraphicHost$Attempt;",

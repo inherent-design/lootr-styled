@@ -147,6 +147,12 @@ def distribution(root, version):
             sources = root / f'{prefix}-sources.jar'
             with zipfile.ZipFile(sources) as archive:
                 names = archive_inventory(archive, sources.name)
+                if minecraft == '1.21.1' and loader == 'fabric':
+                    manifest = (archive.read('META-INF/MANIFEST.MF').splitlines()
+                                if names.count('META-INF/MANIFEST.MF') == 1 else [])
+                    if (b'Fabric-Jar-Type: sources' not in manifest
+                            or b'Fabric-Mapping-Namespace: intermediary' not in manifest):
+                        raise ValueError(f'{sources.name}: expected remapped Fabric source namespace')
                 retired_settings_inventory(names, sources.name)
                 if any(n.startswith('design/inherent/lootr_styled/verification/') for n in names):
                     raise ValueError(f'{sources.name}: verification-only sources')

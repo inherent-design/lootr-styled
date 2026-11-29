@@ -50,6 +50,11 @@ final class SemanticProfilesProbe {
   private final boolean layoutChecks;
   private final boolean keyboardChecks;
   private final boolean cancellationChecks;
+  private final boolean journeyChecks;
+  private SemanticCameraProbe cameras;
+  private final JsonArray cameraJourneys = new JsonArray();
+  private final JsonArray pendingReadings = new JsonArray();
+  private final java.util.Set<Integer> pendingStages = new java.util.HashSet<>();
   private SemanticCancellationProbe cancellation;
   private boolean auditionCaptured;
   private final JsonArray entryAvailability = new JsonArray();
@@ -86,6 +91,8 @@ final class SemanticProfilesProbe {
     cancellationChecks =
         Files.isRegularFile(
             mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-cancellation"));
+    journeyChecks =
+        Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-journey"));
     subjectMatrix =
         Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-subjects"));
     settings = ClientRuntime.configuration().root().resolve("settings.json");
@@ -108,6 +115,20 @@ final class SemanticProfilesProbe {
         || !modified.equals(Files.getLastModifiedTime(settings))
         || !generation.equals(PreviewProbeAccess.generation(PreviewProbeAccess.activePack())))
       throw new IllegalStateException("Semantic preview changed saved settings or resources");
+    if (journeyChecks && workflow.isOpen()) {
+      String reading = root.getNarrationMessage().getString();
+      if (reading.contains("Preview update pending")) {
+        if (reading.contains("prepare it again"))
+          throw new IllegalStateException(
+              "Pending automatic preview demands manual preparation: " + reading);
+        if (pendingStages.add(stage)) {
+          var row = new JsonObject();
+          row.addProperty("stage", stage);
+          row.addProperty("reading", reading);
+          pendingReadings.add(row);
+        }
+      }
+    }
     switch (stage) {
       case 0 -> {
         if (!pending.isDone()) return null;
@@ -155,6 +176,7 @@ final class SemanticProfilesProbe {
         next(7);
       }
       case 7 -> {
+        if (!cameras(mc, "appearance")) return null;
         if (!layout(mc, "appearance")) return null;
         if (!keyboard(mc, "appearance")) return null;
         if (!capture.poll(mc, "semantic-appearance")) return null;
@@ -217,6 +239,7 @@ final class SemanticProfilesProbe {
         next(14);
       }
       case 14 -> {
+        if (!cameras(mc, "profiles")) return null;
         if (!layout(mc, "profiles")) return null;
         if (!keyboard(mc, "profiles")) return null;
         if (!auditionCaptured) {
@@ -438,6 +461,17 @@ final class SemanticProfilesProbe {
     if (!keyboard.tick(mc)) return false;
     if (keyboards.size() < (location.equals("appearance") ? 1 : 2))
       keyboards.add(keyboard.report());
+    return true;
+  }
+
+  private boolean cameras(Minecraft mc, String location) throws Exception {
+    if (!journeyChecks) return true;
+    if (cameras == null || !cameras.location().equals(location))
+      cameras =
+          new SemanticCameraProbe(root, workflow, location, expectedCamera, this::focusPreview);
+    if (!cameras.tick(mc)) return false;
+    if (cameraJourneys.size() < (location.equals("appearance") ? 1 : 2))
+      cameraJourneys.add(cameras.report());
     return true;
   }
 
@@ -714,6 +748,11 @@ final class SemanticProfilesProbe {
     result.add("captures", captures);
     result.add("gestures", gestures);
     result.add("cameraChecks", cameraChecks);
+    if (journeyChecks) {
+      result.add("cameraJourneys", cameraJourneys);
+      result.add("pendingReadings", pendingReadings);
+      if (cameras != null) result.add("currentCameraJourney", cameras.report());
+    }
     if (cancellationChecks) result.add("entryAvailability", entryAvailability);
     if (cancellation != null) result.add("cancellation", cancellation.report());
     if (keyboardChecks) {
