@@ -61,8 +61,12 @@ final class ProductionLocaleProbe {
   private Language previousLanguage;
   private UUID previousGeneration;
   private Phase phase = Phase.OPEN;
-  private int ticks, captureTicks;
-  private boolean captureRequested, captured;
+  private int ticks;
+  private FrameCapture imageCapture;
+  private long inputFocusDraw = -1;
+  private long disclosureFocusDraw = -1;
+  private JsonObject disclosureActivation;
+  private final JsonArray imageReceipts = new JsonArray();
 
   ProductionLocaleProbe(Minecraft mc) throws Exception {
     parent = NativeUi.current();
@@ -80,6 +84,7 @@ final class ProductionLocaleProbe {
         WorkflowReveal.field(workflow, StyleSettingsStore.DEFINITION, ENABLED)
             .thenAccept(value -> editor = value);
     result.add("states", states);
+    result.add("captures", imageReceipts);
   }
 
   JsonObject tick(Minecraft mc) throws Exception {
@@ -103,21 +108,48 @@ final class ProductionLocaleProbe {
       }
       case FIELD -> {
         if (!ready()) return null;
-        var disclosure = UiProbe.manualIdButton(root, "Edit ID");
+        var disclosure = UiProbe.button(root, "Show Models ID");
         if (!disclosure.active) return null;
-        NativeBindings.press(disclosure);
+        if (disclosureFocusDraw < 0) {
+          disclosureActivation = new JsonObject();
+          disclosureActivation.addProperty("beforeX", disclosure.getX());
+          disclosureActivation.addProperty("beforeY", disclosure.getY());
+          if (!UiProbe.focusControl(root, disclosure)) return null;
+          disclosureFocusDraw = FrameAudit.rootSequence(root);
+          return null;
+        }
+        if (FrameAudit.rootSequence(root) <= disclosureFocusDraw
+            || !UiProbe.focusedPath(root, disclosure)) return null;
+        disclosureActivation.addProperty("x", disclosure.getX());
+        disclosureActivation.addProperty("y", disclosure.getY());
+        disclosureActivation.addProperty("identity", System.identityHashCode(disclosure));
+        disclosureActivation.addProperty("focused", true);
+        disclosureActivation.addProperty("focusRootDraw", disclosureFocusDraw);
+        disclosureActivation.addProperty("activationRootDraw", FrameAudit.rootSequence(root));
+        boolean handled = NativeBindings.activateFocused(root);
+        disclosureActivation.addProperty("handled", handled);
+        if (!handled) throw new IllegalStateException("Current native Models disclosure refused");
         next(Phase.MANUAL);
       }
       case MANUAL -> {
         if (!(editor.form().fieldControl(MODELS).orElse(null) instanceof EditBox input)
-            || !input.active) return null;
-        if (!UiProbe.focusControl(root, input))
-          throw new IllegalStateException("Cannot focus actual Models input");
+            || !input.active
+            || !UiProbe.children(root).contains(input)) return null;
+        if (inputFocusDraw < 0) {
+          if (!UiProbe.focusControl(root, input)) return null;
+          inputFocusDraw = FrameAudit.rootSequence(root);
+          return null;
+        }
+        if (FrameAudit.rootSequence(root) <= inputFocusDraw || !UiProbe.focusedPath(root, input))
+          return null;
         input.setValue("bad id");
         next(Phase.INVALID);
       }
       case INVALID -> {
-        if (editor.canSubmit() || busy() || !raw(MODELS).equals("bad id")) return null;
+        if (editor.canSubmit()
+            || busy()
+            || !raw(MODELS).equals("bad id")
+            || UiProbe.button(root, "Save settings").active) return null;
         var input = input();
         input.setCursorPosition(3);
         input.setHighlightPos(1);
@@ -211,7 +243,8 @@ final class ProductionLocaleProbe {
     pending.join();
     if (!NativeBindings.unobscured(mc)
         || Language.getInstance() == previousLanguage
-        || previousGeneration.equals(generation())) return false;
+        || previousGeneration.equals(generation())
+        || !UiProbe.children(root).contains(input())) return false;
     if (!mc.getLanguageManager().getSelected().equals(language)
         || !mc.options.languageCode.equals(language)
         || mc.options.forceUnicodeFont().get() != unicode)
@@ -292,9 +325,36 @@ final class ProductionLocaleProbe {
 
   JsonObject observations(Minecraft mc) {
     var value = new JsonObject();
+    value.addProperty("phase", phase.name());
+    if (disclosureActivation != null) value.add("disclosureActivation", disclosureActivation);
     value.addProperty("language", mc.getLanguageManager().getSelected());
     value.addProperty("unicode", mc.options.forceUnicodeFont().get());
     value.addProperty("doneLabel", Language.getInstance().getOrDefault("gui.done"));
+    value.addProperty("guiScaleOption", mc.options.guiScale().get());
+    value.addProperty("guiScaleFactor", mc.getWindow().getGuiScale());
+    value.addProperty("rootWidth", root.width);
+    value.addProperty("rootHeight", root.height);
+    var controls = new JsonArray();
+    for (var child : UiProbe.children(root)) {
+      if (!(child instanceof net.minecraft.client.gui.components.AbstractWidget control)) continue;
+      if (!java.util.Set.of(
+              "Show Models ID",
+              "Hide Models ID",
+              "Show Artwork ID",
+              "Show Source details",
+              "Back",
+              "Forward")
+          .contains(control.getMessage().getString())) continue;
+      var bounds = new JsonObject();
+      bounds.addProperty("label", control.getMessage().getString());
+      bounds.addProperty("x", control.getX());
+      bounds.addProperty("y", control.getY());
+      bounds.addProperty("width", control.getWidth());
+      bounds.addProperty("height", control.getHeight());
+      bounds.addProperty("active", control.active);
+      controls.add(bounds);
+    }
+    value.add("controls", controls);
     var widths = new JsonArray();
     for (String sample : new String[] {"iiiiiiii", "WWWWWWWW", "MWil 0123", "ä中"})
       widths.add(mc.font.width(sample));
@@ -309,6 +369,10 @@ final class ProductionLocaleProbe {
             control -> {
               value.addProperty("modelFocus", UiProbe.focusedPath(root, control));
               if (control instanceof EditBox box) {
+                value.addProperty("inputX", box.getX());
+                value.addProperty("inputY", box.getY());
+                value.addProperty("inputWidth", box.getWidth());
+                value.addProperty("inputHeight", box.getHeight());
                 value.addProperty("text", box.getValue());
                 value.addProperty("caret", box.getCursorPosition());
                 value.addProperty("selection", box.getHighlighted());
@@ -318,24 +382,16 @@ final class ProductionLocaleProbe {
   }
 
   private boolean capture(Minecraft mc, String name) throws Exception {
-    if (!NativeBindings.unobscured(mc)) {
-      captureTicks = 0;
-      return false;
-    }
-    if (++captureTicks < 4) return false;
-    if (!captureRequested) {
-      captureRequested = true;
-      NativeWorld.screenshot(mc, name, () -> captured = true);
-    }
-    return captured;
+    if (imageCapture == null) imageCapture = new FrameCapture(root);
+    if (!imageCapture.poll(mc, name)) return false;
+    imageReceipts.add(imageCapture.receipt(name));
+    return true;
   }
 
   private void next(Phase value) {
     phase = value;
     ticks = 0;
-    captureTicks = 0;
-    captureRequested = false;
-    captured = false;
+    imageCapture = null;
   }
 
   String progress() {

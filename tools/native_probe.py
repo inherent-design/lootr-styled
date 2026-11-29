@@ -138,7 +138,7 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
     product = ROOT / f'build/distributions/lootr-styled-{game}-{loader}-{version}.jar'
     if not product.is_file():
         raise ValueError('Build the four product distributions first')
-    fixture = ROOT / f'verification/{target}/runs/{mode}{"-profile" if local_profile else ""}{"-scene" if scene else ""}{"-unavailable" if unavailable_home else ""}{"-completion" if semantic_completion else ""}{"-search2" if semantic_search or semantic_list else ""}{"-list" if semantic_list else ""}{"-keyboard" if semantic_keyboard else ""}{"-cancellation" if semantic_cancellation else ""}{"-journey" if semantic_journey else ""}'
+    fixture = ROOT / f'verification/{target}/runs/{mode}{"-profile" if local_profile else ""}{"-scene" if scene else ""}{"-unavailable" if unavailable_home else ""}{"-completion" if semantic_completion else ""}{"-search2" if semantic_search or semantic_list else ""}{"-list" if semantic_list else ""}{"-keyboard" if semantic_keyboard else ""}{"-cancellation" if semantic_cancellation else ""}{"-journey" if semantic_journey else ""}{"-locale" if production_locale else ""}'
     require_stopped(fixture)
     if fixture.is_symlink() or any(parent.is_symlink() for parent in fixture.parents if parent != ROOT.parent):
         raise ValueError('Fixture paths must not contain symbolic links')
@@ -388,6 +388,8 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         command.append('-PsearchProbe=true')
     if semantic_list:
         command.append('-PlistProbe=true')
+    if production_locale:
+        command.append('-PlocaleProbe=true')
     if semantic_journey:
         command.append('-PjourneyProbe=true')
     if semantic_cancellation:

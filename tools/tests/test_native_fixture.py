@@ -515,14 +515,18 @@ class NativeFixtureTest(unittest.TestCase):
             with self.subTest(key=key),self.assertRaisesRegex(RuntimeError,'Filtered document actions'):
                 native_probe.require_filtered_actions({'productionInput':{**value,'filteredActions':{**facts,key:replacement}}})
 
-    def test_production_locale_scope_is_exclusive_and_cleared(self):
-        marker = self.fixture / '.lootr-styled-production-locale'
-        native_probe.prepare('neoforge-1_21_1','native',production_locale=True)
+    def test_production_locale_scope_is_exclusive_and_isolated(self):
+        fixture, _, command = native_probe.prepare('neoforge-1_21_1','native',production_locale=True)
+        self.assertEqual(fixture.name, 'native-locale')
+        self.assertNotEqual(fixture, self.fixture)
+        self.assertIn('-PlocaleProbe=true', command)
+        marker = fixture / '.lootr-styled-production-locale'
         self.assertTrue(marker.is_file())
         with self.assertRaisesRegex(ValueError,'Choose one'):
             native_probe.prepare('neoforge-1_21_1','native',production_locale=True,production_input=True)
         native_probe.prepare('neoforge-1_21_1','native')
-        self.assertFalse(marker.exists())
+        self.assertTrue(marker.is_file())
+        self.assertFalse((self.fixture / '.lootr-styled-production-locale').exists())
 
     def test_production_locale_requires_native_witness_and_complete_retained_input(self):
         baseline=dict(enabled='true',models='lootr_styled:default',artwork='lootr_styled:default',freshObjects='AUTO')
