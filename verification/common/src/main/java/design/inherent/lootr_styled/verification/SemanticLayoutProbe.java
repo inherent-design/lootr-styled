@@ -102,7 +102,14 @@ final class SemanticLayoutProbe {
         UiProbe.children(root).stream()
             .filter(AbstractWidget.class::isInstance)
             .map(AbstractWidget.class::cast)
-            .filter(w -> w.getMessage().getString().equals("Appearance preview"))
+            .filter(
+                w ->
+                    w.getMessage()
+                        .getString()
+                        .equals(
+                            location.equals("appearance")
+                                ? "Appearance preview"
+                                : "Profile preview"))
             .findFirst()
             .orElseThrow();
     if (pendingSample != null) {

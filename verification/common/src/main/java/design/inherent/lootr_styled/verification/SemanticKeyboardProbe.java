@@ -68,7 +68,7 @@ final class SemanticKeyboardProbe {
         UiProbe.children(root).stream()
             .filter(AbstractWidget.class::isInstance)
             .map(AbstractWidget.class::cast)
-            .filter(w -> w.getMessage().getString().equals("Appearance preview"))
+            .filter(w -> w.getMessage().getString().equals(previewTitle()))
             .findFirst()
             .orElseThrow();
     if (phase == 1) {
@@ -77,7 +77,7 @@ final class SemanticKeyboardProbe {
       captured = capture.receipt("semantic-keyboard-" + location);
       narration = NativeBindings.narration(viewport);
       require(
-          narration.contains("Appearance preview")
+          narration.contains(previewTitle())
               && narration.toLowerCase(java.util.Locale.ROOT).contains("ready")
               && narration.contains("Read-only preview"),
           "Focused preview narration lost title, state or read-only meaning: " + narration);
@@ -131,6 +131,10 @@ final class SemanticKeyboardProbe {
       at = child;
     }
     return at;
+  }
+
+  private String previewTitle() {
+    return location.equals("appearance") ? "Appearance preview" : "Profile preview";
   }
 
   JsonObject report() {

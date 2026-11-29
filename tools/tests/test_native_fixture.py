@@ -177,7 +177,7 @@ class NativeFixtureTest(unittest.TestCase):
         for location, count in (('appearance', 2), ('profiles', 4)):
             value['keyboard'].append(dict(
                 location=location, complete=True, visits=2, leftViewport=True, preparations=count,
-                narration='Appearance preview. Ready. Read-only preview.',
+                narration=('Appearance preview' if location == 'appearance' else 'Profile preview') + '. Ready. Read-only preview.',
                 visibleCorners=[True] * 4,
                 keys=[dict(focusChanged=True, viewport=v) for v in (True, False, True)],
                 capture=dict(name=f'semantic-keyboard-{location}',
@@ -196,6 +196,50 @@ class NativeFixtureTest(unittest.TestCase):
             mutate(bad)
             with self.assertRaises(RuntimeError):
                 native_probe.require_semantic_keyboard(dict(semanticProfiles=bad))
+
+    def test_cancellation_modifier_requires_isolated_semantic_native_scope(self):
+        for options in ({}, {'semantic_profiles': True, 'semantic_subjects': True},
+                        {'semantic_profiles': True, 'semantic_layout': True},
+                        {'semantic_profiles': True, 'semantic_keyboard': True}):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                native_probe.prepare('neoforge-1_21_1', 'native', semantic_cancellation=True, **options)
+        fixture, _, command = native_probe.prepare(
+            'neoforge-1_21_1', 'native', semantic_profiles=True, semantic_cancellation=True)
+        self.assertEqual(fixture.name, 'native-cancellation')
+        self.assertTrue((fixture / '.lootr-styled-semantic-cancellation').is_file())
+        self.assertIn('-PcancellationProbe=true', command)
+
+    def test_cancellation_rejects_false_completion_premature_refund_and_missing_basis(self):
+        value = dict(complete=True, retainedInputBytes=0, retainedOutputBytes=0, nativeBytes=0,
+                     capturedInputs=[{} for _ in range(13)],
+                     entryAvailability=[dict(location='appearance', cancelDisabled=True, providerEntries=0),
+                                        dict(location='profiles', cancelDisabled=True, providerEntries=2)],
+                     cancellation=dict(complete=True, sameEditor=True, cases=[]))
+        for index, basis in enumerate(('AUDITION', 'DRAFT')):
+            row = dict(basis=basis, pendingFeedback=True, pendingNoEntry=True, queuedBeforeCancel=True,
+                       queuedNoEntry=True, queuedDrainZero=True, firstRecoveryDrawn=True,
+                       enteredCancellationRequested=True, enteredDrainZero=True, finalRecoveryDrawn=True,
+                       readyCancelDisabled=True, cancelledFeedbackBeforeRecovery=True, queuedOutcome='CANCELLED', enteredOutcome='CANCELLED',
+                       pendingQuietMillis=270, oldInputChargedUntilDrain=600,
+                       enteredInputChargedUntilDrain=600, workerThread='domain worker')
+            for phase in ('queued', 'entered'):
+                row[phase + 'Capture'] = dict(name=f'semantic-cancel-{index}-{phase}',
+                    expectedScreen='design.inherent.reform.minecraft.client.ClientEditingWorkflow$Overview',
+                    expectedRootDrawn=True, baselineRootDraw=1, requestedRootDraw=5,
+                    requestedLoop=5, completedLoop=5)
+            value['cancellation']['cases'].append(row)
+        native_probe.require_semantic_cancellation(dict(semanticProfiles=value))
+        mutations = (lambda v: v['cancellation']['cases'].pop(),
+                     lambda v: v['cancellation']['cases'][0].update(queuedOutcome='STALE'),
+                     lambda v: v['cancellation']['cases'][1].update(enteredInputChargedUntilDrain=0),
+                     lambda v: v['cancellation']['cases'][1].update(readyCancelDisabled=False),
+                     lambda v: v['cancellation']['cases'][0].update(pendingQuietMillis=100),
+                     lambda v: v['cancellation']['cases'][0].update(queuedNoEntry=False),
+                     lambda v: v.update(nativeBytes=12))
+        for mutate in mutations:
+            bad = copy.deepcopy(value); mutate(bad)
+            with self.assertRaises(RuntimeError):
+                native_probe.require_semantic_cancellation(dict(semanticProfiles=bad))
 
     def test_layout_receipt_refuses_missing_reflow_and_false_retention(self):
         value = dict(complete=True, capturedInputs=[{}] * 4, retainedInputBytes=0,

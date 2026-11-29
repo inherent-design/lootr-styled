@@ -41,7 +41,10 @@ final class StyleProfileViews {
     var artwork = inlinePicker(scope, parts, ARTWORK);
     var preview =
         preview(
-            scope, parts.editor().orElseThrow(), parts.graphics(StyleWorkspace.PREVIEW_LIMITS, 1));
+            scope,
+            parts.editor().orElseThrow(),
+            parts.graphics(StyleWorkspace.PREVIEW_LIMITS, 1),
+            "Appearance preview");
     preview.activateAfterSelection(List.of(models, artwork));
     return Views.column(
         "appearance-profiles",
@@ -68,7 +71,7 @@ final class StyleProfileViews {
             Map.of(),
             ReferencePicker.Policy.STANDARD,
             System::nanoTime);
-    var preview = preview(scope, editor, host);
+    var preview = preview(scope, editor, host, "Profile preview");
     preview.follow(picker, MODELS, Component.literal("Models"));
     var browser =
         ReferencePickerView.build(
@@ -77,7 +80,7 @@ final class StyleProfileViews {
             new ReferencePickerView.Presentation<>(
                 text("Profiles"),
                 text(
-                    "Try container shapes or textures without changing settings. Use a profile to add it to the draft."),
+                    "Try a profile's shapes or textures without changing the draft. Use for Models or Use for Artwork changes only that draft selection."),
                 text("Available profiles"),
                 text("Search profiles"),
                 List.of(
@@ -212,7 +215,7 @@ final class StyleProfileViews {
   }
 
   private static PreviewController<ClientSettings, StyleGraphicSubject> preview(
-      UiScope scope, ClientEditor<ClientSettings> editor, ClientGraphicHost host) {
+      UiScope scope, ClientEditor<ClientSettings> editor, ClientGraphicHost host, String title) {
     var subjects =
         SubjectForms.of(
             scope,
@@ -226,7 +229,7 @@ final class StyleProfileViews {
         host,
         new StyleGraphicProvider(StyleWorkspace.PREVIEW_LIMITS),
         subjects,
-        Component.literal("Appearance preview"),
+        Component.literal(title),
         PreviewController.Automatic.ACCEPTED_CHANGES);
   }
 

@@ -49,6 +49,10 @@ final class SemanticProfilesProbe {
   private boolean matrixComplete;
   private final boolean layoutChecks;
   private final boolean keyboardChecks;
+  private final boolean cancellationChecks;
+  private SemanticCancellationProbe cancellation;
+  private boolean auditionCaptured;
+  private final JsonArray entryAvailability = new JsonArray();
   private SemanticKeyboardProbe keyboard;
   private final JsonArray keyboards = new JsonArray();
   private SemanticLayoutProbe layout;
@@ -79,6 +83,9 @@ final class SemanticProfilesProbe {
         Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-layout"));
     keyboardChecks =
         Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-keyboard"));
+    cancellationChecks =
+        Files.isRegularFile(
+            mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-cancellation"));
     subjectMatrix =
         Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-subjects"));
     settings = ClientRuntime.configuration().root().resolve("settings.json");
@@ -112,6 +119,7 @@ final class SemanticProfilesProbe {
         if (queries().size() != 2) return null;
         if (SemanticProfileAudit.count() != 0)
           throw new IllegalStateException("Appearance prepared on entry");
+        idleCancel("appearance");
         queries().getFirst().setValue("Vanilla");
         next(1);
       }
@@ -175,6 +183,7 @@ final class SemanticProfilesProbe {
         if (queries().size() != 1) return null;
         if (SemanticProfileAudit.count() != 2)
           throw new IllegalStateException("Profiles prepared on entry");
+        idleCancel("profiles");
         queries().getFirst().setValue("Vanilla");
         next(10);
       }
@@ -210,8 +219,18 @@ final class SemanticProfilesProbe {
       case 14 -> {
         if (!layout(mc, "profiles")) return null;
         if (!keyboard(mc, "profiles")) return null;
-        if (!capture.poll(mc, "semantic-audition")) return null;
-        captures.add(capture.receipt("semantic-audition"));
+        if (!auditionCaptured) {
+          if (!capture.poll(mc, "semantic-audition")) return null;
+          captures.add(capture.receipt("semantic-audition"));
+          auditionCaptured = true;
+        }
+        if (cancellationChecks) {
+          if (cancellation == null)
+            cancellation =
+                new SemanticCancellationProbe(
+                    root, workflow, host, expectedCamera, this::focusPreview);
+          if (!cancellation.tick(mc)) return null;
+        }
         if (subjectMatrix) {
           drawBaseline = GraphicDrawAudit.state().rendered();
           NativeBindings.press(UiProbe.button(root, "Preview current draft"));
@@ -224,7 +243,8 @@ final class SemanticProfilesProbe {
       }
       case 15 -> {
         if (!drained()) return null;
-        if (SemanticProfileAudit.count() != (subjectMatrix ? 18 : 4) || workflow.isOpen())
+        if (SemanticProfileAudit.count() != (subjectMatrix ? 18 : cancellationChecks ? 13 : 4)
+            || workflow.isOpen())
           throw new IllegalStateException(
               "Unexpected preparation count or live workflow after close");
         next(16);
@@ -421,6 +441,18 @@ final class SemanticProfilesProbe {
     return true;
   }
 
+  private void idleCancel(String location) {
+    if (!cancellationChecks) return;
+    var button = UiProbe.button(root, "Cancel preparation");
+    if (button.active) throw new IllegalStateException("Unprepared " + location + " allows Cancel");
+    var row = new JsonObject();
+    row.addProperty("location", location);
+    row.addProperty("cancelDisabled", true);
+    row.addProperty("providerEntries", SemanticProfileAudit.count());
+    row.addProperty("reading", root.getNarrationMessage().getString());
+    entryAvailability.add(row);
+  }
+
   private AbstractWidget subjectList() {
     return UiProbe.children(root).stream()
         .filter(AbstractWidget.class::isInstance)
@@ -575,7 +607,15 @@ final class SemanticProfilesProbe {
         UiProbe.children(root).stream()
             .filter(AbstractWidget.class::isInstance)
             .map(AbstractWidget.class::cast)
-            .filter(value -> value.getMessage().getString().equals("Appearance preview"))
+            .filter(
+                value ->
+                    value
+                        .getMessage()
+                        .getString()
+                        .equals(
+                            stage < 8 || stage == 17 || stage >= 23
+                                ? "Appearance preview"
+                                : "Profile preview"))
             .findFirst();
     if (viewport.isEmpty()) return false;
     var widget = viewport.orElseThrow();
@@ -674,6 +714,8 @@ final class SemanticProfilesProbe {
     result.add("captures", captures);
     result.add("gestures", gestures);
     result.add("cameraChecks", cameraChecks);
+    if (cancellationChecks) result.add("entryAvailability", entryAvailability);
+    if (cancellation != null) result.add("cancellation", cancellation.report());
     if (keyboardChecks) {
       result.add("keyboard", keyboards);
       if (keyboard != null) result.add("currentKeyboard", keyboard.report());
