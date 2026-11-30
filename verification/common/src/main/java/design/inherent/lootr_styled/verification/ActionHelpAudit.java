@@ -2,9 +2,9 @@ package design.inherent.lootr_styled.verification;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import design.inherent.lootr_styled.client.NativeUi;
 import java.lang.ref.WeakReference;
 import java.util.List;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -34,7 +34,7 @@ public final class ActionHelpAudit {
 
   public static void observe(Component summary) {
     var screen = root.get();
-    if (screen == null || Minecraft.getInstance().screen != screen) return;
+    if (screen == null || NativeUi.current() != screen) return;
     String text = summary.getString();
     if (!CAMERA.stream().allMatch(text::contains)) return;
     if (text.length() > 4096) throw new IllegalStateException("Action help exceeded text bound");
