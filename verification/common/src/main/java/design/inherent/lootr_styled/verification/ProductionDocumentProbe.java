@@ -149,13 +149,13 @@ final class ProductionDocumentProbe {
       case CHOICE_FIRST -> {
         if (busy() || !editor.canSubmit() || !presentChoice()) return null;
         choiceObservation("before");
-        NativeBindings.press(freshControl());
+        pressFresh();
         next(Phase.CHOICE_SECOND);
       }
       case CHOICE_SECOND -> {
         if (busy() || !raw("freshObjects").equals(firstFresh) || !presentChoice()) return null;
         choiceObservation("first-choice");
-        NativeBindings.press(freshControl());
+        pressFresh();
         next(Phase.CHOICE_SECOND_ACK);
       }
       case CHOICE_SECOND_ACK -> {
@@ -445,6 +445,26 @@ final class ProductionDocumentProbe {
     if (!(current instanceof CycleButton<?> cycle) || !cycle.active || !cycle.visible)
       throw new IllegalStateException("Current Fresh Objects native cycle is unavailable");
     return cycle;
+  }
+
+  private void pressFresh() {
+    var control = freshControl();
+    double x = control.getX() + control.getWidth() / 2.0;
+    double y = control.getY() + control.getHeight() / 2.0;
+    var pointer = new JsonObject();
+    pointer.addProperty("event", phase.name());
+    pointer.addProperty("x", x);
+    pointer.addProperty("y", y);
+    pointer.addProperty("root", System.identityHashCode(root));
+    pointer.addProperty("rawBefore", raw("freshObjects"));
+    if (!result.has("choicePointerDispatches"))
+      result.add("choicePointerDispatches", new JsonArray());
+    result.getAsJsonArray("choicePointerDispatches").add(pointer);
+    boolean handled = NativeBindings.pointerDown(root, x, y);
+    pointer.addProperty("downHandled", handled);
+    pointer.addProperty("upHandled", NativeBindings.pointerUp(root, x, y));
+    if (!handled)
+      throw new IllegalStateException("Root pointer refused current Fresh Objects choice");
   }
 
   private boolean presentChoice() {
