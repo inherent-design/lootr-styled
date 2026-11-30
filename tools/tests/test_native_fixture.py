@@ -17,6 +17,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import native_probe
 
 
+def document_result():
+    keys = ('conflictSameOwnerRoot', 'comparedModelsAndArtwork', 'resolutionDoesNotSave',
+            'importNoImplicitPreview', 'importValueFormatDistinctFromNativeFile',
+            'staleImportTargetRefused', 'wholeDraftInvalidImportRetained',
+            'undoRestoresCompleteDraft', 'originalSavedValuesRestored',
+            'resourceGenerationUnchanged', 'closedCleanly', 'nativeChoiceUndoStepsPreserved')
+    result = dict.fromkeys(keys, True)
+    values = ('AUTO', 'ON', 'OFF', 'ON', 'AUTO')
+    events = ('before', 'first-choice', 'second-choice', 'first-undo', 'second-undo')
+    result['nativeChoiceHistory'] = [
+        dict(event=event, rawFreshObjects=value, sameEditor=True, savedBytesUnchanged=True,
+             rootDraw=4*(i+1), revision=dict(document='lootr_styled:settings', context='context-a',
+                 session='session-a', generation=0, version=i, sourceRevision='fixture-source'))
+        for i, (event, value) in enumerate(zip(events, values))]
+    result['choicePointerDispatches'] = [dict(event=event, x=10.0, y=10.0, root=1,
+        rawBefore=value, downHandled=True, upHandled=True)
+        for event, value in zip(('CHOICE_FIRST', 'CHOICE_SECOND'), values)]
+    return result
+
+
 class NativeFixtureTest(unittest.TestCase):
     def test_search_fixture_preserves_changed_catalogue_before_clearing_evidence(self):
         for options in ({'mode': 'fresh'}, {'mode': 'native', 'local_profile': Path('foreign')},
@@ -473,11 +493,55 @@ class NativeFixtureTest(unittest.TestCase):
                 'staleImportTargetRefused', 'wholeDraftInvalidImportRetained',
                 'undoRestoresCompleteDraft', 'originalSavedValuesRestored',
                 'resourceGenerationUnchanged', 'closedCleanly')
-        value = dict.fromkeys(keys, True)
+        value = document_result()
         native_probe.require_production_document({'productionDocument': value})
         for key in keys:
             with self.subTest(key=key), self.assertRaisesRegex(RuntimeError, 'Production document'):
                 native_probe.require_production_document({'productionDocument': {**value, key: False}})
+
+    def test_production_document_rejects_missing_or_inconsistent_native_history(self):
+        good = document_result()
+        native_probe.require_production_document({'productionDocument': good})
+        mutations = (
+            lambda v: v.pop('nativeChoiceHistory'),
+            lambda v: v.pop('nativeChoiceUndoStepsPreserved'),
+            lambda v: v.update(nativeChoiceUndoStepsPreserved=False),
+            lambda v: v['nativeChoiceHistory'].pop(),
+            lambda v: v['nativeChoiceHistory'][3].update(rawFreshObjects='AUTO'),
+            lambda v: v['nativeChoiceHistory'][4].update(rawFreshObjects='ON'),
+            lambda v: v['nativeChoiceHistory'][1].update(rawFreshObjects='UNKNOWN'),
+            lambda v: v['nativeChoiceHistory'][0].update(rootDraw=-1),
+            lambda v: v['nativeChoiceHistory'][1].update(rootDraw=4),
+            lambda v: v['nativeChoiceHistory'][2].update(sameEditor=False),
+            lambda v: v['nativeChoiceHistory'][3].update(savedBytesUnchanged=False),
+            lambda v: v['nativeChoiceHistory'][2].pop('revision'),
+            lambda v: v['nativeChoiceHistory'][2]['revision'].update(context='foreign'),
+            lambda v: v['nativeChoiceHistory'][2]['revision'].update(session='foreign'),
+            lambda v: v['nativeChoiceHistory'][3]['revision'].update(sourceRevision='changed'),
+            lambda v: v['nativeChoiceHistory'][3]['revision'].update(version=2),
+            lambda v: v['nativeChoiceHistory'][0]['revision'].update(generation=-1),
+            lambda v: v.pop('choicePointerDispatches'),
+            lambda v: v['choicePointerDispatches'].pop(),
+            lambda v: v['choicePointerDispatches'][0].update(downHandled=False),
+            lambda v: v['choicePointerDispatches'][0].update(upHandled=None),
+            lambda v: v['choicePointerDispatches'][0].update(event='wrong'),
+            lambda v: v['choicePointerDispatches'][1].update(rawBefore='OFF'),
+            lambda v: v['choicePointerDispatches'][1].update(root=2),
+            lambda v: v['choicePointerDispatches'][1].update(x=float('nan')),
+            lambda v: v['choicePointerDispatches'][1].update(y=10**500),
+        )
+        for i, mutate in enumerate(mutations):
+            bad = copy.deepcopy(good)
+            mutate(bad)
+            with self.subTest(mutation=i), self.assertRaisesRegex(RuntimeError, 'Production document'):
+                native_probe.require_production_document({'productionDocument': bad})
+        # The initial saved enum is independent of the direction/history invariant.
+        other = document_result()
+        for row, value in zip(other['nativeChoiceHistory'], ('OFF', 'AUTO', 'ON', 'AUTO', 'OFF')):
+            row['rawFreshObjects'] = value
+        for row, value in zip(other['choicePointerDispatches'], ('OFF', 'AUTO')):
+            row['rawBefore'] = value
+        native_probe.require_production_document({'productionDocument': other})
 
     def test_production_effects_scope_preserves_inputs_and_clears_its_marker(self):
         for scope in ('scene', 'graphics_only', 'preview_host', 'production_shutdown', 'production_viewport', 'production_close'):

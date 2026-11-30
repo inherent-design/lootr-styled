@@ -4,6 +4,7 @@ import argparse
 import hashlib
 from itertools import islice
 import json
+import math
 from pathlib import Path
 import shutil
 import subprocess
@@ -561,6 +562,49 @@ def require_production_document(data):
                 'wholeDraftInvalidImportRetained', 'undoRestoresCompleteDraft',
                 'originalSavedValuesRestored', 'resourceGenerationUnchanged', 'closedCleanly'))):
         raise RuntimeError('Production document conflict/import did not retain complete guarded draft/source')
+    rows = value.get('nativeChoiceHistory')
+    if (value.get('nativeChoiceUndoStepsPreserved') is not True
+            or not isinstance(rows, list) or len(rows) != 5
+            or any(not isinstance(row, dict) for row in rows)
+            or [row.get('event') for row in rows] != [
+                'before', 'first-choice', 'second-choice', 'first-undo', 'second-undo']):
+        raise RuntimeError('Production document choice history is incomplete')
+    states = [row.get('rawFreshObjects') for row in rows]
+    if (any(state not in ('AUTO', 'ON', 'OFF') for state in states)
+            or len(set(states[:3])) != 3 or states[3:] != [states[1], states[0]]
+            or any(row.get('sameEditor') is not True
+                   or row.get('savedBytesUnchanged') is not True for row in rows)
+            or any(type(row.get('rootDraw')) is not int for row in rows)
+            or rows[0]['rootDraw'] < 0 or rows[1]['rootDraw'] <= rows[0]['rootDraw']):
+        raise RuntimeError('Production document choice history skipped a choice or lost presentation/source')
+    revisions = [row.get('revision') for row in rows]
+    if (any(not isinstance(revision, dict) for revision in revisions)
+            or any(revision.get('document') != 'lootr_styled:settings'
+                   or any(not isinstance(revision.get(key), str) or not revision[key]
+                          for key in ('context', 'session', 'sourceRevision'))
+                   or any(type(revision.get(key)) is not int or revision[key] < 0
+                          for key in ('generation', 'version')) for revision in revisions)):
+        raise RuntimeError('Production document choice history lacks structured editor revisions')
+    if (any(any(revision[key] != revisions[0][key]
+                for key in ('context', 'session', 'sourceRevision')) for revision in revisions)
+            or any(after['version'] <= before['version']
+                   for before, after in zip(revisions, revisions[1:]))):
+        raise RuntimeError('Production document choice history changed owner/source or reused an old draft')
+    pointers = value.get('choicePointerDispatches')
+    if (not isinstance(pointers, list) or len(pointers) != 2
+            or any(not isinstance(row, dict) for row in pointers)):
+        raise RuntimeError('Production document choice history lacks two root pointer attempts')
+    try:
+        finite_coordinates = all(type(row.get(key)) in (int, float) and math.isfinite(row[key])
+                                 for row in pointers for key in ('x', 'y'))
+    except OverflowError:
+        finite_coordinates = False
+    if ([row.get('event') for row in pointers] != ['CHOICE_FIRST', 'CHOICE_SECOND']
+            or [row.get('rawBefore') for row in pointers] != states[:2]
+            or any(row.get('downHandled') is not True or type(row.get('upHandled')) is not bool
+                   or type(row.get('root')) is not int for row in pointers)
+            or not finite_coordinates or pointers[0]['root'] != pointers[1]['root']):
+        raise RuntimeError('Production document choice history lacks actual root pointer dispatch')
 
 
 def require_production_locale(data):
@@ -1527,7 +1571,7 @@ def main():
     parser.add_argument('--unavailable-home', action='store_true', help='Check real Home with an invalid startup settings file, without repair or implicit reload')
     parser.add_argument('--preview-host', action='store_true', help='Qualify the actual retained provider/worker host with a test-mounted shared widget')
     parser.add_argument('--production-shutdown', action='store_true', help='Check preview discard, recovery, and normal shutdown after settings checks')
-    parser.add_argument('--production-document', action='store_true', help='Check real source conflicts, native imported value JSON, Stage and Undo')
+    parser.add_argument('--production-document', action='store_true', help='Check native choice Undo, source conflicts, imported value JSON and staging')
     parser.add_argument('--production-input', action='store_true', help='Check invalid native text and a valid sibling across actual window reflow')
     parser.add_argument('--production-locale', action='store_true', help='Check invalid native input across real language/font reload and restoration')
     parser.add_argument('--production-operation', action='store_true', help='Check running reload/disclosure through actual window reflow, then one real reload')

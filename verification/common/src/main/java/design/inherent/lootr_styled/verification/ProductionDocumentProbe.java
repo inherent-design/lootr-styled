@@ -494,11 +494,20 @@ final class ProductionDocumentProbe {
   private void choiceObservation(String event) throws Exception {
     if (!Arrays.equals(initialSavedBytes, Files.readAllBytes(settings)))
       throw new IllegalStateException("Choice or Undo wrote settings without saving");
+    var snapshot = editor.view().snapshot().orElseThrow();
+    var revision = DraftRevision.of(snapshot);
     var row = new JsonObject();
     row.addProperty("event", event);
-    row.addProperty("rawFreshObjects", raw("freshObjects"));
-    row.addProperty(
-        "draftRevision", DraftRevision.of(editor.view().snapshot().orElseThrow()).toString());
+    row.addProperty("rawFreshObjects", ((DraftNode.Scalar) snapshot.draft().at(FRESH)).raw());
+    row.addProperty("draftRevision", revision.toString());
+    var structuredRevision = new JsonObject();
+    structuredRevision.addProperty("document", revision.document().toString());
+    structuredRevision.addProperty("context", revision.context().toString());
+    structuredRevision.addProperty("session", revision.session().toString());
+    structuredRevision.addProperty("generation", revision.generation());
+    structuredRevision.addProperty("version", revision.version());
+    structuredRevision.addProperty("sourceRevision", revision.sourceRevision());
+    row.add("revision", structuredRevision);
     row.addProperty("rootDraw", FrameAudit.rootSequence(root));
     row.addProperty("sameEditor", workflow.editor(StyleSettingsStore.DEFINITION) == editor);
     row.addProperty("savedBytesUnchanged", true);
