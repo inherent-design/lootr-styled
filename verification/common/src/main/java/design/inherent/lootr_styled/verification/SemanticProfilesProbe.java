@@ -62,6 +62,11 @@ final class SemanticProfilesProbe {
   private final JsonArray keyboards = new JsonArray();
   private SemanticLayoutProbe layout;
   private final JsonArray layouts = new JsonArray();
+  private SemanticHeaderProbe header;
+  private final JsonArray publicStates = new JsonArray();
+  private final java.util.Set<String> publicStateKeys = new java.util.HashSet<>();
+  private FrameCapture auditionStateCapture;
+  private boolean auditionStateCaptured;
 
   private record SubjectCase(String container, String title, boolean looted, boolean opened) {}
 
@@ -101,6 +106,7 @@ final class SemanticProfilesProbe {
     modified = Files.getLastModifiedTime(settings);
     generation = PreviewProbeAccess.generation(PreviewProbeAccess.activePack());
     parent = NativeUi.current();
+    ProfileSearchAudit.begin();
     workflow = StylePreferences.open(parent);
     root = workflow.screen();
     SemanticProfileAudit.begin();
@@ -141,6 +147,14 @@ final class SemanticProfilesProbe {
         if (SemanticProfileAudit.count() != 0)
           throw new IllegalStateException("Appearance prepared on entry");
         idleCancel("appearance");
+        header = new SemanticHeaderProbe(root, workflow, editor);
+        next(100);
+      }
+      case 100 -> {
+        if (!header.tick(mc)) return null;
+        if (queries().size() != 2) return null;
+        if (!candidate().equals(original))
+          throw new IllegalStateException("Header navigation changed the draft");
         queries().getFirst().setValue("Vanilla");
         next(1);
       }
@@ -223,6 +237,12 @@ final class SemanticProfilesProbe {
         else next(10);
       }
       case 12 -> {
+        observePublicState("audition-models");
+        if (auditionStateCapture == null) auditionStateCapture = new FrameCapture(root);
+        if (!auditionStateCaptured && auditionStateCapture.poll(mc, "semantic-audition-status")) {
+          captures.add(auditionStateCapture.receipt("semantic-audition-status"));
+          auditionStateCaptured = true;
+        }
         if (!candidate().equals(original))
           throw new IllegalStateException("Profile inspection staged a value");
         var expected =
@@ -276,6 +296,7 @@ final class SemanticProfilesProbe {
             || workflow.isOpen())
           throw new IllegalStateException(
               "Unexpected preparation count or live workflow after close");
+        ProfileSearchAudit.end();
         next(16);
         return report();
       }
@@ -607,6 +628,7 @@ final class SemanticProfilesProbe {
       throw new IllegalStateException("Semantic gesture observer exceeded bound");
     var row = new JsonObject();
     row.addProperty("stage", stage);
+    row.addProperty("nanos", System.nanoTime());
     row.addProperty("gesture", kind);
     row.addProperty("widgetClass", target.getClass().getName());
     row.addProperty(
@@ -629,6 +651,37 @@ final class SemanticProfilesProbe {
     row.addProperty("modelsBefore", candidate().models().toString());
     row.addProperty("artworkBefore", candidate().artwork().toString());
     gestures.add(row);
+  }
+
+  private void observePublicState(String phase) {
+    var row = new JsonObject();
+    row.addProperty("phase", phase);
+    row.addProperty("stage", stage);
+    String reading = root.getNarrationMessage().getString();
+    if (reading.length() > 16384)
+      throw new IllegalStateException("Public reading observation exceeded bound");
+    row.addProperty("reading", reading);
+    row.addProperty("canSubmit", editor.canSubmit());
+    var controls = new JsonArray();
+    for (var label :
+        List.of("Prepare preview", "Cancel preparation", "Rotate right", "Use for Models")) {
+      var button = UiProbe.button(root, label);
+      var control = new JsonObject();
+      control.addProperty("label", label);
+      control.addProperty("active", button.active);
+      control.addProperty("visible", button.visible);
+      control.addProperty("narration", NativeBindings.narration(button));
+      controls.add(control);
+    }
+    row.add("controls", controls);
+    String key = row.toString();
+    if (!publicStateKeys.add(key)) return;
+    if (publicStates.size() >= 32)
+      throw new IllegalStateException("Public state observation exceeded bound");
+    row.addProperty("nanos", System.nanoTime());
+    row.addProperty("rootDraw", FrameAudit.rootSequence(root));
+    row.addProperty("providerInputs", SemanticProfileAudit.count());
+    publicStates.add(row);
   }
 
   private boolean drawn(String basis, ClientSettings expected) {
@@ -754,6 +807,9 @@ final class SemanticProfilesProbe {
     result.add("captures", captures);
     result.add("gestures", gestures);
     result.add("cameraChecks", cameraChecks);
+    result.add("publicStates", publicStates);
+    result.add("profileSearch", ProfileSearchAudit.report());
+    if (header != null) result.add("header", header.report());
     if (journeyChecks) {
       result.add("cameraJourneys", cameraJourneys);
       result.add("pendingReadings", pendingReadings);

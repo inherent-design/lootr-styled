@@ -34,7 +34,7 @@ LAYOUT_CAPTURES = tuple(
     for size in ('wide', 'short', 'height-return', 'narrow', 'width-return', 'original')
     for suffix in ('', '-viewport')
 )
-EFFECT_CAPTURES = ('semantic-artwork', 'semantic-subject-trapped-open', 'semantic-subject-chest-open', 'semantic-subject-barrel-open', 'semantic-appearance', 'semantic-audition', 'semantic-profiles-entry',
+EFFECT_CAPTURES = ('semantic-artwork', 'semantic-subject-trapped-open', 'semantic-subject-chest-open', 'semantic-subject-barrel-open', 'semantic-appearance', 'semantic-audition', 'semantic-audition-status', 'semantic-profiles-entry', 'semantic-header-appearance', 'semantic-header-profiles',
                    'production-effects-failed', 'production-effects-retried',
                    'production-effects-failed-technical', 'production-effects-failed-hidden',
                    'production-effects-retried-technical', 'production-effects-resources',
@@ -1535,7 +1535,7 @@ def main():
     parser.add_argument('--semantic-search', action='store_true', help='Check real profile search debounce, Enter, paging and empty results')
     parser.add_argument('--semantic-completion-pair', action='store_true', help='Extend completion checks to Models and Artwork on the same retained editor')
     parser.add_argument('--semantic-completion', action='store_true', help='Check actual ID completion, malformed input and generated-source withdrawal/restoration')
-    parser.add_argument('--semantic-profiles', action='store_true', help='Check semantic inline selection, read-only auditions, actual domain draws and retirement')
+    parser.add_argument('--semantic-profiles', action='store_true', help='Check retained header history, inline selection, read-only auditions, domain draws and retirement')
     parser.add_argument('--semantic-journey', action='store_true', help='Connect actual camera, responsive, Tab, subject and Artwork checks')
     parser.add_argument('--semantic-cancellation', action='store_true', help='Extend semantic profiles with real pending/queued/entered Cancel and worker drain')
     parser.add_argument('--semantic-keyboard', action='store_true', help='Extend semantic profiles with actual Tab reach, reveal and focused narration')
@@ -1609,6 +1609,8 @@ def main():
         raise RuntimeError(f'Client did not pass; inspect {fixture.relative_to(ROOT)}/launcher.log and report')
     if args.semantic_profiles and data['semanticProfiles'].get('complete') is not True:
         raise RuntimeError('Semantic profile fixture did not complete')
+    if args.semantic_profiles and data['semanticProfiles'].get('header', {}).get('complete') is not True:
+        raise RuntimeError('Semantic profile header history did not complete')
     if args.semantic_list:
         require_semantic_list(data)
         for name in LIST_CAPTURES:
