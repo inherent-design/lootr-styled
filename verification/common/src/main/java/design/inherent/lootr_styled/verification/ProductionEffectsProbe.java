@@ -63,6 +63,7 @@ final class ProductionEffectsProbe {
   private UUID failedHandle;
   private UUID appliedGeneration;
   private Phase phase = Phase.OPEN;
+  private long savePresentationFrame = -1;
   private int ticks, unobscuredTicks;
   private boolean captured, captureRequested;
   private ProductionCancellationProbe cancellation;
@@ -98,6 +99,7 @@ final class ProductionEffectsProbe {
       case STAGE_SAVE_ONLY -> {
         if (!enabledIs(!original.enabled()) || !UiProbe.button(root, "Save settings").active)
           return null;
+        if (!presentSave("Save settings")) return null;
         press("Save settings");
         next(Phase.SAVED_ONLY);
       }
@@ -123,6 +125,7 @@ final class ProductionEffectsProbe {
       case STAGE_ENABLED -> {
         if (!enabledIs(original.enabled())
             || !UiProbe.button(root, "Save and reload resources").active) return null;
+        if (!presentSave("Save and reload resources")) return null;
         ReloadFault.arm();
         press("Save and reload resources");
         next(Phase.FAILED_RESULT);
@@ -366,6 +369,42 @@ final class ProductionEffectsProbe {
         .orElse(null);
   }
 
+  private boolean presentSave(String label) {
+    var control = UiProbe.button(root, label);
+    if (savePresentationFrame < 0) {
+      if (!UiProbe.focusControl(root, control))
+        throw new IllegalStateException("Save control is not attached: " + label);
+      savePresentationFrame = FrameAudit.rootSequence(root);
+      return false;
+    }
+    long frame = FrameAudit.rootSequence(root);
+    var presentation = new JsonObject();
+    presentation.addProperty("label", label);
+    presentation.addProperty("phase", phase.name());
+    presentation.addProperty("control", System.identityHashCode(control));
+    presentation.addProperty("baselineFrame", savePresentationFrame);
+    presentation.addProperty("currentFrame", frame);
+    presentation.addProperty("focused", UiProbe.focusedPath(root, control));
+    presentation.addProperty("x", control.getX());
+    presentation.addProperty("y", control.getY());
+    presentation.addProperty("width", control.getWidth());
+    presentation.addProperty("height", control.getHeight());
+    presentation.addProperty("rootWidth", root.width);
+    presentation.addProperty("rootHeight", root.height);
+    result.add("savePresentation", presentation);
+    if (frame <= savePresentationFrame) return false;
+    if (!control.active
+        || !control.visible
+        || !UiProbe.focusedPath(root, control)
+        || control.getX() < 0
+        || control.getY() < 0
+        || control.getX() + control.getWidth() > root.width
+        || control.getY() + control.getHeight() > root.height)
+      throw new IllegalStateException(
+          "Save control was not presented after focus: " + presentation);
+    return true;
+  }
+
   private void press(String label) {
     var button = UiProbe.button(root, label);
     if (!button.active) throw new IllegalStateException("Inactive effect control: " + label);
@@ -395,6 +434,7 @@ final class ProductionEffectsProbe {
 
   private void next(Phase value) {
     phase = value;
+    savePresentationFrame = -1;
     ticks = 0;
     captured = false;
     captureRequested = false;
