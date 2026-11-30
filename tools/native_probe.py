@@ -1236,6 +1236,39 @@ def require_preview_selection_states(data, fixture):
         raise RuntimeError('Disabled, missing, or recovered preview coverage is incomplete')
 
 
+def require_semantic_inspection_feedback(data):
+    """Check observed English reading; absence is not pending-state coverage."""
+    rows = data.get('semanticProfiles', {}).get('publicStates')
+    if not isinstance(rows, list) or len(rows) > 32:
+        raise RuntimeError('Missing or unbounded semantic public reading observations')
+    pending = []
+    for row in rows:
+        if (not isinstance(row, dict) or not isinstance(row.get('reading'), str)
+                or len(row['reading']) > 16384):
+            raise RuntimeError('Malformed semantic public reading observation')
+        reading = row['reading']
+        if (row.get('phase') != 'audition-models' or row.get('stage') != 12
+                or 'Inspecting this choice' not in reading):
+            continue
+        controls = row.get('controls')
+        if (not isinstance(controls, list) or len(controls) > 4
+                or any(not isinstance(control, dict) for control in controls)):
+            raise RuntimeError('Malformed pending inspection control observations')
+        pending.append(row)
+        if any(text in reading for text in (
+                'Profile audition unavailable', 'Preview preparation refused.',
+                'Inspect a resolved profile before preparing it.', 'prepare it again')):
+            raise RuntimeError('Pending profile inspection has contradictory preview feedback')
+    # Native button flags and authored reading have different update clocks. Retain the
+    # observed flags without treating them as current command admission or frame proof.
+    return dict(pendingObservations=len(pending),
+                prepareActiveObservations=sum(
+                    control.get('active') is True
+                    for row in pending for control in row.get('controls', [])
+                    if control.get('label') == 'Prepare preview'),
+                coverage='OBSERVED' if pending else 'NOT_OBSERVED')
+
+
 def require_semantic_layout(data, expected_inputs=4):
     value = data.get('semanticProfiles', {})
     layouts = value.get('layouts', [])
@@ -1655,6 +1688,8 @@ def main():
         raise RuntimeError('Semantic profile fixture did not complete')
     if args.semantic_profiles and data['semanticProfiles'].get('header', {}).get('complete') is not True:
         raise RuntimeError('Semantic profile header history did not complete')
+    if args.semantic_profiles:
+        inspection_feedback = require_semantic_inspection_feedback(data)
     if args.semantic_list:
         require_semantic_list(data)
         for name in LIST_CAPTURES:
@@ -1775,7 +1810,10 @@ def main():
         require_preview_cleanup_modes(data)
         require_preview_review(data)
         require_preview_selection_states(data, fixture)
-    print(json.dumps({'target': args.target, 'mode': args.mode, 'scope': 'semantic-journey' if args.semantic_journey else 'semantic-cancellation' if args.semantic_cancellation else 'semantic-keyboard' if args.semantic_keyboard else 'semantic-list' if args.semantic_list else 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}))
+    summary = {'target': args.target, 'mode': args.mode, 'scope': 'semantic-journey' if args.semantic_journey else 'semantic-cancellation' if args.semantic_cancellation else 'semantic-keyboard' if args.semantic_keyboard else 'semantic-list' if args.semantic_list else 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}
+    if args.semantic_profiles:
+        summary['inspectionFeedback'] = inspection_feedback
+    print(json.dumps(summary))
 
 
 if __name__ == '__main__':

@@ -274,6 +274,42 @@ class NativeFixtureTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 native_probe.require_semantic_cancellation(dict(semanticProfiles=bad))
 
+    def test_pending_inspection_reading_distinguishes_waiting_from_refusal(self):
+        row = dict(phase='audition-models', stage=12,
+                   reading='Inspection\nInspecting this choice…\nProfile preview\nWaiting for profile inspection…',
+                   controls=[dict(label='Prepare preview', active=False)])
+        result = native_probe.require_semantic_inspection_feedback(
+            dict(semanticProfiles=dict(publicStates=[row])))
+        self.assertEqual(dict(pendingObservations=1, prepareActiveObservations=0,
+                              coverage='OBSERVED'), result)
+        for text in ('Profile audition unavailable', 'Preview preparation refused.',
+                     'Inspect a resolved profile before preparing it.', 'prepare it again'):
+            bad = dict(row, reading=row['reading'] + '\n' + text)
+            with self.subTest(text=text), self.assertRaisesRegex(RuntimeError, 'contradictory'):
+                native_probe.require_semantic_inspection_feedback(
+                    dict(semanticProfiles=dict(publicStates=[bad])))
+
+    def test_pending_inspection_reading_does_not_invent_coverage_or_admission(self):
+        for rows in ([], [dict(phase='audition-models', stage=12,
+                              reading='Preview preparation refused.\nReference unavailable.')]):
+            result = native_probe.require_semantic_inspection_feedback(
+                dict(semanticProfiles=dict(publicStates=rows)))
+            self.assertEqual('NOT_OBSERVED', result['coverage'])
+        row = dict(phase='audition-models', stage=12,
+                   reading='Inspection\nInspecting this choice…\nWaiting for profile inspection…',
+                   controls=[dict(label='Prepare preview', active=True)])
+        result = native_probe.require_semantic_inspection_feedback(
+            dict(semanticProfiles=dict(publicStates=[row])))
+        self.assertEqual(1, result['prepareActiveObservations'])
+
+    def test_pending_inspection_reading_refuses_malformed_observations(self):
+        for rows in (None, [{}], [dict(reading='x' * 16385)], [dict(reading='')] * 33,
+                     [dict(phase='audition-models', stage=12,
+                           reading='Inspecting this choice…', controls=None)]):
+            with self.subTest(rows=str(rows)[:80]), self.assertRaises(RuntimeError):
+                native_probe.require_semantic_inspection_feedback(
+                    dict(semanticProfiles=dict(publicStates=rows)))
+
     def test_layout_receipt_refuses_missing_reflow_and_false_retention(self):
         value = dict(complete=True, capturedInputs=[{}] * 4, retainedInputBytes=0,
                      retainedOutputBytes=0, nativeBytes=0, layouts=[])
