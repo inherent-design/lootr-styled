@@ -1,0 +1,183 @@
+package design.inherent.lootr_styled.verification;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import design.inherent.lootr_styled.client.StyleSettingsStore;
+import design.inherent.lootr_styled.profile.ClientSettings;
+import design.inherent.reform.definition.FieldPath;
+import design.inherent.reform.minecraft.client.ClientEditingWorkflow;
+import design.inherent.reform.minecraft.client.ClientEditor;
+import design.inherent.reform.minecraft.client.ClientUiInspectionSnapshot;
+import design.inherent.reform.owner.PolicyRefusal;
+import design.inherent.reform.presentation.DestinationId;
+import design.inherent.reform.presentation.FormTarget;
+import design.inherent.reform.presentation.ui.UiInspectionSnapshot;
+import java.util.function.Supplier;
+
+/** Explicit metadata captures of the original product trees, outside paint and projection. */
+final class SemanticInspectionProbe {
+  private static final UiInspectionSnapshot.Limits LIMITS = UiInspectionSnapshot.Limits.STANDARD;
+  private final ClientEditingWorkflow workflow;
+  private final ClientEditor<ClientSettings> editor;
+  private final JsonArray observations = new JsonArray();
+  private ClientUiInspectionSnapshot appearance, profiles;
+
+  SemanticInspectionProbe(ClientEditingWorkflow workflow, ClientEditor<ClientSettings> editor) {
+    this.workflow = workflow;
+    this.editor = editor;
+  }
+
+  boolean appearance() {
+    var captured =
+        observe(
+            "appearance",
+            () ->
+                editor
+                    .form()
+                    .componentInspection(new FormTarget.Section("group:selection"), LIMITS)
+                    .orElseThrow(
+                        () -> new IllegalStateException("Original Appearance tree absent")));
+    if (!captured.metadata().locallyAttached()) return false;
+    var field =
+        editor
+            .form()
+            .componentInspection(new FormTarget.Field(FieldPath.ROOT.field("models")), LIMITS)
+            .orElseThrow(() -> new IllegalStateException("Original Models tree absent"));
+    if (!field.metadata().equals(captured.metadata()))
+      throw new IllegalStateException("Models inspection did not use the original section tree");
+    if (editor
+        .form()
+        .componentInspection(new FormTarget.Section("verification:unopened"), LIMITS)
+        .isPresent()) throw new IllegalStateException("Inspection constructed an unknown section");
+    appearance = captured;
+    return true;
+  }
+
+  boolean profiles() {
+    refused(appearance, "appearance-after-navigation");
+    var captured =
+        observe(
+            "profiles",
+            () ->
+                workflow
+                    .componentInspection(DestinationId.parse("lootr_styled:profiles_page"), LIMITS)
+                    .orElseThrow(() -> new IllegalStateException("Original Profiles tree absent")));
+    if (!captured.metadata().locallyAttached()) return false;
+    if (workflow
+        .componentInspection(DestinationId.parse("verification:unopened"), LIMITS)
+        .isPresent()) throw new IllegalStateException("Inspection constructed an unknown view");
+    profiles = captured;
+    return true;
+  }
+
+  boolean beforeHide() {
+    var captured =
+        observe(
+            "appearance-before-navigation",
+            () ->
+                editor
+                    .form()
+                    .componentInspection(new FormTarget.Section("group:selection"), LIMITS)
+                    .orElseThrow());
+    if (!captured.metadata().locallyAttached()) return false;
+    appearance = captured;
+    return true;
+  }
+
+  boolean beforeClose() {
+    var captured =
+        observe(
+            "profiles-before-close",
+            () ->
+                workflow
+                    .componentInspection(DestinationId.parse("lootr_styled:profiles_page"), LIMITS)
+                    .orElseThrow());
+    if (!captured.metadata().locallyAttached()) return false;
+    profiles = captured;
+    return true;
+  }
+
+  void closed() {
+    refused(appearance, "appearance-old-after-close");
+    refused(profiles, "profiles-old-after-close");
+  }
+
+  private ClientUiInspectionSnapshot observe(
+      String location, Supplier<ClientUiInspectionSnapshot> capture) {
+    var before = editor.view();
+    var snapshot = before.snapshot().orElseThrow();
+    long reads = UiCostAudit.settingsReads();
+    long discoveries = UiCostAudit.discoveries();
+    long preparations = UiCostAudit.preparations();
+    var search = ProfileSearchAudit.report();
+    long started = System.nanoTime();
+    ResourceLookupAudit.begin();
+    int lookups;
+    ClientUiInspectionSnapshot result;
+    ClientUiInspectionSnapshot.Metadata metadata;
+    try {
+      result = capture.get();
+      metadata = result.metadata();
+      if (!metadata.equals(capture.get().metadata()))
+        throw new IllegalStateException("Repeated inspection changed cached metadata");
+    } finally {
+      lookups = ResourceLookupAudit.end();
+    }
+    long elapsed = System.nanoTime() - started;
+    if (workflow.editor(StyleSettingsStore.DEFINITION) != editor
+        || !before.equals(editor.view())
+        || reads != UiCostAudit.settingsReads()
+        || discoveries != UiCostAudit.discoveries()
+        || preparations != UiCostAudit.preparations()
+        || !search.equals(ProfileSearchAudit.report())
+        || lookups != 0)
+      throw new IllegalStateException("Inspection changed its owner or performed source work");
+    String text = metadata.toString();
+    for (String privateText :
+        new String[] {"lootr_styled:", "Default", "Vanilla", "Search profiles"})
+      if (text.contains(privateText))
+        throw new IllegalStateException("Inspection disclosed authored values or captions");
+    if (metadata.drawn() != ClientUiInspectionSnapshot.Observation.UNOBSERVED
+        || metadata.extracted() != ClientUiInspectionSnapshot.Observation.UNOBSERVED
+        || metadata.presented() != ClientUiInspectionSnapshot.Observation.UNOBSERVED)
+      throw new IllegalStateException("Metadata inferred unobserved presentation");
+    var row = new JsonObject();
+    row.addProperty("location", location);
+    row.addProperty("context", snapshot.context().toString());
+    row.addProperty("version", snapshot.version());
+    row.addProperty("scopes", metadata.graph().scopes().size());
+    row.addProperty("nodes", metadata.graph().nodes().size());
+    row.addProperty("parts", metadata.parts().size());
+    row.addProperty("controls", metadata.controls().size());
+    row.addProperty("locallyAttached", metadata.locallyAttached());
+    row.addProperty("attachment", metadata.attachment());
+    row.addProperty("truncated", metadata.truncated());
+    row.addProperty("elapsedNanos", elapsed);
+    row.addProperty("settingsReads", UiCostAudit.settingsReads() - reads);
+    row.addProperty("catalogueDiscoveries", UiCostAudit.discoveries() - discoveries);
+    row.addProperty("preparations", UiCostAudit.preparations() - preparations);
+    row.addProperty("resourceLookups", lookups);
+    observations.add(row);
+    if (observations.size() > 32)
+      throw new IllegalStateException("Inspection observation exceeded its bound");
+    return result;
+  }
+
+  private void refused(ClientUiInspectionSnapshot snapshot, String location) {
+    if (snapshot == null) throw new IllegalStateException("No inspection captured at " + location);
+    try {
+      snapshot.metadata();
+    } catch (PolicyRefusal expected) {
+      var row = new JsonObject();
+      row.addProperty("location", location);
+      row.addProperty("refused", true);
+      observations.add(row);
+      return;
+    }
+    throw new IllegalStateException("Old inspection remained readable at " + location);
+  }
+
+  JsonArray report() {
+    return observations.deepCopy();
+  }
+}

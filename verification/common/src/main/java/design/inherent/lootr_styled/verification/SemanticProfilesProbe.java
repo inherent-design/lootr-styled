@@ -63,6 +63,7 @@ final class SemanticProfilesProbe {
   private SemanticLayoutProbe layout;
   private final JsonArray layouts = new JsonArray();
   private SemanticHeaderProbe header;
+  private SemanticInspectionProbe inspection;
   private final JsonArray publicStates = new JsonArray();
   private final java.util.Set<String> publicStateKeys = new java.util.HashSet<>();
   private FrameCapture auditionStateCapture;
@@ -149,6 +150,7 @@ final class SemanticProfilesProbe {
           throw new IllegalStateException("Appearance prepared on entry");
         idleCancel("appearance");
         header = new SemanticHeaderProbe(root, workflow, editor);
+        inspection = new SemanticInspectionProbe(workflow, editor);
         next(100);
       }
       case 100 -> {
@@ -156,6 +158,7 @@ final class SemanticProfilesProbe {
         if (queries().size() != 2) return null;
         if (!candidate().equals(original))
           throw new IllegalStateException("Header navigation changed the draft");
+        if (!inspection.appearance()) return null;
         queries().getFirst().setValue("Vanilla");
         next(1);
       }
@@ -195,6 +198,7 @@ final class SemanticProfilesProbe {
         if (!layout(mc, "appearance")) return null;
         if (!keyboard(mc, "appearance")) return null;
         if (!capture.poll(mc, "semantic-appearance")) return null;
+        if (!inspection.beforeHide()) return null;
         captures.add(capture.receipt("semantic-appearance"));
         navigate(new ClientDestination.Home());
         next(8);
@@ -221,6 +225,7 @@ final class SemanticProfilesProbe {
         if (queries().size() != 1) return null;
         if (SemanticProfileAudit.count() != 2)
           throw new IllegalStateException("Profiles prepared on entry");
+        if (!inspection.profiles()) return null;
         idleCancel("profiles");
         capture = new FrameCapture(root);
         next(109);
@@ -287,6 +292,7 @@ final class SemanticProfilesProbe {
           NativeBindings.press(UiProbe.button(root, "Preview current draft"));
           next(20);
         } else {
+          if (!inspection.beforeClose()) return null;
           workflow.close();
           NativeUi.open(parent);
           next(15);
@@ -299,6 +305,7 @@ final class SemanticProfilesProbe {
           throw new IllegalStateException(
               "Unexpected preparation count or live workflow after close");
         ProfileSearchAudit.end();
+        inspection.closed();
         next(16);
         return report();
       }
@@ -814,6 +821,7 @@ final class SemanticProfilesProbe {
     result.add("actionHelp", ActionHelpAudit.report());
     result.add("profileSearch", ProfileSearchAudit.report());
     if (header != null) result.add("header", header.report());
+    if (inspection != null) result.add("componentInspection", inspection.report());
     if (journeyChecks) {
       result.add("cameraJourneys", cameraJourneys);
       result.add("pendingReadings", pendingReadings);
