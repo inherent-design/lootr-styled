@@ -109,7 +109,7 @@ class NativeFixtureTest(unittest.TestCase):
         with patch.object(sys, 'argv', ['native_probe.py', '--target', 'neoforge-1_21_1', '--semantic-list']), contextlib.redirect_stdout(output):
             native_probe.main()
         value = json.loads(output.getvalue())
-        self.assertTrue(value['prepared'].endswith('/native-search2-list'))
+        self.assertEqual('native-search2-list', Path(value['prepared']).name)
         fixture = self.root / value['prepared']
         self.assertTrue((fixture / '.lootr-styled-semantic-list').is_file())
         self.assertFalse((fixture / '.lootr-styled-semantic-search').exists())
