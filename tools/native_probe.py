@@ -1236,6 +1236,42 @@ def require_preview_selection_states(data, fixture):
         raise RuntimeError('Disabled, missing, or recovered preview coverage is incomplete')
 
 
+def require_semantic_action_help(data):
+    """Validate actual mounted support text separately from per-control narration and pixels."""
+    value = data.get('semanticProfiles', {}).get('actionHelp', {})
+    if not isinstance(value, dict):
+        raise RuntimeError('Malformed mounted action help observations')
+    groups, entries = value.get('groups'), value.get('entries')
+    labels = ('Rotate left', 'Rotate right', 'Zoom in', 'Zoom out', 'Reset view')
+    cause = 'Prepare a preview first.'
+    expected = ', '.join(labels) + ': ' + cause
+    if (not isinstance(groups, list) or not 1 <= len(groups) <= 32
+            or any(not isinstance(row, dict) or not isinstance(row.get('text'), str)
+                   or len(row['text']) > 4096 for row in groups)
+            or not any(row['text'] == expected for row in groups)
+            or any(row['text'].count(cause) > 1 for row in groups)):
+        raise RuntimeError('Camera action help lacks one shared cause with all five action names')
+    if (not isinstance(entries, list) or len(entries) != 2
+            or [row.get('location') if isinstance(row, dict) else None for row in entries]
+            != ['appearance', 'profiles']):
+        raise RuntimeError('Camera action help lacks both actual unprepared locations')
+    for row in entries:
+        group = row.get('group')
+        if (not isinstance(group, dict) or group.get('text') != expected
+                or group.get('location') != row['location']):
+            raise RuntimeError('Current location has no grouped mounted camera help')
+        controls = row.get('controls')
+        if (not isinstance(controls, list) or len(controls) != 5
+                or any(not isinstance(control, dict) for control in controls)
+                or [control.get('label') for control in controls] != list(labels)
+                or any(control.get('active') is not False
+                       or not isinstance(control.get('narration'), str)
+                       or len(control['narration']) > 4096 for control in controls)):
+            raise RuntimeError('Unprepared camera control availability or narration is missing')
+    return dict(groupedCause=cause, actionNames=list(labels), unpreparedLocations=2,
+                observedGroups=len(groups), scope='mounted-text-and-control-flags-not-pixels')
+
+
 def require_semantic_inspection_feedback(data):
     """Check observed English reading; absence is not pending-state coverage."""
     rows = data.get('semanticProfiles', {}).get('publicStates')
@@ -1690,6 +1726,7 @@ def main():
         raise RuntimeError('Semantic profile header history did not complete')
     if args.semantic_profiles:
         inspection_feedback = require_semantic_inspection_feedback(data)
+        action_help = require_semantic_action_help(data)
     if args.semantic_list:
         require_semantic_list(data)
         for name in LIST_CAPTURES:
@@ -1813,6 +1850,7 @@ def main():
     summary = {'target': args.target, 'mode': args.mode, 'scope': 'semantic-journey' if args.semantic_journey else 'semantic-cancellation' if args.semantic_cancellation else 'semantic-keyboard' if args.semantic_keyboard else 'semantic-list' if args.semantic_list else 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}
     if args.semantic_profiles:
         summary['inspectionFeedback'] = inspection_feedback
+        summary['actionHelp'] = action_help
     print(json.dumps(summary))
 
 

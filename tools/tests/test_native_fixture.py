@@ -274,6 +274,33 @@ class NativeFixtureTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 native_probe.require_semantic_cancellation(dict(semanticProfiles=bad))
 
+    def test_action_help_requires_one_cause_and_all_action_names(self):
+        labels = ['Rotate left', 'Rotate right', 'Zoom in', 'Zoom out', 'Reset view']
+        value = dict(groups=[dict(text=', '.join(labels) + ': Prepare a preview first.')],
+                     entries=[dict(location=location,
+                                   group=dict(location=location, text=', '.join(labels) + ': Prepare a preview first.'), controls=[
+                         dict(label=label, active=False, narration=label) for label in labels])
+                         for location in ('appearance', 'profiles')])
+        result = native_probe.require_semantic_action_help(dict(semanticProfiles=dict(actionHelp=value)))
+        self.assertEqual(2, result['unpreparedLocations'])
+        self.assertEqual('mounted-text-and-control-flags-not-pixels', result['scope'])
+        for text in ('Rotate left: Prepare a preview first.',
+                     ', '.join(labels) + ': Prepare a preview first. Prepare a preview first.'):
+            bad = copy.deepcopy(value)
+            bad['groups'][0]['text'] = text
+            with self.subTest(text=text), self.assertRaisesRegex(RuntimeError, 'shared cause'):
+                native_probe.require_semantic_action_help(dict(semanticProfiles=dict(actionHelp=bad)))
+        bad = copy.deepcopy(value)
+        bad['entries'][1]['controls'][0]['active'] = True
+        with self.assertRaisesRegex(RuntimeError, 'availability'):
+            native_probe.require_semantic_action_help(dict(semanticProfiles=dict(actionHelp=bad)))
+
+    def test_action_help_refuses_absent_or_unbounded_observations(self):
+        for value in (None, [], {}, dict(groups=[]), dict(groups=[dict(text='x' * 4097)]),
+                      dict(groups=[dict(text='x')] * 33), dict(groups=[None])):
+            with self.subTest(value=str(value)[:80]), self.assertRaises(RuntimeError):
+                native_probe.require_semantic_action_help(dict(semanticProfiles=dict(actionHelp=value)))
+
     def test_pending_inspection_reading_distinguishes_waiting_from_refusal(self):
         row = dict(phase='audition-models', stage=12,
                    reading='Inspection\nInspecting this choice…\nProfile preview\nWaiting for profile inspection…',

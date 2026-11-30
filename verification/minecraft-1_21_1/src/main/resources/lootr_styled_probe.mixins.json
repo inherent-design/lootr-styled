@@ -21,7 +21,8 @@
     "ProfileActionsMixin",
     "ProfileSearchMixin",
     "ListPaintMixin",
-    "ListTextMixin"
+    "ListTextMixin",
+    "ActionHelpMixin"
   ],
   "injectors": {
     "defaultRequire": 1

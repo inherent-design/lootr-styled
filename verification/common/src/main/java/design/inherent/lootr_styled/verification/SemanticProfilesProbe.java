@@ -109,6 +109,7 @@ final class SemanticProfilesProbe {
     ProfileSearchAudit.begin();
     workflow = StylePreferences.open(parent);
     root = workflow.screen();
+    ActionHelpAudit.begin(root);
     SemanticProfileAudit.begin();
     NativeUi.open(root);
     pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
@@ -204,6 +205,7 @@ final class SemanticProfilesProbe {
         if (!drained()) return null;
         if (SemanticProfileAudit.count() != 2)
           throw new IllegalStateException("Home scheduled another preparation");
+        ActionHelpAudit.location("profiles");
         pending =
             WorkflowReveal.view(
                 workflow,
@@ -503,6 +505,7 @@ final class SemanticProfilesProbe {
   }
 
   private void idleCancel(String location) {
+    ActionHelpAudit.entry(location, root);
     if (!cancellationChecks) return;
     var button = UiProbe.button(root, "Cancel preparation");
     if (button.active) throw new IllegalStateException("Unprepared " + location + " allows Cancel");
@@ -808,6 +811,7 @@ final class SemanticProfilesProbe {
     result.add("gestures", gestures);
     result.add("cameraChecks", cameraChecks);
     result.add("publicStates", publicStates);
+    result.add("actionHelp", ActionHelpAudit.report());
     result.add("profileSearch", ProfileSearchAudit.report());
     if (header != null) result.add("header", header.report());
     if (journeyChecks) {
