@@ -101,6 +101,8 @@ Use `--production-document` for native Fresh Objects choice history, followed by
 
 The current document observer waits for four completed draws of the same workflow root before each conflict/import screenshot. Bounded passive receipts record the actual search input's identity, value, focus, visibility, and bounds around capture completion. These facts distinguish control state from image contents; they do not establish individual glyph painting, GPU completion, or the timing of older screenshots. Historical results keep their original observer scope.
 
+On 1.21.1, the independent observer also records the watched search input's native hint at render entry and returns from its original component-text draw calls. The hooks retain bounded text, coordinates, color, and whether the draw origin lies inside the native scissor. They do not change the hint, focus, clipping, or renderer. A returned draw call does not prove visible glyph pixels, complete glyph bounds, occlusion, GPU completion, or display presentation; the 26.3 observer does not contain these native hooks.
+
 Ordinary fixtures select Default models and artwork. The mode selects the optional rig inputs and adaptation state; it does not substitute native artwork. Use the saved profile selection explicitly when qualifying Vanilla (Inherited) or a custom-artwork control.
 
 The host fixture also stages every built-in Models/Artwork combination without saving. It checks both chest appearances and both barrel appearances in each physical state through the default provider, including native AO facts, disclosed reference lighting, drawing, and retirement. Its separate combinations report retains partial results when one selection fails.

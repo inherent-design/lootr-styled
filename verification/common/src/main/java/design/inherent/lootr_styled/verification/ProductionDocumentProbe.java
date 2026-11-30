@@ -436,6 +436,7 @@ final class ProductionDocumentProbe {
       case CLOSED -> {
         if (workflow.isOpen() || editor.isOpen() || NativeUi.current() != parent) return null;
         result.addProperty("closedCleanly", true);
+        SearchPaintAudit.stop();
         return result;
       }
     }
@@ -448,6 +449,8 @@ final class ProductionDocumentProbe {
     if (!frameCapture.poll(mc, name)) return false;
     captureFrames.add(frameCapture.receipt(name));
     captureInputs.add(searchState(name, "after-completion"));
+    result.add("nativeSearchPaint", SearchPaintAudit.snapshot());
+    SearchPaintAudit.stop();
     frameCapture = null;
     return true;
   }
@@ -467,6 +470,7 @@ final class ProductionDocumentProbe {
     if (matches.size() != 1)
       throw new IllegalStateException("English document fixture lacks one current search input");
     var input = matches.getFirst();
+    SearchPaintAudit.watch(input, name);
     if (input.getValue().length() > 256)
       throw new IllegalStateException("Document capture search exceeds its observation budget");
     var row = new JsonObject();
