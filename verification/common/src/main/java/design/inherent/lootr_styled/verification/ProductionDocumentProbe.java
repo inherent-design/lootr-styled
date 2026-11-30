@@ -28,6 +28,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 
 /** Actual file conflict, imported complete draft, stale-target refusal, Stage and Undo. */
@@ -78,6 +79,8 @@ final class ProductionDocumentProbe {
   private final byte[] initialSavedBytes;
   private final String firstFresh, secondFresh;
   private final JsonArray choiceHistory = new JsonArray();
+  private final JsonArray captureFrames = new JsonArray();
+  private final JsonArray captureInputs = new JsonArray();
   private long choiceFrame = -1;
   private final String localModels;
   private final UUID generation;
@@ -87,7 +90,8 @@ final class ProductionDocumentProbe {
   private ClientEditor<ClientSettings> editor;
   private CompletableFuture<?> pending;
   private byte[] external;
-  private boolean restoringSave, captured;
+  private boolean restoringSave;
+  private FrameCapture frameCapture;
   private DocumentImports.Preview comparison;
   private DraftRevision beforeStale;
   private Map<String, String> beforeImport;
@@ -103,6 +107,8 @@ final class ProductionDocumentProbe {
     firstFresh = choices[(original.fresh().ordinal() + 1) % choices.length].name();
     secondFresh = choices[(original.fresh().ordinal() + 2) % choices.length].name();
     result.add("nativeChoiceHistory", choiceHistory);
+    result.add("captureFrames", captureFrames);
+    result.add("captureInputs", captureInputs);
     generation = PreviewProbeAccess.generation(PreviewProbeAccess.activePack());
     imported =
         mc.gameDirectory.toPath().resolve("lootr-styled-import-values.json").toAbsolutePath();
@@ -291,12 +297,10 @@ final class ProductionDocumentProbe {
         result.add("nativeConflictChoices", selected);
         if (!UiProbe.button(root, "Resolve draft").active)
           throw new IllegalStateException("Conflict choices did not survive their native rebuild");
-        captured = false;
-        NativeWorld.screenshot(mc, "production-document-conflict", () -> captured = true);
+        if (!capture(mc, "production-document-conflict")) return null;
         next(Phase.RESOLVED);
       }
       case RESOLVED -> {
-        if (!captured) return null;
         press("Resolve draft");
         next(Phase.IMPORT_OPEN);
       }
@@ -358,12 +362,10 @@ final class ProductionDocumentProbe {
         if (review == null || review == comparison || !previewReady()) return null;
         requireValueFormat(review);
         if (!review.stageable() || !UiProbe.button(root, "Stage draft").active) return null;
-        captured = false;
-        NativeWorld.screenshot(mc, "production-document-import", () -> captured = true);
+        if (!capture(mc, "production-document-import")) return null;
         next(Phase.IMPORT_STAGED);
       }
       case IMPORT_STAGED -> {
-        if (!captured) return null;
         press("Stage draft");
         next(Phase.UNDO_OPEN);
       }
@@ -438,6 +440,55 @@ final class ProductionDocumentProbe {
       }
     }
     return null;
+  }
+
+  private boolean capture(Minecraft mc, String name) throws Exception {
+    if (frameCapture == null) frameCapture = new FrameCapture(root);
+    captureInputs.add(searchState(name, "before-poll"));
+    if (!frameCapture.poll(mc, name)) return false;
+    captureFrames.add(frameCapture.receipt(name));
+    captureInputs.add(searchState(name, "after-completion"));
+    frameCapture = null;
+    return true;
+  }
+
+  private JsonObject searchState(String name, String observation) {
+    if (captureInputs.size() >= 128)
+      throw new IllegalStateException("Document capture exceeded its input-observation budget");
+    var controls = UiProbe.children(root);
+    if (controls.size() > 512)
+      throw new IllegalStateException("Document capture exceeded its native-control budget");
+    var matches =
+        controls.stream()
+            .filter(EditBox.class::isInstance)
+            .map(EditBox.class::cast)
+            .filter(input -> input.getMessage().getString().equals("Search settings"))
+            .toList();
+    if (matches.size() != 1)
+      throw new IllegalStateException("English document fixture lacks one current search input");
+    var input = matches.getFirst();
+    if (input.getValue().length() > 256)
+      throw new IllegalStateException("Document capture search exceeds its observation budget");
+    var row = new JsonObject();
+    row.addProperty("name", name);
+    row.addProperty("observation", observation);
+    row.addProperty("loop", FrameAudit.sequence());
+    row.addProperty("rootDraw", FrameAudit.rootSequence(root));
+    row.addProperty("sameWorkflowRoot", NativeUi.current() == root);
+    row.addProperty("searchIdentity", System.identityHashCode(input));
+    row.addProperty("nativeClass", input.getClass().getName());
+    row.addProperty("value", input.getValue());
+    row.addProperty("focused", input.isFocused());
+    row.addProperty("active", input.active);
+    row.addProperty("visible", input.visible);
+    row.addProperty("cursor", input.getCursorPosition());
+    row.addProperty("x", input.getX());
+    row.addProperty("y", input.getY());
+    row.addProperty("width", input.getWidth());
+    row.addProperty("height", input.getHeight());
+    row.addProperty(
+        "emptyUnfocusedVisible", input.getValue().isEmpty() && !input.isFocused() && input.visible);
+    return row;
   }
 
   private CycleButton<?> freshControl() {
