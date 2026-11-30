@@ -47,7 +47,7 @@ final class SemanticInspectionProbe {
       throw new IllegalStateException("Models inspection did not use the original section tree");
     if (editor
         .form()
-        .componentInspection(new FormTarget.Section("verification:unopened"), LIMITS)
+        .componentInspection(new FormTarget.Section("group:verification_unopened"), LIMITS)
         .isPresent()) throw new IllegalStateException("Inspection constructed an unknown section");
     appearance = captured;
     return true;
