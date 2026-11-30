@@ -33,6 +33,16 @@ import net.minecraft.client.gui.screens.Screen;
 /** Actual file conflict, imported complete draft, stale-target refusal, Stage and Undo. */
 final class ProductionDocumentProbe {
   private enum Phase {
+    CHOICE_FIRST,
+    CHOICE_SECOND,
+    CHOICE_SECOND_ACK,
+    CHOICE_MENU_ONE,
+    CHOICE_UNDO_ONE,
+    CHOICE_UNDONE_ONE,
+    CHOICE_MENU_TWO,
+    CHOICE_UNDO_TWO,
+    CHOICE_UNDONE_TWO,
+    CHOICE_COMPLETE,
     OPEN,
     LOCAL_EDIT,
     DOCUMENT,
@@ -61,9 +71,14 @@ final class ProductionDocumentProbe {
   private static final FieldPath MODELS = FieldPath.ROOT.field("models");
   private static final FieldPath ARTWORK = FieldPath.ROOT.field("artwork");
   private static final FieldPath ENABLED = FieldPath.ROOT.field("enabled");
+  private static final FieldPath FRESH = FieldPath.ROOT.field("freshObjects");
   private final Screen parent, root;
   private final Path settings, imported, restore, externalCopy;
   private final ClientSettings original;
+  private final byte[] initialSavedBytes;
+  private final String firstFresh, secondFresh;
+  private final JsonArray choiceHistory = new JsonArray();
+  private long choiceFrame = -1;
   private final String localModels;
   private final UUID generation;
   private final ClientEditingWorkflow workflow;
@@ -76,13 +91,18 @@ final class ProductionDocumentProbe {
   private DocumentImports.Preview comparison;
   private DraftRevision beforeStale;
   private Map<String, String> beforeImport;
-  private Phase phase = Phase.OPEN;
+  private Phase phase = Phase.CHOICE_FIRST;
   private int ticks;
 
   ProductionDocumentProbe(Minecraft mc) throws Exception {
     parent = NativeUi.current();
     settings = ClientRuntime.configuration().root().resolve("settings.json");
-    original = ClientSettings.parse(Files.readAllBytes(settings));
+    initialSavedBytes = Files.readAllBytes(settings);
+    original = ClientSettings.parse(initialSavedBytes);
+    var choices = ClientSettings.Fresh.values();
+    firstFresh = choices[(original.fresh().ordinal() + 1) % choices.length].name();
+    secondFresh = choices[(original.fresh().ordinal() + 2) % choices.length].name();
+    result.add("nativeChoiceHistory", choiceHistory);
     generation = PreviewProbeAccess.generation(PreviewProbeAccess.activePack());
     imported =
         mc.gameDirectory.toPath().resolve("lootr-styled-import-values.json").toAbsolutePath();
@@ -107,10 +127,7 @@ final class ProductionDocumentProbe {
     root = workflow.screen();
     NativeUi.open(root);
     admission =
-        WorkflowReveal.view(
-                workflow,
-                StyleSettingsStore.DEFINITION,
-                DestinationId.parse("lootr_styled:profiles_page"))
+        WorkflowReveal.field(workflow, StyleSettingsStore.DEFINITION, FRESH)
             .thenAccept(value -> editor = value);
   }
 
@@ -129,6 +146,73 @@ final class ProductionDocumentProbe {
         && (NativeUi.current() != root || workflow.editor(StyleSettingsStore.DEFINITION) != editor))
       throw new IllegalStateException("Document action replaced its actual root or owner");
     switch (phase) {
+      case CHOICE_FIRST -> {
+        if (busy() || !editor.canSubmit() || !presentChoice()) return null;
+        choiceObservation("before");
+        NativeBindings.press(freshControl());
+        next(Phase.CHOICE_SECOND);
+      }
+      case CHOICE_SECOND -> {
+        if (busy() || !raw("freshObjects").equals(firstFresh) || !presentChoice()) return null;
+        choiceObservation("first-choice");
+        NativeBindings.press(freshControl());
+        next(Phase.CHOICE_SECOND_ACK);
+      }
+      case CHOICE_SECOND_ACK -> {
+        if (busy() || !raw("freshObjects").equals(secondFresh)) return null;
+        choiceObservation("second-choice");
+        pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
+        next(Phase.CHOICE_MENU_ONE);
+      }
+      case CHOICE_MENU_ONE -> {
+        if (!ready() || !UiProbe.hasButton(root, "Document actions…")) return null;
+        press("Document actions…");
+        next(Phase.CHOICE_UNDO_ONE);
+      }
+      case CHOICE_UNDO_ONE -> {
+        if (!UiProbe.hasButton(root, "Undo") || !UiProbe.button(root, "Undo").active) return null;
+        press("Undo");
+        next(Phase.CHOICE_UNDONE_ONE);
+      }
+      case CHOICE_UNDONE_ONE -> {
+        if (busy() || raw("freshObjects").equals(secondFresh)) return null;
+        choiceObservation("first-undo");
+        if (!raw("freshObjects").equals(firstFresh))
+          throw new IllegalStateException(
+              "Discrete Fresh Objects choices lost an Undo step: expected "
+                  + firstFresh
+                  + ", observed "
+                  + raw("freshObjects"));
+        pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
+        next(Phase.CHOICE_MENU_TWO);
+      }
+      case CHOICE_MENU_TWO -> {
+        if (!ready() || !UiProbe.hasButton(root, "Document actions…")) return null;
+        press("Document actions…");
+        next(Phase.CHOICE_UNDO_TWO);
+      }
+      case CHOICE_UNDO_TWO -> {
+        if (!UiProbe.hasButton(root, "Undo") || !UiProbe.button(root, "Undo").active) return null;
+        press("Undo");
+        next(Phase.CHOICE_UNDONE_TWO);
+      }
+      case CHOICE_UNDONE_TWO -> {
+        if (busy() || raw("freshObjects").equals(firstFresh)) return null;
+        choiceObservation("second-undo");
+        if (!raw("freshObjects").equals(original.fresh().name()))
+          throw new IllegalStateException("Second Fresh Objects Undo did not restore the original");
+        result.addProperty("nativeChoiceUndoStepsPreserved", true);
+        pending =
+            WorkflowReveal.view(
+                workflow,
+                StyleSettingsStore.DEFINITION,
+                DestinationId.parse("lootr_styled:profiles_page"));
+        next(Phase.CHOICE_COMPLETE);
+      }
+      case CHOICE_COMPLETE -> {
+        if (!ready()) return null;
+        next(Phase.OPEN);
+      }
       case OPEN -> {
         pending = edit(MODELS, localModels);
         next(Phase.LOCAL_EDIT);
@@ -356,6 +440,51 @@ final class ProductionDocumentProbe {
     return null;
   }
 
+  private CycleButton<?> freshControl() {
+    var current = editor.form().fieldControl(FRESH).orElseThrow();
+    if (!(current instanceof CycleButton<?> cycle) || !cycle.active || !cycle.visible)
+      throw new IllegalStateException("Current Fresh Objects native cycle is unavailable");
+    return cycle;
+  }
+
+  private boolean presentChoice() {
+    var control = freshControl();
+    if (choiceFrame < 0) {
+      if (!UiProbe.focusControl(root, control))
+        throw new IllegalStateException("Fresh Objects native cycle is detached");
+      choiceFrame = FrameAudit.rootSequence(root);
+      return false;
+    }
+    var presented = new JsonObject();
+    presented.addProperty("phase", phase.name());
+    presented.addProperty("control", System.identityHashCode(control));
+    presented.addProperty("caption", control.getMessage().getString());
+    presented.addProperty("baselineRootDraw", choiceFrame);
+    presented.addProperty("currentRootDraw", FrameAudit.rootSequence(root));
+    presented.addProperty("focused", UiProbe.focusedPath(root, control));
+    presented.addProperty("x", control.getX());
+    presented.addProperty("y", control.getY());
+    result.add("choicePresentation", presented);
+    if (FrameAudit.rootSequence(root) <= choiceFrame) return false;
+    if (!UiProbe.focusedPath(root, control))
+      throw new IllegalStateException("Presented Fresh Objects cycle lost native focus");
+    return true;
+  }
+
+  private void choiceObservation(String event) throws Exception {
+    if (!Arrays.equals(initialSavedBytes, Files.readAllBytes(settings)))
+      throw new IllegalStateException("Choice or Undo wrote settings without saving");
+    var row = new JsonObject();
+    row.addProperty("event", event);
+    row.addProperty("rawFreshObjects", raw("freshObjects"));
+    row.addProperty(
+        "draftRevision", DraftRevision.of(editor.view().snapshot().orElseThrow()).toString());
+    row.addProperty("rootDraw", FrameAudit.rootSequence(root));
+    row.addProperty("sameEditor", workflow.editor(StyleSettingsStore.DEFINITION) == editor);
+    row.addProperty("savedBytesUnchanged", true);
+    choiceHistory.add(row);
+  }
+
   private void openImport() {
     pending =
         workflow
@@ -444,6 +573,7 @@ final class ProductionDocumentProbe {
 
   private void next(Phase value) {
     phase = value;
+    choiceFrame = -1;
     ticks = 0;
   }
 
@@ -460,7 +590,7 @@ final class ProductionDocumentProbe {
         facts.addProperty("nativeCanSubmit", editor.canSubmit());
         facts.addProperty("currentNarration", root.getNarrationMessage().getString());
         var controls = new JsonObject();
-        for (var path : List.of(MODELS, ARTWORK))
+        for (var path : List.of(MODELS, ARTWORK, FRESH))
           editor
               .form()
               .fieldControl(path)
