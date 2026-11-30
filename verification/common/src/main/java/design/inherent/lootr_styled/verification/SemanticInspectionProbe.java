@@ -130,8 +130,19 @@ final class SemanticInspectionProbe {
         || discoveries != UiCostAudit.discoveries()
         || preparations != UiCostAudit.preparations()
         || !search.equals(ProfileSearchAudit.report())
-        || lookups != 0)
+        || lookups != 0) {
+      var failed = new JsonObject();
+      failed.addProperty("location", location);
+      failed.addProperty("sameEditor", workflow.editor(StyleSettingsStore.DEFINITION) == editor);
+      failed.addProperty("sameView", before.equals(editor.view()));
+      failed.addProperty("settingsReads", UiCostAudit.settingsReads() - reads);
+      failed.addProperty("catalogueDiscoveries", UiCostAudit.discoveries() - discoveries);
+      failed.addProperty("preparations", UiCostAudit.preparations() - preparations);
+      failed.addProperty("sameSearchEvents", search.equals(ProfileSearchAudit.report()));
+      failed.addProperty("resourceLookups", lookups);
+      observations.add(failed);
       throw new IllegalStateException("Inspection changed its owner or performed source work");
+    }
     String text = metadata.toString();
     for (String privateText :
         new String[] {"lootr_styled:", "Default", "Vanilla", "Search profiles"})
