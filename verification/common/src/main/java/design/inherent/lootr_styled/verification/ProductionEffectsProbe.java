@@ -1,5 +1,6 @@
 package design.inherent.lootr_styled.verification;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import design.inherent.lootr_styled.client.ClientRuntime;
 import design.inherent.lootr_styled.client.NativeUi;
@@ -53,6 +54,7 @@ final class ProductionEffectsProbe {
   private final CompletableFuture<?> admission;
   private final int initialReloadCalls;
   private final JsonObject result = new JsonObject();
+  private final JsonArray savePointerDispatches = new JsonArray();
   private ClientEditor<ClientSettings> editor;
   private CompletableFuture<?> pending;
   private byte[] savedBytes;
@@ -75,8 +77,9 @@ final class ProductionEffectsProbe {
     root = workflow.screen();
     NativeUi.open(root);
     admission =
-        WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION)
+        WorkflowReveal.field(workflow, StyleSettingsStore.DEFINITION, ENABLED)
             .thenAccept(value -> editor = value);
+    result.add("savePointerDispatches", savePointerDispatches);
   }
 
   JsonObject tick(Minecraft mc) throws Exception {
@@ -366,6 +369,23 @@ final class ProductionEffectsProbe {
   private void press(String label) {
     var button = UiProbe.button(root, label);
     if (!button.active) throw new IllegalStateException("Inactive effect control: " + label);
+    if (label.equals("Save settings") || label.equals("Save and reload resources")) {
+      if (!button.visible) throw new IllegalStateException("Hidden save control: " + label);
+      double x = button.getX() + button.getWidth() / 2.0;
+      double y = button.getY() + button.getHeight() / 2.0;
+      var dispatch = new JsonObject();
+      dispatch.addProperty("label", label);
+      dispatch.addProperty("phase", phase.name());
+      dispatch.addProperty("x", x);
+      dispatch.addProperty("y", y);
+      dispatch.addProperty("root", System.identityHashCode(root));
+      savePointerDispatches.add(dispatch);
+      boolean handled = NativeBindings.pointerDown(root, x, y);
+      dispatch.addProperty("downHandled", handled);
+      dispatch.addProperty("upHandled", NativeBindings.pointerUp(root, x, y));
+      if (!handled) throw new IllegalStateException("Root pointer refused save control: " + label);
+      return;
+    }
     NativeBindings.press(button);
   }
 

@@ -63,6 +63,7 @@ final class ProductionCancellationProbe {
   private int ticks;
   private FrameCapture capture;
   private final JsonArray captureFrames = new JsonArray();
+  private final JsonArray savePointerDispatches = new JsonArray();
 
   ProductionCancellationProbe(ClientEditingWorkflow workflow, ClientEditor<ClientSettings> editor)
       throws Exception {
@@ -75,8 +76,9 @@ final class ProductionCancellationProbe {
     initialCalls = ReloadFault.calls();
     initialRequests = ReloadGate.requests();
     initialReleases = ReloadGate.releases();
-    pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
+    pending = WorkflowReveal.field(workflow, StyleSettingsStore.DEFINITION, ENABLED);
     result.add("captureFrames", captureFrames);
+    result.add("savePointerDispatches", savePointerDispatches);
   }
 
   JsonObject tick(Minecraft mc) throws Exception {
@@ -263,7 +265,7 @@ final class ProductionCancellationProbe {
               "Cancellation retry changed the save or lost publication: " + facts);
         result.add("retryAfterCancellation", facts);
         result.addProperty("retryPreservesSavedFileIdentity", true);
-        pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
+        pending = WorkflowReveal.field(workflow, StyleSettingsStore.DEFINITION, ENABLED);
         next(Phase.RESTORE_READY);
       }
       case RESTORE_READY -> {
@@ -338,6 +340,23 @@ final class ProductionCancellationProbe {
   private void press(String label) {
     var control = UiProbe.button(root, label);
     if (!control.active) throw new IllegalStateException("Inactive cancellation control: " + label);
+    if (label.equals("Save settings") || label.equals("Save and reload resources")) {
+      if (!control.visible) throw new IllegalStateException("Hidden save control: " + label);
+      double x = control.getX() + control.getWidth() / 2.0;
+      double y = control.getY() + control.getHeight() / 2.0;
+      var dispatch = new JsonObject();
+      dispatch.addProperty("label", label);
+      dispatch.addProperty("phase", phase.name());
+      dispatch.addProperty("x", x);
+      dispatch.addProperty("y", y);
+      dispatch.addProperty("root", System.identityHashCode(root));
+      savePointerDispatches.add(dispatch);
+      boolean handled = NativeBindings.pointerDown(root, x, y);
+      dispatch.addProperty("downHandled", handled);
+      dispatch.addProperty("upHandled", NativeBindings.pointerUp(root, x, y));
+      if (!handled) throw new IllegalStateException("Root pointer refused save control: " + label);
+      return;
+    }
     NativeBindings.press(control);
   }
 
