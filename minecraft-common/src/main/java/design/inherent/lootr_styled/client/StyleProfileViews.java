@@ -80,7 +80,7 @@ final class StyleProfileViews {
             new ReferencePickerView.Presentation<>(
                 text("Profiles"),
                 text(
-                    "Try a profile's shapes or textures without changing the draft. Use for Models or Use for Artwork changes only that draft selection."),
+                    "Inspect a profile to try its shapes or textures without changing the draft. Use for Models or Use for Artwork stages that field."),
                 text("Available profiles"),
                 text("Search profiles"),
                 List.of(
@@ -96,25 +96,24 @@ final class StyleProfileViews {
                 Views.action(
                     "models",
                     text("Try for Models"),
-                    text("Preview the inspected profile's shapes without editing the draft."),
+                    text(""),
                     command(
                         preview,
                         () -> preview.follow(picker, MODELS, Component.literal("Models")))),
                 Views.action(
                     "artwork",
                     text("Try for Artwork"),
-                    text("Preview the inspected profile's textures without editing the draft."),
+                    text(""),
                     command(
                         preview,
                         () -> preview.follow(picker, ARTWORK, Component.literal("Artwork")))),
                 Views.action(
                     "draft",
                     text("Preview current draft"),
-                    text("Return to the complete draft's Models and Artwork selections."),
+                    text(""),
                     command(preview, preview::draft))));
-    return Views.section(
+    return Views.column(
         "profiles",
-        text("Profiles"),
         List.of(
             roleActions,
             Views.browser(

@@ -16,7 +16,7 @@ Version 0.2.0 updates the settings interface for exact re:form 0.4.0. Appearance
 
 Default includes the selected chest and barrel artwork. Layered trim, emission, and recoloring remain design work. [Verification](docs/verification.md) records tested behavior and limits.
 
-Development uses [the pinned dependencies](gradle/reform.json). Unpublished candidates require an explicit staged repository. Preview subject changes use the shared bounded update lane. Further layout and interface qualification remains in progress; short views use scrolling. See [development](docs/development.md) for build instructions.
+Development uses [the pinned dependencies](gradle/reform.json) and an explicit staged repository for unpublished candidates. [Verification](docs/verification.md#semantic-integration-checks) distinguishes current interface checks from historical renderer and integration evidence. See [development](docs/development.md) for build and fixture instructions.
 
 ## Further reading and participation
 

@@ -34,7 +34,7 @@ LAYOUT_CAPTURES = tuple(
     for size in ('wide', 'short', 'height-return', 'narrow', 'width-return', 'original')
     for suffix in ('', '-viewport')
 )
-EFFECT_CAPTURES = ('semantic-artwork', 'semantic-subject-trapped-open', 'semantic-subject-chest-open', 'semantic-subject-barrel-open', 'semantic-appearance', 'semantic-audition',
+EFFECT_CAPTURES = ('semantic-artwork', 'semantic-subject-trapped-open', 'semantic-subject-chest-open', 'semantic-subject-barrel-open', 'semantic-appearance', 'semantic-audition', 'semantic-profiles-entry',
                    'production-effects-failed', 'production-effects-retried',
                    'production-effects-failed-technical', 'production-effects-failed-hidden',
                    'production-effects-retried-technical', 'production-effects-resources',

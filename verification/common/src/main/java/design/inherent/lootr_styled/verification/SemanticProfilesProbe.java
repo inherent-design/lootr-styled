@@ -206,6 +206,12 @@ final class SemanticProfilesProbe {
         if (SemanticProfileAudit.count() != 2)
           throw new IllegalStateException("Profiles prepared on entry");
         idleCancel("profiles");
+        capture = new FrameCapture(root);
+        next(109);
+      }
+      case 109 -> {
+        if (!capture.poll(mc, "semantic-profiles-entry")) return null;
+        captures.add(capture.receipt("semantic-profiles-entry"));
         queries().getFirst().setValue("Vanilla");
         next(10);
       }

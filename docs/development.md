@@ -9,8 +9,8 @@ Use Python 3.11 or newer for the repository tools. Install the tools declared in
 Routine checks are:
 
 ```sh
-./gradlew --no-daemon check build
-./gradlew spotlessApply
+./gradlew --no-daemon --max-workers=2 check build
+./gradlew --no-daemon --max-workers=2 spotlessApply
 mise run check:docs
 mise run check:ci
 ```
@@ -44,8 +44,6 @@ Use `--semantic-profiles --semantic-keyboard --mode native` for the isolated `na
 Use `--semantic-profiles --semantic-cancellation --mode native` for the isolated `native-cancellation` fixture. It extends the same product journey with pending, queued, and entered cancellation for profile auditions and the current draft. A verification-only gate pauses the actual domain material worker; it does not replace the provider or acknowledge drain on a timer. The observer checks pending feedback, disabled Cancel after acknowledgement, an unentered queued request's Cancelled result, retained input charges until real worker exit, absence of late draws, and explicit recovery. Recovery waits for the mounted cancellation acknowledgement before invoking the current Prepare control; a completed service future alone does not establish a fresh UI command. Target results and unresolved cases belong in [verification](verification.md#semantic-integration-checks).
 
 The development `--semantic-profiles --semantic-journey --mode native` fixture connects camera Zoom in, Zoom out, Reset view, and restoration with both existing responsive and Tab journeys, followed by the twelve subjects and independent Artwork acceptance. It uses `native-keyboard-journey` and retains the original eighteen-preparation subject scope. These combined checks require their own native results; successful compilation or earlier separate runs do not establish the connected journey. Camera readiness uses the actual viewport's narration and current control, separately recording the whole-window reading.
-
-The `--production-locale` check uses its isolated `native-locale` directory. It opens the current Models ID disclosure through native focus and a presented control before editing. Captures wait for completed root draws; passing retained-input checks do not establish that every popup footer fits.
 
 Navigation-driven checks use `WorkflowReveal` to await the actual `ClientNavigation` attempt and require `REVEALED` before inspecting controls or mounting a viewport. Opening an editor admits its actor; it does not establish that its native view is mounted. Keep an unsuccessful reveal's real target, report, and cause. Do not replace it with another editor, bypass a permission guard, or treat a fixed tick delay as proof of successful navigation.
 
@@ -85,7 +83,7 @@ Add `--local-profile /path/to/profile` to inspect a titled local profile instead
 
 Use `--production-operation` for a running reload and its technical disclosure across actual window resizing. A verification-only gate holds the request before native entry, then delegates to one real resource reload when explicitly released. The same operation handle, editor, draft, and disclosure must survive the 320×240 round trip; the completed result must identify the saved revision and newly published generation without persistence. This is a running-view check, not a simulation of partially completed native reload work.
 
-Use `--production-locale` for a malformed Models ID with a valid Enabled edit through an actual language and Unicode-font change, resource reload, and restoration. It requires changed native translation/font metrics and new published generations, while the same complete draft, input, caret, selection, focus, and disabled Save guard remain. Explicit repair restores the settings draft without saving; the original game language/font selection is restored in the disposable client. This is separate from operation and preview lifecycle checks.
+Use `--production-locale` for a malformed Models ID with a valid Enabled edit through an actual language and Unicode-font change, resource reload, and restoration. Its isolated `native-locale` fixture opens the Models ID disclosure through native focus and a presented control before editing. It requires changed native translation/font metrics and new published generations, while the same complete draft, input, caret, selection, focus, and disabled Save guard remain. Captures wait for completed root draws; inspect their popup text separately because retained-input checks do not establish footer readability. Explicit repair restores the settings draft without saving, and the disposable client's original language/font selection is restored. This is separate from operation and preview lifecycle checks.
 
 Use `--production-close` for a focused dirty-preview close check. It stages an unsaved Models choice through the retained editor, explicitly prepares a production graphic, and opens the real close decision in the same window. It awaits release of the hidden graphic, cancels the review chooser back to Profiles, then opens it again to inspect the same unsaved Models value and draft revision. Returning to Profiles must retain the owner without automatic preparation. It then activates Keep editing through native keyboard input, explicitly prepares again, and discards. A fresh owner must load the unchanged saved choice. Both releases must finish with zero tracked native and scene bytes. This scope excludes exports, world scenes, and application shutdown with a live graphic.
 
