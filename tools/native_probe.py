@@ -34,13 +34,13 @@ LAYOUT_CAPTURES = tuple(
     for size in ('wide', 'short', 'height-return', 'narrow', 'width-return', 'original')
     for suffix in ('', '-viewport')
 )
-EFFECT_CAPTURES = ('semantic-artwork', 'semantic-subject-trapped-open', 'semantic-subject-chest-open', 'semantic-subject-barrel-open', 'semantic-appearance', 'semantic-audition', 'semantic-audition-status', 'semantic-profiles-entry', 'semantic-header-appearance', 'semantic-header-profiles',
-                   'production-effects-failed', 'production-effects-retried',
+EFFECT_CAPTURES = ('production-effects-failed', 'production-effects-retried',
                    'production-effects-failed-technical', 'production-effects-failed-hidden',
                    'production-effects-retried-technical', 'production-effects-resources',
                    'production-effects-cancel-pending', 'production-effects-cancelled',
                    'production-effects-cancelled-details')
 CAPTURES = (
+    'semantic-artwork', 'semantic-subject-trapped-open', 'semantic-subject-chest-open', 'semantic-subject-barrel-open', 'semantic-appearance', 'semantic-audition', 'semantic-audition-status', 'semantic-profiles-entry', 'semantic-header-appearance', 'semantic-header-profiles',
     'semantic-completion-invalid', 'semantic-completion-offer', 'semantic-completion-reopen',
     'production-close-ready', 'production-close-decision',
     *EFFECT_CAPTURES,

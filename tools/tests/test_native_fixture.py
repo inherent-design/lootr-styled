@@ -1118,6 +1118,21 @@ class NativeFixtureTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'Production input'):
             native_probe.require_production_input({'productionInput': {**value, 'closedCleanly': False}})
 
+    def test_production_effects_does_not_require_other_journeys_captures(self):
+        produced = (
+            'production-effects-failed', 'production-effects-retried',
+            'production-effects-failed-technical', 'production-effects-failed-hidden',
+            'production-effects-retried-technical', 'production-effects-resources',
+            'production-effects-cancel-pending', 'production-effects-cancelled',
+            'production-effects-cancelled-details',
+        )
+        for name in produced:
+            (self.fixture / (name + '.png')).write_bytes(b'completed effects capture')
+        native_probe.require_effect_captures(self.fixture)
+        # Preview captures remain part of fixture reset even though this journey does not emit them.
+        for name in ('semantic-artwork', 'semantic-header-profiles'):
+            self.assertIn(name, native_probe.CAPTURES)
+
     def test_production_effects_requires_each_capture_to_complete(self):
         # File presence is a completion gate, not image-content or rendering certification.
         for name in native_probe.EFFECT_CAPTURES:
