@@ -101,7 +101,7 @@ def require_stopped(fixture):
     raise ValueError(f'Fixture process {pid} may still be running; stop it before preparing {fixture}')
 
 
-def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False, semantic_completion_pair=False, semantic_search=False, semantic_list=False, semantic_keyboard=False, semantic_cancellation=False, semantic_journey=False):
+def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False, semantic_completion_pair=False, semantic_search=False, semantic_list=False, semantic_keyboard=False, semantic_cancellation=False, semantic_journey=False, workflow_cleanup=False):
     if semantic_journey:
         if not semantic_profiles or mode != 'native' or local_profile is not None or semantic_cancellation:
             raise ValueError('--semantic-journey requires native semantic profiles without cancellation or a local profile')
@@ -132,6 +132,8 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         raise ValueError('--production-failure requires a local tint profile')
     if expected_private_sprites is not None and (local_profile is None or not 0 <= expected_private_sprites <= 128):
         raise ValueError('An explicit private-sprite count requires a local profile and range 0..128')
+    if workflow_cleanup and (mode != 'native' or local_profile is not None or semantic_profiles):
+        raise ValueError('Workflow cleanup requires its independent native owner fixture')
     library = reform_dependency(target, reform_repository)
     game = '26.3' if target.endswith('26_3') else '1.21.1'
     loader = 'fabric' if target.startswith('fabric') else 'neoforge'
@@ -139,7 +141,7 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
     product = ROOT / f'build/distributions/lootr-styled-{game}-{loader}-{version}.jar'
     if not product.is_file():
         raise ValueError('Build the four product distributions first')
-    fixture = ROOT / f'verification/{target}/runs/{mode}{"-profile" if local_profile else ""}{"-scene" if scene else ""}{"-unavailable" if unavailable_home else ""}{"-completion" if semantic_completion else ""}{"-search2" if semantic_search or semantic_list else ""}{"-list" if semantic_list else ""}{"-keyboard" if semantic_keyboard else ""}{"-cancellation" if semantic_cancellation else ""}{"-journey" if semantic_journey else ""}{"-locale" if production_locale else ""}'
+    fixture = ROOT / f'verification/{target}/runs/{mode}{"-profile" if local_profile else ""}{"-scene" if scene else ""}{"-unavailable" if unavailable_home else ""}{"-completion" if semantic_completion else ""}{"-search2" if semantic_search or semantic_list else ""}{"-list" if semantic_list else ""}{"-keyboard" if semantic_keyboard else ""}{"-cancellation" if semantic_cancellation else ""}{"-journey" if semantic_journey else ""}{"-locale" if production_locale else ""}{"-cleanup" if workflow_cleanup else ""}'
     require_stopped(fixture)
     if fixture.is_symlink() or any(parent.is_symlink() for parent in fixture.parents if parent != ROOT.parent):
         raise ValueError('Fixture paths must not contain symbolic links')
@@ -372,6 +374,11 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         locale_marker.write_text('Actual language/font reload and restoration beside invalid native input; no settings save\n')
     else:
         locale_marker.unlink(missing_ok=True)
+    cleanup_marker = fixture / '.lootr-styled-workflow-cleanup'
+    if workflow_cleanup:
+        cleanup_marker.write_text('Actual product close after one real workflow retirement failure\n')
+    else:
+        cleanup_marker.unlink(missing_ok=True)
     graphics_marker = fixture / '.lootr-styled-graphic-probe'
     if graphics_only:
         graphics_marker.write_text('Isolated domain draw only; excludes editor and integrated scene qualification\n')
@@ -405,6 +412,8 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         command.append('-Pscene=true')
     if local_profile:
         command.append('-PprofileProbe=true')
+    if workflow_cleanup:
+        command.append('-PcleanupProbe=true')
     return fixture, product, command
 
 

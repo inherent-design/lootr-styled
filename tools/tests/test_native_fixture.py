@@ -38,6 +38,12 @@ def document_result():
 
 
 class NativeFixtureTest(unittest.TestCase):
+    def test_workflow_cleanup_rejects_other_scopes_before_preparation(self):
+        for options in ({'mode': 'off'}, {'mode': 'native', 'semantic_profiles': True},
+                        {'mode': 'native', 'local_profile': Path('foreign')}):
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, 'independent native'):
+                native_probe.prepare('fabric-26_3', workflow_cleanup=True, **options)
+
     def test_search_fixture_preserves_changed_catalogue_before_clearing_evidence(self):
         for options in ({'mode': 'fresh'}, {'mode': 'native', 'local_profile': Path('foreign')},
                         {'mode': 'native', 'semantic_completion': True}):

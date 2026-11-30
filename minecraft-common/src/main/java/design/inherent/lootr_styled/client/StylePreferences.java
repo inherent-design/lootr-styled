@@ -362,10 +362,37 @@ public final class StylePreferences {
 
   public static void close() {
     requireClient();
-    workflows.forEach(StyleWorkflow::close);
+    Throwable failure = null;
+    for (var workflow : List.copyOf(workflows)) {
+      try {
+        workflow.close();
+      } catch (RuntimeException | Error failed) {
+        failure = closeFailure(failure, failed);
+      }
+    }
     workflows.clear();
-    if (tick != null) tick.close();
-    if (context != null) context.close();
-    ClientRuntime.close();
+    try {
+      if (tick != null) tick.close();
+    } catch (RuntimeException | Error failed) {
+      failure = closeFailure(failure, failed);
+    }
+    try {
+      if (context != null) context.close();
+    } catch (RuntimeException | Error failed) {
+      failure = closeFailure(failure, failed);
+    }
+    try {
+      ClientRuntime.close();
+    } catch (RuntimeException | Error failed) {
+      failure = closeFailure(failure, failed);
+    }
+    if (failure instanceof RuntimeException failed) throw failed;
+    if (failure instanceof Error failed) throw failed;
+  }
+
+  private static Throwable closeFailure(Throwable first, Throwable failed) {
+    if (first == null) return failed;
+    if (first != failed) first.addSuppressed(failed);
+    return first;
   }
 }

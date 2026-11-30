@@ -22,7 +22,8 @@
     "ProfileSearchMixin",
     "ListPaintMixin",
     "ListTextMixin",
-    "ActionHelpMixin"
+    "ActionHelpMixin",
+    "WorkflowCloseFaultMixin"
   ],
   "injectors": {
     "defaultRequire": 1

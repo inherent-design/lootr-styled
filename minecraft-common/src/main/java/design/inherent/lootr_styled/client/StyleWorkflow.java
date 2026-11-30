@@ -171,7 +171,19 @@ final class StyleWorkflow implements AutoCloseable {
 
   @Override
   public void close() {
-    if (workflow != null && workflow.isOpen()) workflow.close();
-    scope.close();
+    Throwable failure = null;
+    try {
+      if (workflow != null && workflow.isOpen()) workflow.close();
+    } catch (RuntimeException | Error failed) {
+      failure = failed;
+    }
+    try {
+      scope.close();
+    } catch (RuntimeException | Error failed) {
+      if (failure == null) failure = failed;
+      else if (failure != failed) failure.addSuppressed(failed);
+    }
+    if (failure instanceof RuntimeException failed) throw failed;
+    if (failure instanceof Error failed) throw failed;
   }
 }

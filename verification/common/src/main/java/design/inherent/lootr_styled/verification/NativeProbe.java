@@ -26,6 +26,7 @@ public final class NativeProbe {
   private static ProductionShutdownProbe productionShutdown;
   private static ProductionViewportProbe productionViewport;
   private static ProductionCloseProbe productionClose;
+  private static WorkflowCleanupProbe workflowCleanup;
   private static ProductionEffectsProbe productionEffects;
   private static ProductionDocumentProbe productionDocument;
   private static ProductionInputProbe productionInput;
@@ -142,7 +143,10 @@ public final class NativeProbe {
       } else if (stage == 1 && reloaded) {
         snapshots.add(NativeBindings.capture(mc, mode));
         REPORT.add("snapshots", snapshots);
-        if (Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-list"))) {
+        if (Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-workflow-cleanup"))) {
+          workflowCleanup = new WorkflowCleanupProbe();
+          stage = 36;
+        } else if (Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-list"))) {
           semanticList = new SemanticListProbe(mc);
           stage = 35;
         } else if (Files.exists(
@@ -319,6 +323,14 @@ public final class NativeProbe {
         REPORT.add("productionViewport", observations);
         REPORT.addProperty("passed", true);
         finish(mc, null);
+      } else if (stage == 36) {
+        var observations = workflowCleanup.tick();
+        if (observations == null) return;
+        REPORT.add("workflowCleanup", observations);
+        if (!observations.get("allCleanupAttempted").getAsBoolean())
+          throw new IllegalStateException("Owned cleanup stopped after workflow failure");
+        REPORT.addProperty("passed", true);
+        finish(mc, null);
       } else if (stage == 22) {
         var observations = productionClose.tick(mc);
         if (observations == null) return;
@@ -466,6 +478,7 @@ public final class NativeProbe {
         if (productionViewport != null)
           REPORT.add("productionViewport", productionViewport.observations());
         if (productionClose != null) REPORT.add("productionClose", productionClose.observations());
+        if (workflowCleanup != null) REPORT.add("workflowCleanup", workflowCleanup.observations());
         if (productionEffects != null)
           REPORT.add("productionEffects", productionEffects.observations());
         if (productionDocument != null)
