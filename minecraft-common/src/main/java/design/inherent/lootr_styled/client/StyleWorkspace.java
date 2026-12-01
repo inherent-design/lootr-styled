@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 
 /** Presentation identities do not change settings, source identities, or document ownership. */
 final class StyleWorkspace {
+  static final DocumentId APPEARANCE = DocumentId.parse("lootr_styled:appearance");
   static final DocumentId SETTINGS = DocumentId.parse("lootr_styled:settings_group");
   static final DocumentId PROFILES = DocumentId.parse("lootr_styled:profiles_page");
   // Match the existing native-qualified domain envelope; oversized previews refuse explicitly.

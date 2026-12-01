@@ -101,7 +101,7 @@ final class StyleWorkflow implements AutoCloseable {
             StyleOperations::describe);
     var placement =
         new ClientWorkflowLayout.Placement(
-            DocumentId.parse("lootr_styled:appearance"),
+            StyleWorkspace.APPEARANCE,
             form.route(),
             Component.literal("Appearance"),
             Optional.empty());

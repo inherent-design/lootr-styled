@@ -1,6 +1,7 @@
 package design.inherent.lootr_styled.client;
 
 import design.inherent.lootr_styled.profile.ClientSettings;
+import design.inherent.reform.minecraft.client.ClientEditingWorkflow;
 import design.inherent.reform.minecraft.client.ClientFileSettings;
 import design.inherent.reform.minecraft.client.ClientForm;
 import design.inherent.reform.minecraft.client.ClientFormOptions;
@@ -67,6 +68,15 @@ public final class StylePreferences {
                       NativeUi.open(screen(NativeUi.current()));
                       return 1;
                     })
+                .then(
+                    com.mojang.brigadier.builder.LiteralArgumentBuilder.<S>literal("inspect")
+                        .executes(
+                            command -> {
+                              source.requireLocalInvocation(command.getSource());
+                              if (!source.current(command.getSource())) return 0;
+                              NativeUi.open(openDeveloperInspection(NativeUi.current()).screen());
+                              return 1;
+                            }))
                 .then(
                     preferences.commandBranch(
                         "settings",
@@ -152,6 +162,30 @@ public final class StylePreferences {
           Optional.empty(),
           List.of());
     return operations.application().last();
+  }
+
+  /** Explicit developer entry; the normal menu and command keep their existing presentation. */
+  public static ClientEditingWorkflow openDeveloperInspection(Screen parent) {
+    var workflow = open(parent);
+    try {
+      showDeveloperInspection(workflow);
+      return workflow;
+    } catch (RuntimeException | Error failed) {
+      try {
+        workflow.close();
+      } catch (RuntimeException | Error cleanup) {
+        if (cleanup != failed) failed.addSuppressed(cleanup);
+      }
+      throw failed;
+    }
+  }
+
+  /** Show the shared inspector beside this product's original retained workspace. */
+  public static void showDeveloperInspection(ClientEditingWorkflow workflow) {
+    requireClient();
+    if (workflows.stream().noneMatch(owned -> owned.workflow() == workflow && owned.isOpen()))
+      throw new IllegalArgumentException("Use an open Lootr: Styled workspace");
+    StyleDeveloperInspection.show(workflow);
   }
 
   private static ClientForm form() {

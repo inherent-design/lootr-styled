@@ -23,7 +23,8 @@
     "ListPaintMixin",
     "ListTextMixin",
     "ActionHelpMixin",
-    "WorkflowCloseFaultMixin"
+    "WorkflowCloseFaultMixin",
+    "DeveloperInspectionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

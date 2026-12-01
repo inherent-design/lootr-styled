@@ -64,6 +64,8 @@ final class SemanticProfilesProbe {
   private final JsonArray layouts = new JsonArray();
   private SemanticHeaderProbe header;
   private SemanticInspectionProbe inspection;
+  private SemanticDeveloperInspectionProbe developerInspection;
+  private boolean appearanceCaptured;
   private final JsonArray publicStates = new JsonArray();
   private final java.util.Set<String> publicStateKeys = new java.util.HashSet<>();
   private FrameCapture auditionStateCapture;
@@ -108,12 +110,20 @@ final class SemanticProfilesProbe {
     generation = PreviewProbeAccess.generation(PreviewProbeAccess.activePack());
     parent = NativeUi.current();
     ProfileSearchAudit.begin();
-    workflow = StylePreferences.open(parent);
+    boolean developerChecks =
+        !layoutChecks && !keyboardChecks && !cancellationChecks && !journeyChecks && !subjectMatrix;
+    if (developerChecks) DeveloperInspectionAudit.begin();
+    workflow =
+        developerChecks
+            ? StylePreferences.openDeveloperInspection(parent)
+            : StylePreferences.open(parent);
     root = workflow.screen();
+    if (developerChecks) developerInspection = new SemanticDeveloperInspectionProbe(root, workflow);
     ActionHelpAudit.begin(root);
     SemanticProfileAudit.begin();
     NativeUi.open(root);
-    pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
+    if (developerChecks) stage = 200;
+    else pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
   }
 
   JsonObject tick(Minecraft mc) throws Exception {
@@ -138,10 +148,16 @@ final class SemanticProfilesProbe {
       }
     }
     switch (stage) {
+      case 200 -> {
+        if (!developerInspection.home(mc)) return null;
+        pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
+        next(0);
+      }
       case 0 -> {
         if (!pending.isDone()) return null;
         pending.join();
         editor = workflow.editor(StyleSettingsStore.DEFINITION);
+        if (developerInspection != null) developerInspection.editor(editor);
         host =
             workflow.graphics(
                 new GraphicLimits(16L << 20, 32L << 20, 16L << 20, 256, 128L << 20), 1);
@@ -197,9 +213,13 @@ final class SemanticProfilesProbe {
         if (!cameras(mc, "appearance")) return null;
         if (!layout(mc, "appearance")) return null;
         if (!keyboard(mc, "appearance")) return null;
-        if (!capture.poll(mc, "semantic-appearance")) return null;
+        if (!appearanceCaptured) {
+          if (!capture.poll(mc, "semantic-appearance")) return null;
+          captures.add(capture.receipt("semantic-appearance"));
+          appearanceCaptured = true;
+        }
+        if (developerInspection != null && !developerInspection.appearance(mc)) return null;
         if (!inspection.beforeHide()) return null;
-        captures.add(capture.receipt("semantic-appearance"));
         navigate(new ClientDestination.Home());
         next(8);
       }
@@ -292,12 +312,22 @@ final class SemanticProfilesProbe {
           NativeBindings.press(UiProbe.button(root, "Preview current draft"));
           next(20);
         } else {
+          if (developerInspection != null && !developerInspection.profiles(mc)) return null;
           if (!inspection.beforeClose()) return null;
           inspection.closeOriginalOwner();
-          workflow.close();
-          NativeUi.open(parent);
-          next(15);
+          if (developerInspection != null) next(114);
+          else {
+            workflow.close();
+            NativeUi.open(parent);
+            next(15);
+          }
         }
+      }
+      case 114 -> {
+        if (!developerInspection.ownerClosed(mc)) return null;
+        workflow.close();
+        NativeUi.open(parent);
+        next(15);
       }
       case 15 -> {
         if (!drained()) return null;
@@ -307,6 +337,7 @@ final class SemanticProfilesProbe {
               "Unexpected preparation count or live workflow after close");
         ProfileSearchAudit.end();
         inspection.closed();
+        if (developerInspection != null) developerInspection.closed();
         next(16);
         return report();
       }
@@ -823,6 +854,8 @@ final class SemanticProfilesProbe {
     result.add("profileSearch", ProfileSearchAudit.report());
     if (header != null) result.add("header", header.report());
     if (inspection != null) result.add("componentInspection", inspection.report());
+    if (developerInspection != null)
+      result.add("developerInspection", developerInspection.report());
     if (journeyChecks) {
       result.add("cameraJourneys", cameraJourneys);
       result.add("pendingReadings", pendingReadings);
