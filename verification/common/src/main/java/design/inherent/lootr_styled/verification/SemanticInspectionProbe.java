@@ -102,6 +102,15 @@ final class SemanticInspectionProbe {
     refused(profiles, "profiles-old-after-close");
   }
 
+  void closeOriginalOwner() {
+    if (!editor.isOpen() || editor.view().dirty())
+      throw new IllegalStateException("Owner retirement requires the original clean editor");
+    editor.close();
+    if (editor.isOpen() || !workflow.isOpen())
+      throw new IllegalStateException("Document retirement did not retain the open workspace");
+    refused(profiles, "profiles-after-original-editor-close");
+  }
+
   private ClientUiInspectionSnapshot observe(
       String location, Supplier<ClientUiInspectionSnapshot> capture) {
     var before = editor.view();

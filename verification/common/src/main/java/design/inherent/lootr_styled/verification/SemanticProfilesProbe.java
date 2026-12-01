@@ -293,6 +293,7 @@ final class SemanticProfilesProbe {
           next(20);
         } else {
           if (!inspection.beforeClose()) return null;
+          inspection.closeOriginalOwner();
           workflow.close();
           NativeUi.open(parent);
           next(15);
