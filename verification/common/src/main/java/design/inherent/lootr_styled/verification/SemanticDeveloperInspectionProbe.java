@@ -8,6 +8,8 @@ import design.inherent.reform.minecraft.client.ClientEditingWorkflow;
 import design.inherent.reform.minecraft.client.ClientEditor;
 import design.inherent.reform.minecraft.client.ClientUiMount;
 import design.inherent.reform.owner.PolicyRefusal;
+import design.inherent.reform.presentation.FormTarget;
+import design.inherent.reform.presentation.ui.UiActionResult;
 import design.inherent.reform.presentation.ui.UiInspectionSnapshot;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
@@ -24,6 +26,8 @@ final class SemanticDeveloperInspectionProbe {
   private ClientUiMount panel;
   private Button stale;
   private FrameCapture image;
+  private FrameCapture captureDiagnostic;
+  private boolean captureDiagnosticDone;
   private String location;
   private int phase, expectedCalls;
   private boolean homeDone, appearanceDone, profilesDone, ownerDone, complete;
@@ -125,10 +129,17 @@ final class SemanticDeveloperInspectionProbe {
       stale = UiProbe.button(root, "Capture");
       pointer("Capture");
       expectedCalls++;
+      captureDiagnostic = new FrameCapture(root);
+      captureDiagnosticDone = false;
       phase = phase == 1 ? 2 : 9;
       return false;
     }
     if (phase == 2 || phase == 9) {
+      if (!captureDiagnosticDone) {
+        if (!captureDiagnostic.poll(mc, "semantic-inspector-" + name + "-capture-result-" + phase))
+          return false;
+        captureDiagnosticDone = true;
+      }
       if (!capturedCall() || !reading().contains("Historical metadata;")) return false;
       unchangedCosts();
       if (reading().contains("lootr_styled:") || reading().contains("Search profiles"))
@@ -324,6 +335,47 @@ final class SemanticDeveloperInspectionProbe {
     result.addProperty("location", location);
     result.addProperty("complete", complete);
     result.addProperty("targetCalls", DeveloperInspectionAudit.calls());
+    result.add("targetReturnObservation", DeveloperInspectionAudit.report());
+    if (panel != null && panel.isOpen()) {
+      result.addProperty("currentReading", reading());
+      result.addProperty("currentNativeParentNarration", NativeBindings.narration(panel));
+      panel
+          .lastAction()
+          .ifPresent(
+              action -> {
+                result.addProperty("lastActionType", action.getClass().getSimpleName());
+                if (action instanceof UiActionResult.Refused refused) {
+                  var codes = new JsonArray();
+                  refused.report().issues().forEach(issue -> codes.add(issue.code()));
+                  result.add("lastActionRefusalCodes", codes);
+                }
+              });
+    }
+    if (workflow.isOpen())
+      result.addProperty(
+          "currentDestination", workflow.navigation().current().map(Object::toString).orElse("absent"));
+    if (editor != null && editor.isOpen()) {
+      // A failure-only, separately labelled public lookup distinguishes adapter routing from
+      // target attachment. It does not replace the application target or its captured packet.
+      var diagnostic = new JsonObject();
+      try {
+        var existing =
+            editor.form().componentInspection(
+                new FormTarget.Section("group:selection"), UiInspectionSnapshot.Limits.STANDARD);
+        diagnostic.addProperty("existingSection", existing.isPresent());
+        if (existing.isPresent()) {
+          var metadata = existing.orElseThrow().metadata();
+          diagnostic.addProperty("locallyAttached", metadata.locallyAttached());
+          diagnostic.addProperty("parts", metadata.parts().size());
+          diagnostic.addProperty("controls", metadata.controls().size());
+        }
+      } catch (PolicyRefusal refused) {
+        diagnostic.addProperty("refusalCode", refused.report().issues().getFirst().code());
+      } catch (RuntimeException failed) {
+        diagnostic.addProperty("errorType", failed.getClass().getName());
+      }
+      result.add("verificationOnlyIndependentCanonicalLookup", diagnostic);
+    }
     result.add("observations", observations);
     return result;
   }
