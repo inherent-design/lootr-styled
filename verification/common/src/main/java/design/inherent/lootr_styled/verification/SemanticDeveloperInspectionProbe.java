@@ -271,8 +271,11 @@ final class SemanticDeveloperInspectionProbe {
   }
 
   private String feedback() {
-    return reading() + "\n" + NativeBindings.narration(panel)
-        + "\n" + NativeBindings.narration(UiProbe.button(root, "Capture"));
+    return reading()
+        + "\n"
+        + NativeBindings.narration(panel)
+        + "\n"
+        + NativeBindings.narration(UiProbe.button(root, "Capture"));
   }
 
   private void pointer(String label) {
@@ -353,15 +356,19 @@ final class SemanticDeveloperInspectionProbe {
     }
     if (workflow.isOpen())
       result.addProperty(
-          "currentDestination", workflow.navigation().current().map(Object::toString).orElse("absent"));
+          "currentDestination",
+          workflow.navigation().current().map(Object::toString).orElse("absent"));
     if (editor != null && editor.isOpen()) {
       // A failure-only, separately labelled public lookup distinguishes adapter routing from
       // target attachment. It does not replace the application target or its captured packet.
       var diagnostic = new JsonObject();
       try {
         var existing =
-            editor.form().componentInspection(
-                new FormTarget.Section("group:selection"), UiInspectionSnapshot.Limits.STANDARD);
+            editor
+                .form()
+                .componentInspection(
+                    new FormTarget.Section("group:selection"),
+                    UiInspectionSnapshot.Limits.STANDARD);
         diagnostic.addProperty("existingSection", existing.isPresent());
         if (existing.isPresent()) {
           var metadata = existing.orElseThrow().metadata();
