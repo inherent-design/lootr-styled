@@ -121,7 +121,7 @@ final class SemanticProfilesProbe {
     if (developerChecks) developerInspection = new SemanticDeveloperInspectionProbe(root, workflow);
     ActionHelpAudit.begin(root);
     SemanticProfileAudit.begin();
-    NativeUi.open(root);
+    if (!developerChecks) NativeUi.open(root);
     if (developerChecks) stage = 200;
     else pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
   }

@@ -74,7 +74,7 @@ public final class StylePreferences {
                             command -> {
                               source.requireLocalInvocation(command.getSource());
                               if (!source.current(command.getSource())) return 0;
-                              NativeUi.open(openDeveloperInspection(NativeUi.current()).screen());
+                              openDeveloperInspection(NativeUi.current());
                               return 1;
                             }))
                 .then(
@@ -164,15 +164,22 @@ public final class StylePreferences {
     return operations.application().last();
   }
 
-  /** Explicit developer entry; the normal menu and command keep their existing presentation. */
+  /** Display the retained workspace, then explicitly enable its read-only developer inspector. */
   public static ClientEditingWorkflow openDeveloperInspection(Screen parent) {
     var workflow = open(parent);
+    var screen = workflow.screen();
     try {
+      NativeUi.open(screen);
       showDeveloperInspection(workflow);
       return workflow;
     } catch (RuntimeException | Error failed) {
       try {
         workflow.close();
+      } catch (RuntimeException | Error cleanup) {
+        if (cleanup != failed) failed.addSuppressed(cleanup);
+      }
+      try {
+        if (NativeUi.current() == screen) NativeUi.open(parent);
       } catch (RuntimeException | Error cleanup) {
         if (cleanup != failed) failed.addSuppressed(cleanup);
       }

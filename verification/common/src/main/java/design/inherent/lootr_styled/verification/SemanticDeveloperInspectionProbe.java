@@ -260,7 +260,8 @@ final class SemanticDeveloperInspectionProbe {
   }
 
   private String feedback() {
-    return reading() + "\n" + NativeBindings.narration(UiProbe.button(root, "Capture"));
+    return reading() + "\n" + NativeBindings.narration(panel)
+        + "\n" + NativeBindings.narration(UiProbe.button(root, "Capture"));
   }
 
   private void pointer(String label) {
@@ -308,7 +309,10 @@ final class SemanticDeveloperInspectionProbe {
     row.addProperty("location", location);
     row.addProperty("action", action);
     row.addProperty("targetCalls", DeveloperInspectionAudit.calls());
-    if (panel != null && panel.isOpen()) row.addProperty("reading", reading());
+    if (panel != null && panel.isOpen()) {
+      row.addProperty("reading", reading());
+      row.addProperty("nativeParentNarration", NativeBindings.narration(panel));
+    }
     observations.add(row);
     if (observations.size() > 32)
       throw new IllegalStateException("Developer observation bound exceeded");
