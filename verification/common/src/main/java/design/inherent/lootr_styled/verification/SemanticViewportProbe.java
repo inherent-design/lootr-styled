@@ -142,6 +142,7 @@ final class SemanticViewportProbe {
       row.addProperty("height", height);
       row.addProperty("rasterX", rasterX);
       row.addProperty("rasterY", rasterY);
+      row.add("pressGeometry", geometry());
       row.addProperty("preparations", preparations);
       row.add("before", camera(before));
       row.addProperty("narration", NativeBindings.narration(viewport));
@@ -189,6 +190,7 @@ final class SemanticViewportProbe {
     }
     if (phase == 1) {
       if (FrameAudit.rootSequence(root) <= rootDraw) return false;
+      row.add("dragGeometry", geometry());
       boolean handled = NativeBindings.pointerDrag(root, x + 12, y + 6, button, 12, 6);
       row.addProperty("dragHandled", handled);
       require(handled, "Native viewport drag refused");
@@ -203,6 +205,7 @@ final class SemanticViewportProbe {
         "Viewport navigation replaced its prepared graphic");
     require(UiProbe.children(root).contains(viewport), "Viewport retired during camera navigation");
     var actual = sample.camera();
+    if (!row.has("firstPostDispatchGeometry")) row.add("firstPostDispatchGeometry", geometry());
     if (phase == 3) {
       if (!same(actual, before)) return false;
       row.addProperty("cancelRestored", true);
@@ -267,6 +270,21 @@ final class SemanticViewportProbe {
       phase = 4;
     } else advance();
     return false;
+  }
+
+  private JsonObject geometry() {
+    var result = new JsonObject();
+    result.addProperty("x", viewport.getX());
+    result.addProperty("y", viewport.getY());
+    result.addProperty("width", viewport.getWidth());
+    result.addProperty("height", viewport.getHeight());
+    var sample = GraphicDrawAudit.lastRendered();
+    result.addProperty("rasterWidth", sample.width());
+    result.addProperty("rasterHeight", sample.height());
+    result.addProperty("renderSequence", sample.sequence());
+    result.addProperty("rootSequence", FrameAudit.rootSequence(root));
+    result.add("camera", camera(sample.camera()));
+    return result;
   }
 
   private boolean captureBoundary(Minecraft mc) {
