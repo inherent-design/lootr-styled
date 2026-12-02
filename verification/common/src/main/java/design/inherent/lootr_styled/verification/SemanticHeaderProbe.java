@@ -29,6 +29,7 @@ final class SemanticHeaderProbe {
   private final JsonArray captures = new JsonArray();
   private final JsonArray retiredCallbacks = new JsonArray();
   private final JsonArray keyEvents = new JsonArray();
+  private final JsonArray homeEvents = new JsonArray();
   private CompletableFuture<?> pending;
   private AbstractButton stale;
   private FrameCapture capture;
@@ -136,6 +137,43 @@ final class SemanticHeaderProbe {
         phase = 13;
       }
       case 13 -> {
+        stale = sidebarHome();
+        var row = new JsonObject();
+        row.addProperty("event", "sidebar-home-press");
+        row.addProperty("x", stale.getX());
+        row.addProperty("y", stale.getY());
+        row.addProperty("width", stale.getWidth());
+        row.addProperty("height", stale.getHeight());
+        row.addProperty("headerX", history("Back").getX());
+        row.addProperty("headerBottom", history("Back").getY() + history("Back").getHeight());
+        row.addProperty("narration", NativeBindings.narration(stale));
+        pointer(stale);
+        row.addProperty("handled", true);
+        homeEvents.add(row);
+        phase = 14;
+      }
+      case 14 -> {
+        if (!current(new ClientDestination.Home())) return false;
+        record("home-after-sidebar", true, false);
+        pointer(history("Back"));
+        phase = 15;
+      }
+      case 15 -> {
+        if (!current(initial)) return false;
+        record("appearance-after-home-back", true, true);
+        retired("Home");
+        phase = 16;
+      }
+      case 16 -> {
+        if (!current(initial)) throw new IllegalStateException("A retired Home callback navigated");
+        var row = new JsonObject();
+        row.addProperty("event", "retired-home-refused");
+        row.addProperty("sameEditor", workflow.editor(StyleSettingsStore.DEFINITION) == editor);
+        row.addProperty("preparations", SemanticProfileAudit.count());
+        homeEvents.add(row);
+        phase = 17;
+      }
+      case 17 -> {
         return true;
       }
       default -> throw new IllegalStateException("Unknown header phase");
@@ -154,6 +192,20 @@ final class SemanticHeaderProbe {
         .filter(button -> button.getMessage().getString().equals(label))
         .min(java.util.Comparator.comparingInt(AbstractButton::getY))
         .orElseThrow(() -> new IllegalStateException("Missing history control: " + label));
+  }
+
+  private AbstractButton sidebarHome() {
+    var back = history("Back");
+    // The native sidebar is left of and below the header; its Home is not a breadcrumb.
+    return UiProbe.children(root).stream()
+        .filter(AbstractButton.class::isInstance)
+        .map(AbstractButton.class::cast)
+        .filter(button -> button.visible && button.active)
+        .filter(button -> button.getMessage().getString().equals("Home"))
+        .filter(button -> button.getX() < back.getX())
+        .filter(button -> button.getY() >= back.getY() + back.getHeight())
+        .min(java.util.Comparator.comparingInt(AbstractButton::getX))
+        .orElseThrow(() -> new IllegalStateException("Missing persistent Home sidebar entry"));
   }
 
   private void record(String location, boolean back, boolean forward) {
@@ -264,12 +316,13 @@ final class SemanticHeaderProbe {
   JsonObject report() {
     var result = new JsonObject();
     result.addProperty("phase", phase);
-    result.addProperty("complete", phase == 13);
+    result.addProperty("complete", phase == 17);
     result.addProperty("tabEvents", tabs);
     result.add("observations", observations);
     result.add("captures", captures);
     result.add("retiredCallbacks", retiredCallbacks);
     result.add("keyEvents", keyEvents);
+    result.add("homeEvents", homeEvents);
     return result;
   }
 }

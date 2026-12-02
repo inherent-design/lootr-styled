@@ -440,6 +440,32 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
     return fixture, product, command
 
 
+def require_persistent_home(data):
+    header = data.get('semanticProfiles', {}).get('header', {})
+    events = header.get('homeEvents', [])
+    if header.get('complete') is not True or len(events) != 2:
+        raise RuntimeError('Persistent Home journey did not complete')
+    press, retired = events
+    if (press.get('event') != 'sidebar-home-press' or press.get('handled') is not True
+            or retired.get('event') != 'retired-home-refused'
+            or retired.get('sameEditor') is not True or retired.get('preparations') != 0):
+        raise RuntimeError('Persistent Home changed its owner or admitted a retired callback')
+    for key in ('x', 'y', 'width', 'height', 'headerX', 'headerBottom'):
+        value = press.get(key)
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value):
+            raise RuntimeError('Persistent Home lacks finite measured bounds')
+    if (press['width'] <= 0 or press['height'] <= 0 or press['x'] >= press['headerX']
+            or press['y'] < press['headerBottom']):
+        raise RuntimeError('Persistent Home selector did not identify the sidebar')
+    rows = header.get('observations', [])
+    if [row.get('location') for row in rows][-2:] != ['home-after-sidebar', 'appearance-after-home-back']:
+        raise RuntimeError('Persistent Home did not return through the original history')
+    callbacks = header.get('retiredCallbacks', [])
+    if not any(row.get('label') == 'Home' and row.get('attached') is False for row in callbacks):
+        raise RuntimeError('Persistent Home lacks the detached native callback check')
+    return {'coverage': 'SIDEBAR_HOME_BACK_AND_RETIRED_CALLBACK', 'events': len(events)}
+
+
 def require_header_offers(data):
     rows = data.get('nativeWidgets', {}).get('headerOffers')
     phases = ['home', 'profiles', 'appearance', 'review', 'operation']
@@ -1894,6 +1920,7 @@ def main():
         inspection_feedback = require_semantic_inspection_feedback(data)
         action_help = require_semantic_action_help(data)
     if args.semantic_viewport:
+        require_persistent_home(data)
         require_semantic_viewport(data)
         for name in VIEWPORT_CAPTURES:
             if not (fixture / (name + '.png')).is_file():

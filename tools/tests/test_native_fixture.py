@@ -39,6 +39,32 @@ def document_result():
 
 
 class NativeFixtureTest(unittest.TestCase):
+    def test_persistent_home_requires_sidebar_history_and_retired_owner_checks(self):
+        header = dict(complete=True, homeEvents=[
+            dict(event='sidebar-home-press', handled=True, x=12, y=80, width=100,
+                 height=20, headerX=140, headerBottom=48),
+            dict(event='retired-home-refused', sameEditor=True, preparations=0)],
+            observations=[dict(location='home-after-sidebar'), dict(location='appearance-after-home-back')],
+            retiredCallbacks=[dict(label='Home', attached=False)])
+        data = dict(semanticProfiles=dict(header=header))
+        self.assertEqual('SIDEBAR_HOME_BACK_AND_RETIRED_CALLBACK',
+                         native_probe.require_persistent_home(data)['coverage'])
+        for path, value in ((('homeEvents', 0, 'x'), 150),
+                            (('homeEvents', 0, 'y'), 20),
+                            (('homeEvents', 0, 'handled'), False),
+                            (('homeEvents', 0, 'width'), float('nan')),
+                            (('homeEvents', 1, 'sameEditor'), False),
+                            (('homeEvents', 1, 'preparations'), 1),
+                            (('retiredCallbacks', 0, 'attached'), True),
+                            (('observations', 1, 'location'), 'unrelated')):
+            changed = copy.deepcopy(data)
+            selected = changed['semanticProfiles']['header']
+            for key in path[:-1]:
+                selected = selected[key]
+            selected[path[-1]] = value
+            with self.subTest(path=path), self.assertRaises(RuntimeError):
+                native_probe.require_persistent_home(changed)
+
     def test_viewport_modifier_isolated_and_preserves_existing_native_fixture(self):
         for options in ({}, {'semantic_profiles': True, 'mode': 'off'},
                         {'semantic_profiles': True, 'semantic_journey': True},
