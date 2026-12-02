@@ -6,6 +6,7 @@ import contextlib
 import io
 import json
 import hashlib
+import math
 import zipfile
 from pathlib import Path
 import sys
@@ -38,6 +39,93 @@ def document_result():
 
 
 class NativeFixtureTest(unittest.TestCase):
+    def test_viewport_modifier_isolated_and_preserves_existing_native_fixture(self):
+        for options in ({}, {'semantic_profiles': True, 'mode': 'off'},
+                        {'semantic_profiles': True, 'semantic_journey': True},
+                        {'semantic_profiles': True, 'semantic_layout': True},
+                        {'semantic_profiles': True, 'semantic_keyboard': True},
+                        {'semantic_profiles': True, 'semantic_cancellation': True},
+                        {'semantic_profiles': True, 'local_profile': Path('foreign')}):
+            selected = {'mode': 'native', **options}
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, 'semantic-viewport'):
+                native_probe.prepare('neoforge-1_21_1', semantic_viewport=True, **selected)
+        fixture, _, _ = native_probe.prepare(
+            'neoforge-1_21_1', 'native', semantic_profiles=True, semantic_viewport=True)
+        self.assertEqual(fixture.name, 'native-viewport')
+        self.assertTrue((fixture / '.lootr-styled-semantic-viewport').is_file())
+        self.assertEqual(self.settings.read_text(), 'Preserve running client input')
+
+    def test_viewport_receipts_reject_incoherent_native_and_camera_results(self):
+        value = dict(complete=True, capturedInputs=[{} for _ in range(4)],
+                     retainedInputBytes=0, retainedOutputBytes=0, nativeBytes=0, viewportNavigation=[])
+        for location, preparations, yaw in (('appearance', 2, 120), ('profiles', 4, 150)):
+            original = dict(yaw=yaw, pitch=30, zoom=0.8, panX=0, panY=0)
+            previous = original
+            steps = []
+            for index, action in enumerate(('orbit', 'pan', 'dolly', 'wheel', 'cancel', 'frame', 'reset', 'restore')):
+                after = dict(previous)
+                step = dict(action=action, before=dict(previous), width=240, height=120,
+                            preparations=preparations, sameGraphic=True,
+                            navigationHelpObserved=True,
+                            narration='Left-drag orbits; wheel zooms; Escape cancels a drag.',
+                            drawBefore=index*10+1, drawAfter=index*10+5)
+                if action in ('orbit', 'pan', 'dolly', 'cancel'):
+                    step.update(downHandled=True, dragHandled=True, focusedPath=True)
+                    if action == 'cancel':
+                        step.update(escapeHandled=True, cancelRestored=True, rootRetained=True,
+                                    gestureCamera={**previous, 'yaw': previous['yaw']+36})
+                    else:
+                        step['upHandled'] = True
+                else:
+                    step['wheelHandled' if action == 'wheel' else 'buttonHandled' if action == 'restore' else 'keyHandled'] = True
+                if action == 'orbit':
+                    after.update(yaw=previous['yaw']+36, pitch=previous['pitch']+18)
+                elif action == 'pan':
+                    after.update(panX=previous['panX']+0.1, panY=previous['panY']-0.1)
+                    step['capture'] = dict(name=f'semantic-viewport-{location}',
+                        expectedRootDrawn=True,
+                        expectedScreen='design.inherent.reform.minecraft.client.ClientEditingWorkflow$Overview',
+                        baselineRootDraw=1, requestedRootDraw=5, requestedLoop=6, completedLoop=7)
+                elif action in ('dolly', 'wheel'):
+                    x, y, factor = (0.1, -0.1, 1.2**-0.3) if action == 'dolly' else (1/6, 0, math.sqrt(1.2))
+                    after.update(zoom=previous['zoom']*factor,
+                                 panX=x-(x-previous['panX'])*factor,
+                                 panY=y-(y-previous['panY'])*factor)
+                    if action == 'wheel':
+                        step.update(anchorX=x, anchorY=y, wheelDelta=0.5)
+                elif action == 'frame':
+                    after.update(zoom=0.8, panX=0, panY=0)
+                elif action == 'reset':
+                    after = dict(yaw=135, pitch=30, zoom=0.8, panX=0, panY=0)
+                elif action == 'restore':
+                    after = dict(original)
+                step['after'] = after
+                steps.append(step)
+                previous = after
+            value['viewportNavigation'].append(dict(
+                location=location, preparations=preparations, complete=True,
+                sameEditor=True, draftUnchanged=True, preparationsUnchanged=True,
+                restoredOriginal=True, originalCamera=original, steps=steps))
+        native_probe.require_semantic_viewport(dict(semanticProfiles=value))
+        for mutate in (
+            lambda v: v['capturedInputs'].append({}),
+            lambda v: v.update(nativeBytes=1),
+            lambda v: v['viewportNavigation'][0].update(draftUnchanged=False),
+            lambda v: v['viewportNavigation'][0]['steps'][0].update(narration='Read-only preview'),
+            lambda v: v['viewportNavigation'][0]['steps'][1].update(upHandled=False),
+            lambda v: v['viewportNavigation'][0]['steps'][2]['after'].update(panX=1),
+            lambda v: v['viewportNavigation'][0]['steps'][3].update(wheelDelta=1),
+            lambda v: v['viewportNavigation'][0]['steps'][4].update(rootRetained=False),
+            lambda v: v['viewportNavigation'][0]['steps'][5]['after'].update(yaw=99),
+            lambda v: v['viewportNavigation'][0]['steps'][6]['after'].update(zoom=float('nan')),
+            lambda v: v['viewportNavigation'][1]['steps'][-1]['after'].update(yaw=135),
+            lambda v: v['viewportNavigation'][0]['steps'][1]['capture'].update(expectedRootDrawn=False),
+        ):
+            bad = copy.deepcopy(value)
+            mutate(bad)
+            with self.assertRaises(RuntimeError):
+                native_probe.require_semantic_viewport(dict(semanticProfiles=bad))
+
     def test_workflow_cleanup_rejects_other_scopes_before_preparation(self):
         for options in ({'mode': 'off'}, {'mode': 'native', 'semantic_profiles': True},
                         {'mode': 'native', 'local_profile': Path('foreign')}):

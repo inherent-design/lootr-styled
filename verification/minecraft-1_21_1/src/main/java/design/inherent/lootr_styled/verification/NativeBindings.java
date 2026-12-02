@@ -51,8 +51,12 @@ final class NativeBindings {
   }
 
   static boolean key(net.minecraft.client.gui.screens.Screen screen, String name) {
+    return key(screen, name, 0);
+  }
+
+  static boolean key(net.minecraft.client.gui.screens.Screen screen, String name, int modifiers) {
     return screen.keyPressed(
-        com.mojang.blaze3d.platform.InputConstants.getKey(name).getValue(), 0, 0);
+        com.mojang.blaze3d.platform.InputConstants.getKey(name).getValue(), 0, modifiers);
   }
 
   static boolean pointerDown(net.minecraft.client.gui.screens.Screen screen, double x, double y) {
@@ -67,6 +71,26 @@ final class NativeBindings {
 
   static boolean pointerUp(net.minecraft.client.gui.screens.Screen screen, double x, double y) {
     return screen.mouseReleased(x, y, com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+  }
+
+  static boolean pointerDown(
+      net.minecraft.client.gui.screens.Screen screen, double x, double y, int button) {
+    return screen.mouseClicked(x, y, button);
+  }
+
+  static boolean pointerDrag(
+      net.minecraft.client.gui.screens.Screen screen,
+      double x,
+      double y,
+      int button,
+      double dx,
+      double dy) {
+    return screen.mouseDragged(x, y, button, dx, dy);
+  }
+
+  static boolean pointerUp(
+      net.minecraft.client.gui.screens.Screen screen, double x, double y, int button) {
+    return screen.mouseReleased(x, y, button);
   }
 
   static boolean escape(net.minecraft.client.gui.screens.Screen screen) {

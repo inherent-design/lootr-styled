@@ -66,9 +66,13 @@ final class NativeBindings {
   }
 
   static boolean key(net.minecraft.client.gui.screens.Screen screen, String name) {
+    return key(screen, name, 0);
+  }
+
+  static boolean key(net.minecraft.client.gui.screens.Screen screen, String name, int modifiers) {
     int scan = com.mojang.blaze3d.platform.InputConstants.getKey(name).getValue();
-    int key = org.lwjgl.sdl.SDLKeyboard.SDL_GetKeyFromScancode(scan, (short) 0, false);
-    return screen.keyPressed(new net.minecraft.client.input.KeyEvent(scan, key, 0));
+    int key = org.lwjgl.sdl.SDLKeyboard.SDL_GetKeyFromScancode(scan, (short) modifiers, false);
+    return screen.keyPressed(new net.minecraft.client.input.KeyEvent(scan, key, modifiers));
   }
 
   private static net.minecraft.client.input.MouseButtonEvent pointer(double x, double y) {
@@ -90,6 +94,32 @@ final class NativeBindings {
 
   static boolean pointerUp(net.minecraft.client.gui.screens.Screen screen, double x, double y) {
     return screen.mouseReleased(pointer(x, y));
+  }
+
+  private static net.minecraft.client.input.MouseButtonEvent pointer(
+      double x, double y, int button) {
+    return new net.minecraft.client.input.MouseButtonEvent(
+        x, y, new net.minecraft.client.input.MouseButtonInfo(button, 0));
+  }
+
+  static boolean pointerDown(
+      net.minecraft.client.gui.screens.Screen screen, double x, double y, int button) {
+    return screen.mouseClicked(pointer(x, y, button), false);
+  }
+
+  static boolean pointerDrag(
+      net.minecraft.client.gui.screens.Screen screen,
+      double x,
+      double y,
+      int button,
+      double dx,
+      double dy) {
+    return screen.mouseDragged(pointer(x, y, button), dx, dy);
+  }
+
+  static boolean pointerUp(
+      net.minecraft.client.gui.screens.Screen screen, double x, double y, int button) {
+    return screen.mouseReleased(pointer(x, y, button));
   }
 
   static boolean escape(net.minecraft.client.gui.screens.Screen screen) {

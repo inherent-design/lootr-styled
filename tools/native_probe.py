@@ -27,6 +27,7 @@ COMPLETION_PAIR_CAPTURES = tuple(
 CANCELLATION_CAPTURES = tuple(f'semantic-cancel-{basis}-{phase}' for basis in range(2) for phase in ('queued', 'entered'))
 CAMERA_CAPTURES = ('semantic-camera-appearance-reset', 'semantic-camera-profiles-reset')
 KEYBOARD_CAPTURES = ('semantic-keyboard-appearance', 'semantic-keyboard-profiles')
+VIEWPORT_CAPTURES = ('semantic-viewport-appearance', 'semantic-viewport-profiles')
 LIST_CAPTURES = tuple(f'semantic-list-{name}' for name in ('first', 'wheel', 'bar', 'restored'))
 SEARCH_CAPTURES = ('semantic-search-first', 'semantic-search-last', 'semantic-search-empty')
 LAYOUT_CAPTURES = tuple(
@@ -50,6 +51,7 @@ CAPTURES = (
     *SEARCH_CAPTURES,
     *LIST_CAPTURES,
     *KEYBOARD_CAPTURES,
+    *VIEWPORT_CAPTURES,
     *CAMERA_CAPTURES,
     *CANCELLATION_CAPTURES,
     'production-document-conflict', 'production-document-import',
@@ -101,7 +103,11 @@ def require_stopped(fixture):
     raise ValueError(f'Fixture process {pid} may still be running; stop it before preparing {fixture}')
 
 
-def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False, semantic_completion_pair=False, semantic_search=False, semantic_list=False, semantic_keyboard=False, semantic_cancellation=False, semantic_journey=False, workflow_cleanup=False):
+def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False, semantic_completion_pair=False, semantic_search=False, semantic_list=False, semantic_keyboard=False, semantic_cancellation=False, semantic_journey=False, workflow_cleanup=False, semantic_viewport=False):
+    if semantic_viewport and (not semantic_profiles or mode != 'native' or local_profile is not None
+                              or semantic_subjects or semantic_layout or semantic_keyboard
+                              or semantic_cancellation or semantic_journey or workflow_cleanup):
+        raise ValueError('--semantic-viewport requires native semantic profiles without other modifiers or a local profile')
     if semantic_journey:
         if not semantic_profiles or mode != 'native' or local_profile is not None or semantic_cancellation:
             raise ValueError('--semantic-journey requires native semantic profiles without cancellation or a local profile')
@@ -141,7 +147,7 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
     product = ROOT / f'build/distributions/lootr-styled-{game}-{loader}-{version}.jar'
     if not product.is_file():
         raise ValueError('Build the four product distributions first')
-    fixture = ROOT / f'verification/{target}/runs/{mode}{"-profile" if local_profile else ""}{"-scene" if scene else ""}{"-unavailable" if unavailable_home else ""}{"-completion" if semantic_completion else ""}{"-search2" if semantic_search or semantic_list else ""}{"-list" if semantic_list else ""}{"-keyboard" if semantic_keyboard else ""}{"-cancellation" if semantic_cancellation else ""}{"-journey" if semantic_journey else ""}{"-locale" if production_locale else ""}{"-cleanup" if workflow_cleanup else ""}'
+    fixture = ROOT / f'verification/{target}/runs/{mode}{"-profile" if local_profile else ""}{"-scene" if scene else ""}{"-unavailable" if unavailable_home else ""}{"-completion" if semantic_completion else ""}{"-search2" if semantic_search or semantic_list else ""}{"-list" if semantic_list else ""}{"-keyboard" if semantic_keyboard else ""}{"-cancellation" if semantic_cancellation else ""}{"-journey" if semantic_journey else ""}{"-viewport" if semantic_viewport else ""}{"-locale" if production_locale else ""}{"-cleanup" if workflow_cleanup else ""}'
     require_stopped(fixture)
     if fixture.is_symlink() or any(parent.is_symlink() for parent in fixture.parents if parent != ROOT.parent):
         raise ValueError('Fixture paths must not contain symbolic links')
@@ -315,6 +321,11 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
     else:
         search_marker.unlink(missing_ok=True)
     semantic_marker = fixture / '.lootr-styled-semantic-profiles'
+    viewport_marker = fixture / '.lootr-styled-semantic-viewport'
+    if semantic_viewport:
+        viewport_marker.write_text('Actual original-owner native orbit/pan/dolly/wheel/cancel/frame/reset/restoration\n')
+    else:
+        viewport_marker.unlink(missing_ok=True)
     completion_marker = fixture / '.lootr-styled-semantic-completion'
     completion_pair_marker = fixture / '.lootr-styled-semantic-completion-pair'
     if semantic_completion_pair:
@@ -1448,6 +1459,103 @@ def require_semantic_completion_pair(data):
         raise RuntimeError('Paired completion left preview work or ownership')
 
 
+def require_semantic_viewport(data):
+    value = data.get('semanticProfiles', {})
+    rows = value.get('viewportNavigation', [])
+    actions = ('orbit', 'pan', 'dolly', 'wheel', 'cancel', 'frame', 'reset', 'restore')
+    keys = ('yaw', 'pitch', 'zoom', 'panX', 'panY')
+
+    def fail():
+        raise RuntimeError('Viewport navigation lacks actual coherent native camera/owner evidence')
+
+    def camera(v):
+        if (not isinstance(v, dict) or set(v) != set(keys)
+                or any(type(v[k]) not in (int, float) or not math.isfinite(v[k]) for k in keys)
+                or not 1 / 64 <= v['zoom'] <= 64):
+            fail()
+        return v
+
+    def near(a, b):
+        if not math.isclose(a, b, rel_tol=0, abs_tol=1e-8):
+            fail()
+
+    def equal(a, b):
+        return all(math.isclose(a[k], b[k], rel_tol=0, abs_tol=1e-8) for k in keys)
+
+    if (value.get('complete') is not True or len(value.get('capturedInputs', [])) != 4
+            or any(value.get(k) != 0 for k in ('retainedInputBytes', 'retainedOutputBytes', 'nativeBytes'))
+            or len(rows) != 2):
+        fail()
+    for row, location, preparations in zip(rows, ('appearance', 'profiles'), (2, 4)):
+        if (row.get('location') != location or row.get('preparations') != preparations
+                or any(row.get(k) is not True for k in ('complete', 'sameEditor', 'draftUnchanged',
+                                                       'preparationsUnchanged', 'restoredOriginal'))
+                or [s.get('action') for s in row.get('steps', [])] != list(actions)):
+            fail()
+        original = camera(row.get('originalCamera'))
+        previous, sequence = original, 0
+        for action, step in zip(actions, row['steps']):
+            before, after = camera(step.get('before')), camera(step.get('after'))
+            if (not equal(before, previous) or step.get('sameGraphic') is not True
+                    or step.get('navigationHelpObserved') is not True
+                    or not isinstance(step.get('narration'), str)
+                    or any(word not in step['narration'] for word in ('Left-drag', 'wheel', 'Escape'))
+                    or step.get('preparations') != preparations
+                    or type(step.get('width')) is not int or step['width'] < 1
+                    or type(step.get('height')) is not int or step['height'] < 1
+                    or type(step.get('drawBefore')) is not int or step['drawBefore'] < sequence
+                    or type(step.get('drawAfter')) is not int or step['drawAfter'] <= step['drawBefore']):
+                fail()
+            if action in ('orbit', 'pan', 'dolly', 'cancel'):
+                flags = ('downHandled', 'dragHandled', 'focusedPath')
+                flags += ('escapeHandled', 'cancelRestored', 'rootRetained') if action == 'cancel' else ('upHandled',)
+                if any(step.get(k) is not True for k in flags):
+                    fail()
+            elif step.get('wheelHandled' if action == 'wheel' else 'buttonHandled' if action == 'restore' else 'keyHandled') is not True:
+                fail()
+            if action == 'orbit':
+                near(after['yaw'], before['yaw'] + 12 * 360 / step['height'])
+                near(after['pitch'], max(-89, min(89, before['pitch'] + 6 * 360 / step['height'])))
+                for k in ('zoom', 'panX', 'panY'):
+                    near(after[k], before[k])
+            elif action == 'pan':
+                near(after['panX'], before['panX'] + 24 / step['width'])
+                near(after['panY'], before['panY'] - 12 / step['height'])
+                for k in ('yaw', 'pitch', 'zoom'):
+                    near(after[k], before[k])
+                require_capture_frames([step.get('capture', {})], (f'semantic-viewport-{location}',))
+            elif action in ('dolly', 'wheel'):
+                if action == 'wheel':
+                    if (step.get('wheelDelta') != 0.5 or type(step.get('anchorX')) not in (int, float)
+                            or type(step.get('anchorY')) not in (int, float)
+                            or not math.isfinite(step['anchorX']) or not math.isfinite(step['anchorY'])):
+                        fail()
+                    x, y, factor = step['anchorX'], step['anchorY'], math.sqrt(1.2)
+                else:
+                    x, y, factor = 24 / step['width'], -12 / step['height'], 1.2 ** -0.3
+                near(after['zoom'], max(1 / 64, min(64, before['zoom'] * factor)))
+                for k in ('yaw', 'pitch'):
+                    near(after[k], before[k])
+                near((x - after['panX']) / after['zoom'], (x - before['panX']) / before['zoom'])
+                near((y - after['panY']) / after['zoom'], (y - before['panY']) / before['zoom'])
+            elif action == 'cancel':
+                if not equal(before, after) or equal(camera(step.get('gestureCamera')), before):
+                    fail()
+            elif action == 'frame':
+                for k in ('yaw', 'pitch'):
+                    near(after[k], before[k])
+                for k, expected in (('zoom', 0.8), ('panX', 0), ('panY', 0)):
+                    near(after[k], expected)
+            elif action == 'reset':
+                if not equal(after, dict(yaw=135, pitch=30, zoom=0.8, panX=0, panY=0)):
+                    fail()
+            elif not equal(after, original):
+                fail()
+            if action in ('orbit', 'pan', 'dolly', 'wheel') and equal(before, after):
+                fail()
+            previous, sequence = after, step['drawAfter']
+
+
 def require_semantic_keyboard(data):
     value = data.get('semanticProfiles', {})
     rows = value.get('keyboard', [])
@@ -1658,6 +1766,7 @@ def main():
     parser.add_argument('--semantic-completion-pair', action='store_true', help='Extend completion checks to Models and Artwork on the same retained editor')
     parser.add_argument('--semantic-completion', action='store_true', help='Check actual ID completion, malformed input and generated-source withdrawal/restoration')
     parser.add_argument('--semantic-profiles', action='store_true', help='Check retained header history, inline selection, read-only auditions, domain draws and retirement')
+    parser.add_argument('--semantic-viewport', action='store_true', help='Extend the original owner journey with native viewport navigation; no animation or saved edits')
     parser.add_argument('--semantic-journey', action='store_true', help='Connect actual camera, responsive, Tab, subject and Artwork checks')
     parser.add_argument('--semantic-cancellation', action='store_true', help='Extend semantic profiles with real pending/queued/entered Cancel and worker drain')
     parser.add_argument('--semantic-keyboard', action='store_true', help='Extend semantic profiles with actual Tab reach, reveal and focused narration')
@@ -1678,7 +1787,7 @@ def main():
     args = parser.parse_args()
     if args.semantic_journey:
         args.semantic_layout = args.semantic_keyboard = args.semantic_subjects = True
-    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout, args.semantic_completion_pair, args.semantic_search, args.semantic_list, args.semantic_keyboard, args.semantic_cancellation, args.semantic_journey)
+    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout, args.semantic_completion_pair, args.semantic_search, args.semantic_list, args.semantic_keyboard, args.semantic_cancellation, args.semantic_journey, semantic_viewport=args.semantic_viewport)
     chooser_choice = None
     if args.production_chooser and args.local_profile:
         title = json.loads((args.local_profile / 'profile.json').read_text())['title']
@@ -1736,6 +1845,13 @@ def main():
     if args.semantic_profiles:
         inspection_feedback = require_semantic_inspection_feedback(data)
         action_help = require_semantic_action_help(data)
+    if args.semantic_viewport:
+        require_semantic_viewport(data)
+        for name in VIEWPORT_CAPTURES:
+            if not (fixture / (name + '.png')).is_file():
+                raise RuntimeError(f'Viewport capture missing: {name}')
+    elif args.semantic_profiles and 'viewportNavigation' in data['semanticProfiles']:
+        raise RuntimeError('Unexpected semantic viewport scope')
     if args.semantic_list:
         require_semantic_list(data)
         for name in LIST_CAPTURES:
@@ -1856,7 +1972,7 @@ def main():
         require_preview_cleanup_modes(data)
         require_preview_review(data)
         require_preview_selection_states(data, fixture)
-    summary = {'target': args.target, 'mode': args.mode, 'scope': 'semantic-journey' if args.semantic_journey else 'semantic-cancellation' if args.semantic_cancellation else 'semantic-keyboard' if args.semantic_keyboard else 'semantic-list' if args.semantic_list else 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}
+    summary = {'target': args.target, 'mode': args.mode, 'scope': 'semantic-viewport' if args.semantic_viewport else 'semantic-journey' if args.semantic_journey else 'semantic-cancellation' if args.semantic_cancellation else 'semantic-keyboard' if args.semantic_keyboard else 'semantic-list' if args.semantic_list else 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}
     if args.semantic_profiles:
         summary['inspectionFeedback'] = inspection_feedback
         summary['actionHelp'] = action_help

@@ -48,10 +48,13 @@ final class SemanticProfilesProbe {
   private String subjectCapture;
   private boolean matrixComplete;
   private final boolean layoutChecks;
+  private final boolean viewportChecks;
   private final boolean keyboardChecks;
   private final boolean cancellationChecks;
   private final boolean journeyChecks;
   private SemanticCameraProbe cameras;
+  private SemanticViewportProbe viewportNavigation;
+  private final JsonArray viewportNavigations = new JsonArray();
   private final JsonArray cameraJourneys = new JsonArray();
   private final JsonArray pendingReadings = new JsonArray();
   private final java.util.Set<Integer> pendingStages = new java.util.HashSet<>();
@@ -92,6 +95,8 @@ final class SemanticProfilesProbe {
       new java.lang.ref.WeakReference<>(null);
 
   SemanticProfilesProbe(Minecraft mc) throws Exception {
+    viewportChecks =
+        Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-viewport"));
     layoutChecks =
         Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-layout"));
     keyboardChecks =
@@ -210,6 +215,7 @@ final class SemanticProfilesProbe {
         next(7);
       }
       case 7 -> {
+        if (!viewport(mc, "appearance")) return null;
         if (!cameras(mc, "appearance")) return null;
         if (!layout(mc, "appearance")) return null;
         if (!keyboard(mc, "appearance")) return null;
@@ -292,6 +298,7 @@ final class SemanticProfilesProbe {
         next(14);
       }
       case 14 -> {
+        if (!viewport(mc, "profiles")) return null;
         if (!cameras(mc, "profiles")) return null;
         if (!layout(mc, "profiles")) return null;
         if (!keyboard(mc, "profiles")) return null;
@@ -543,6 +550,17 @@ final class SemanticProfilesProbe {
     return true;
   }
 
+  private boolean viewport(Minecraft mc, String location) throws Exception {
+    if (!viewportChecks) return true;
+    if (viewportNavigation == null || !viewportNavigation.location().equals(location))
+      viewportNavigation =
+          new SemanticViewportProbe(root, workflow, location, expectedCamera, this::focusPreview);
+    if (!viewportNavigation.tick(mc)) return false;
+    if (viewportNavigations.size() < (location.equals("appearance") ? 1 : 2))
+      viewportNavigations.add(viewportNavigation.report());
+    return true;
+  }
+
   private void idleCancel(String location) {
     ActionHelpAudit.entry(location, root);
     if (!cancellationChecks) return;
@@ -764,7 +782,22 @@ final class SemanticProfilesProbe {
             .orElseThrow();
     double x = widget.getX() + widget.getWidth() / 2.0;
     if (!panel.isMouseOver(x, widget.getY() + widget.getHeight() / 2.0)) {
-      panel.mouseScrolled(x, root.height / 2.0, 0, -4);
+      // The navigation modifier gives the child its own wheel. Reveal via the parent's gutter.
+      double revealX = x;
+      if (viewportChecks) {
+        int low = 0, high = (int) x;
+        if (!panel.isMouseOver(high, root.height / 2.0))
+          throw new IllegalStateException("Viewport reveal has no admitted parent hit");
+        while (low < high) {
+          int middle = low + (high - low) / 2;
+          if (panel.isMouseOver(middle, root.height / 2.0)) high = middle;
+          else low = middle + 1;
+        }
+        revealX = low + 1;
+        if (widget.isMouseOver(revealX, root.height / 2.0))
+          throw new IllegalStateException("Viewport reveal has no parent gutter");
+      }
+      panel.mouseScrolled(revealX, root.height / 2.0, 0, -4);
       return false;
     }
     return true;
@@ -849,6 +882,11 @@ final class SemanticProfilesProbe {
     result.add("captures", captures);
     result.add("gestures", gestures);
     result.add("cameraChecks", cameraChecks);
+    if (viewportChecks) {
+      result.add("viewportNavigation", viewportNavigations);
+      if (viewportNavigation != null)
+        result.add("currentViewportNavigation", viewportNavigation.report());
+    }
     result.add("publicStates", publicStates);
     result.add("actionHelp", ActionHelpAudit.report());
     result.add("profileSearch", ProfileSearchAudit.report());
