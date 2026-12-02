@@ -381,21 +381,34 @@ class NativeFixtureTest(unittest.TestCase):
                 native_probe.require_semantic_cancellation(dict(semanticProfiles=bad))
 
     def test_action_help_requires_one_cause_and_all_action_names(self):
-        labels = ['Rotate left', 'Rotate right', 'Zoom in', 'Zoom out', 'Reset view']
-        value = dict(groups=[dict(text=', '.join(labels) + ': Prepare a preview first.')],
+        labels = ['Rotate left', 'Rotate right', 'Zoom in', 'Zoom out', 'Frame subject', 'Reset view']
+        purposes = ['Frame subject: Center and fit the subject, keeping the current viewing angle.',
+                    'Reset view: Restore the camera supplied with this preview.']
+        summary = '\n'.join([', '.join(labels) + ': Prepare a preview first.', *purposes])
+        value = dict(groups=[dict(text=summary)],
                      entries=[dict(location=location,
-                                   group=dict(location=location, text=', '.join(labels) + ': Prepare a preview first.'), controls=[
+                                   group=dict(location=location, text=summary), controls=[
                          dict(label=label, active=False, narration=label) for label in labels])
                          for location in ('appearance', 'profiles')])
         result = native_probe.require_semantic_action_help(dict(semanticProfiles=dict(actionHelp=value)))
         self.assertEqual(2, result['unpreparedLocations'])
+        self.assertEqual(purposes, result['purposeLines'])
         self.assertEqual('mounted-text-and-control-flags-not-pixels', result['scope'])
         for text in ('Rotate left: Prepare a preview first.',
-                     ', '.join(labels) + ': Prepare a preview first. Prepare a preview first.'):
+                     ', '.join(label for label in labels if label != 'Frame subject') + ': Prepare a preview first.',
+                     ', '.join(labels) + ': Prepare a preview first.',
+                     summary.replace(purposes[0], ''),
+                     summary.replace(purposes[1], ''),
+                     '\n'.join([', '.join(labels) + ': Prepare a preview first.', *reversed(purposes)]),
+                     summary + '\nPrepare a preview first.'):
             bad = copy.deepcopy(value)
             bad['groups'][0]['text'] = text
             with self.subTest(text=text), self.assertRaisesRegex(RuntimeError, 'shared cause'):
                 native_probe.require_semantic_action_help(dict(semanticProfiles=dict(actionHelp=bad)))
+        bad = copy.deepcopy(value)
+        bad['entries'][1]['controls'].pop(4)
+        with self.assertRaisesRegex(RuntimeError, 'availability'):
+            native_probe.require_semantic_action_help(dict(semanticProfiles=dict(actionHelp=bad)))
         bad = copy.deepcopy(value)
         bad['entries'][1]['controls'][0]['active'] = True
         with self.assertRaisesRegex(RuntimeError, 'availability'):

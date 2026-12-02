@@ -1273,15 +1273,17 @@ def require_semantic_action_help(data):
     if not isinstance(value, dict):
         raise RuntimeError('Malformed mounted action help observations')
     groups, entries = value.get('groups'), value.get('entries')
-    labels = ('Rotate left', 'Rotate right', 'Zoom in', 'Zoom out', 'Reset view')
+    labels = ('Rotate left', 'Rotate right', 'Zoom in', 'Zoom out', 'Frame subject', 'Reset view')
     cause = 'Prepare a preview first.'
-    expected = ', '.join(labels) + ': ' + cause
+    purposes = ('Frame subject: Center and fit the subject, keeping the current viewing angle.',
+                'Reset view: Restore the camera supplied with this preview.')
+    expected = '\n'.join((', '.join(labels) + ': ' + cause, *purposes))
     if (not isinstance(groups, list) or not 1 <= len(groups) <= 32
             or any(not isinstance(row, dict) or not isinstance(row.get('text'), str)
                    or len(row['text']) > 4096 for row in groups)
             or not any(row['text'] == expected for row in groups)
             or any(row['text'].count(cause) > 1 for row in groups)):
-        raise RuntimeError('Camera action help lacks one shared cause with all five action names')
+        raise RuntimeError('Camera action help lacks one shared cause with all six action names')
     if (not isinstance(entries, list) or len(entries) != 2
             or [row.get('location') if isinstance(row, dict) else None for row in entries]
             != ['appearance', 'profiles']):
@@ -1292,7 +1294,7 @@ def require_semantic_action_help(data):
                 or group.get('location') != row['location']):
             raise RuntimeError('Current location has no grouped mounted camera help')
         controls = row.get('controls')
-        if (not isinstance(controls, list) or len(controls) != 5
+        if (not isinstance(controls, list) or len(controls) != len(labels)
                 or any(not isinstance(control, dict) for control in controls)
                 or [control.get('label') for control in controls] != list(labels)
                 or any(control.get('active') is not False
@@ -1300,7 +1302,8 @@ def require_semantic_action_help(data):
                        or len(control['narration']) > 4096 for control in controls)):
             raise RuntimeError('Unprepared camera control availability or narration is missing')
     return dict(groupedCause=cause, actionNames=list(labels), unpreparedLocations=2,
-                observedGroups=len(groups), scope='mounted-text-and-control-flags-not-pixels')
+                observedGroups=len(groups), purposeLines=list(purposes),
+                scope='mounted-text-and-control-flags-not-pixels')
 
 
 def require_semantic_inspection_feedback(data):

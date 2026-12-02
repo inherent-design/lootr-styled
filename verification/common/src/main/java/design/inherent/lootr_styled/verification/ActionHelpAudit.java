@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 /** Passive mounted support text; this is not a paint, tooltip, or spoken-output witness. */
 public final class ActionHelpAudit {
   private static final List<String> CAMERA =
-      List.of("Rotate left", "Rotate right", "Zoom in", "Zoom out", "Reset view");
+      List.of("Rotate left", "Rotate right", "Zoom in", "Zoom out", "Frame subject", "Reset view");
   private static final JsonArray GROUPS = new JsonArray();
   private static final JsonArray ENTRIES = new JsonArray();
   private static WeakReference<Screen> root = new WeakReference<>(null);
