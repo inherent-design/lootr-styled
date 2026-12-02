@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 import design.inherent.lootr_styled.client.StyleSettingsStore;
 import design.inherent.lootr_styled.profile.ClientSettings;
+import design.inherent.reform.edit.DraftRevision;
 import design.inherent.reform.minecraft.client.ClientEditingWorkflow;
 import design.inherent.reform.minecraft.client.ClientEditor;
 import design.inherent.reform.presentation.graphics.GraphicCamera;
@@ -23,6 +24,8 @@ final class SemanticViewportProbe {
   private final ClientEditingWorkflow workflow;
   private final ClientEditor<ClientSettings> editor;
   private final ClientSettings draft;
+  private final DraftRevision originalRevision;
+  private DraftRevision observedRevision;
   private final String location;
   private final GraphicCamera original;
   private final BooleanSupplier reveal;
@@ -32,12 +35,13 @@ final class SemanticViewportProbe {
   private WeakReference<design.inherent.reform.minecraft.client.ClientMeshGraphic> graphic;
   private GraphicCamera before;
   private JsonObject row;
+  private JsonObject nativeAdmission;
   private FrameCapture capture;
   private long draw, rootDraw;
   private int step, phase, button, width, height;
   private double x, y;
   private int widgetX, widgetY;
-  private boolean sameEditor, draftUnchanged, preparationsUnchanged;
+  private boolean sameEditor, draftUnchanged, preparationsUnchanged, revisionUnchanged;
 
   SemanticViewportProbe(
       Screen root,
@@ -52,6 +56,8 @@ final class SemanticViewportProbe {
     this.reveal = reveal;
     editor = workflow.editor(StyleSettingsStore.DEFINITION);
     draft = candidate();
+    originalRevision = DraftRevision.of(editor.view().snapshot().orElseThrow());
+    observedRevision = originalRevision;
     preparations = SemanticProfileAudit.count();
     require(
         original.pitch() == GraphicCamera.STANDARD.pitch()
@@ -70,11 +76,21 @@ final class SemanticViewportProbe {
     require(workflow.isOpen() && NativeBindings.screen(mc) == root, "Viewport lost its workflow");
     sameEditor = workflow.editor(StyleSettingsStore.DEFINITION) == editor;
     draftUnchanged = candidate().equals(draft);
+    var snapshot = editor.view().snapshot().orElseThrow();
+    revisionUnchanged = originalRevision.matches(snapshot);
+    observedRevision = DraftRevision.of(snapshot);
     preparationsUnchanged = SemanticProfileAudit.count() == preparations;
     require(sameEditor, "Viewport replaced its editor");
     require(draftUnchanged, "Viewport navigation edited the complete draft");
+    require(revisionUnchanged, "Viewport navigation changed the editor or source revision");
     require(preparationsUnchanged, "Viewport prepared another scene");
     if (step == ACTIONS.length) return true;
+    boolean windowActive = mc.isWindowActive();
+    nativeAdmission = admission(windowActive);
+    if (!windowActive) {
+      require(phase == 0, "Native window became inactive during viewport navigation");
+      return false; // Keep the existing fixture deadline; do not force an admission flag.
+    }
     if (phase == 4) {
       String name = "semantic-viewport-" + location;
       if (!capture.poll(mc, name)) return false;
@@ -115,6 +131,8 @@ final class SemanticViewportProbe {
       draw = sample.sequence();
       row = new JsonObject();
       row.addProperty("action", ACTIONS[step]);
+      nativeAdmission = admission(windowActive);
+      row.add("nativeAdmission", nativeAdmission.deepCopy());
       row.addProperty("widgetIdentity", System.identityHashCode(viewport));
       row.addProperty("width", width);
       row.addProperty("height", height);
@@ -247,6 +265,18 @@ final class SemanticViewportProbe {
     return step == ACTIONS.length;
   }
 
+  private JsonObject admission(boolean windowActive) {
+    var value = new JsonObject();
+    value.addProperty("windowActive", windowActive);
+    value.addProperty("rootRetained", NativeBindings.screen(Minecraft.getInstance()) == root);
+    value.addProperty("widgetPresent", viewport != null);
+    value.addProperty("widgetActive", viewport != null && viewport.active);
+    value.addProperty("widgetVisible", viewport != null && viewport.visible);
+    value.addProperty("focusedPath", viewport != null && UiProbe.focusedPath(root, viewport));
+    value.addProperty("pointerInsideViewport", viewport != null && viewport.isMouseOver(x, y));
+    return value;
+  }
+
   private void anchored(GraphicCamera actual, double x, double y, double factor) {
     near(actual.zoom(), Math.max(1.0 / 64, Math.min(64, before.zoom() * factor)));
     near((x - actual.panX()) / actual.zoom(), (x - before.panX()) / before.zoom());
@@ -274,12 +304,27 @@ final class SemanticViewportProbe {
     value.addProperty("preparations", preparations);
     value.addProperty("sameEditor", sameEditor);
     value.addProperty("draftUnchanged", draftUnchanged);
+    value.addProperty("revisionUnchanged", revisionUnchanged);
+    value.add("originalRevision", revision(originalRevision));
+    value.add("observedRevision", revision(observedRevision));
     value.addProperty("preparationsUnchanged", preparationsUnchanged);
     value.addProperty("restoredOriginal", step == ACTIONS.length);
     value.add("originalCamera", camera(original));
     value.add("steps", rows);
+    if (nativeAdmission != null) value.add("currentNativeAdmission", nativeAdmission.deepCopy());
     if (row != null) value.add("current", row.deepCopy());
     return value;
+  }
+
+  private static JsonObject revision(DraftRevision value) {
+    var result = new JsonObject();
+    result.addProperty("document", value.document().toString());
+    result.addProperty("context", value.context().toString());
+    result.addProperty("session", value.session().toString());
+    result.addProperty("generation", value.generation());
+    result.addProperty("version", value.version());
+    result.addProperty("sourceRevision", value.sourceRevision());
+    return result;
   }
 
   private static JsonObject camera(GraphicCamera value) {

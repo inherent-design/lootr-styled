@@ -1497,13 +1497,23 @@ def require_semantic_viewport(data):
     for row, location, preparations in zip(rows, ('appearance', 'profiles'), (2, 4)):
         if (row.get('location') != location or row.get('preparations') != preparations
                 or any(row.get(k) is not True for k in ('complete', 'sameEditor', 'draftUnchanged',
-                                                       'preparationsUnchanged', 'restoredOriginal'))
+                                                       'preparationsUnchanged', 'restoredOriginal', 'revisionUnchanged'))
                 or [s.get('action') for s in row.get('steps', [])] != list(actions)):
+            fail()
+        revision = row.get('originalRevision')
+        if (not isinstance(revision, dict) or revision != row.get('observedRevision')
+                or set(revision) != {'document', 'context', 'session', 'generation', 'version', 'sourceRevision'}
+                or any(not isinstance(revision[k], str) or not revision[k] for k in ('document', 'context', 'session', 'sourceRevision'))
+                or any(type(revision[k]) is not int or revision[k] < 0 for k in ('generation', 'version'))):
             fail()
         original = camera(row.get('originalCamera'))
         previous, sequence = original, 0
         for action, step in zip(actions, row['steps']):
             before, after = camera(step.get('before')), camera(step.get('after'))
+            admission = step.get('nativeAdmission', {})
+            if any(admission.get(k) is not True for k in ('windowActive', 'rootRetained', 'widgetPresent',
+                    'widgetActive', 'widgetVisible', 'focusedPath', 'pointerInsideViewport')):
+                fail()
             if (not equal(before, previous) or step.get('sameGraphic') is not True
                     or step.get('navigationHelpObserved') is not True
                     or not isinstance(step.get('narration'), str)

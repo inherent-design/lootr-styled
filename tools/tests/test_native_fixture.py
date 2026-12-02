@@ -67,6 +67,8 @@ class NativeFixtureTest(unittest.TestCase):
                 step = dict(action=action, before=dict(previous), width=240, height=120,
                             preparations=preparations, sameGraphic=True,
                             navigationHelpObserved=True,
+                            nativeAdmission=dict.fromkeys(('windowActive', 'rootRetained', 'widgetPresent',
+                                'widgetActive', 'widgetVisible', 'focusedPath', 'pointerInsideViewport'), True),
                             narration='Left-drag orbits; wheel zooms; Escape cancels a drag.',
                             drawBefore=index*10+1, drawAfter=index*10+5)
                 if action in ('orbit', 'pan', 'dolly', 'cancel'):
@@ -105,13 +107,20 @@ class NativeFixtureTest(unittest.TestCase):
             value['viewportNavigation'].append(dict(
                 location=location, preparations=preparations, complete=True,
                 sameEditor=True, draftUnchanged=True, preparationsUnchanged=True,
-                restoredOriginal=True, originalCamera=original, steps=steps))
+                restoredOriginal=True, revisionUnchanged=True,
+                originalRevision=dict(document='lootr_styled:settings', context='context', session='owner', generation=0, version=3, sourceRevision='file1'),
+                observedRevision=dict(document='lootr_styled:settings', context='context', session='owner', generation=0, version=3, sourceRevision='file1'),
+                originalCamera=original, steps=steps))
         native_probe.require_semantic_viewport(dict(semanticProfiles=value))
         for mutate in (
             lambda v: v['capturedInputs'].append({}),
             lambda v: v.update(nativeBytes=1),
             lambda v: v['viewportNavigation'][0].update(draftUnchanged=False),
+            lambda v: v['viewportNavigation'][0]['observedRevision'].update(version=4),
+            lambda v: v['viewportNavigation'][0].update(revisionUnchanged=False),
             lambda v: v['viewportNavigation'][0]['steps'][0].update(narration='Read-only preview'),
+            lambda v: v['viewportNavigation'][0]['steps'][0]['nativeAdmission'].update(windowActive=False),
+            lambda v: v['viewportNavigation'][0]['steps'][0]['nativeAdmission'].update(widgetActive=False),
             lambda v: v['viewportNavigation'][0]['steps'][1].update(upHandled=False),
             lambda v: v['viewportNavigation'][0]['steps'][2]['after'].update(panX=1),
             lambda v: v['viewportNavigation'][0]['steps'][3].update(wheelDelta=1),
