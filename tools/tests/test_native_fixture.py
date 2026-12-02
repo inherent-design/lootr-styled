@@ -39,6 +39,31 @@ def document_result():
 
 
 class NativeFixtureTest(unittest.TestCase):
+    def test_capture_rebase_requires_same_capture_and_fresh_settled_geometry(self):
+        camera = dict(yaw=120, pitch=30, zoom=0.8, panX=0, panY=0)
+        before = dict(x=242, y=293, width=570, height=96, rasterWidth=570, rasterHeight=96,
+                      renderSequence=5)
+        step = dict(before=camera, pressGeometry=before,
+                    dragGeometry={**before, 'y': 310, 'renderSequence': 6},
+                    firstPostDispatchGeometry={**before, 'y': 310, 'renderSequence': 7},
+                    captureRebaseContinuation=dict(sameCaptureNoReleaseOrRepress=True,
+                        dragHandled=True, dx=12, dy=6, ignoredFirstDeltaCamera=camera,
+                        settledGeometry={**before, 'y': 310, 'renderSequence': 8}))
+        native_probe.require_capture_rebase(step)
+        for mutate in (
+            lambda v: v['captureRebaseContinuation'].update(sameCaptureNoReleaseOrRepress=False),
+            lambda v: v['captureRebaseContinuation'].update(dragHandled=False),
+            lambda v: v['captureRebaseContinuation'].update(dx=24),
+            lambda v: v['captureRebaseContinuation']['settledGeometry'].update(renderSequence=7),
+            lambda v: v['captureRebaseContinuation']['settledGeometry'].update(y=311),
+            lambda v: v['captureRebaseContinuation'].update(ignoredFirstDeltaCamera={**camera, 'yaw': 130}),
+            lambda v: v['pressGeometry'].update(y=310),
+        ):
+            bad = copy.deepcopy(step)
+            mutate(bad)
+            with self.assertRaises(RuntimeError):
+                native_probe.require_capture_rebase(bad)
+
     def test_persistent_home_requires_sidebar_history_and_retired_owner_checks(self):
         header = dict(complete=True, homeEvents=[
             dict(event='sidebar-home-press', handled=True, x=12, y=80, width=100,

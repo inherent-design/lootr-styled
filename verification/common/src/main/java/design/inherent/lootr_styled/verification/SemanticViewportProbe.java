@@ -36,10 +36,13 @@ final class SemanticViewportProbe {
   private GraphicCamera before;
   private JsonObject row;
   private JsonObject nativeAdmission;
+  private JsonObject priorGeometry, layoutAdmission;
+  private AbstractWidget geometryWidget;
   private FrameCapture capture;
   private long draw, rootDraw;
   private int step, phase, button, width, height;
   private double x, y;
+  private double releaseDx = 12, releaseDy = 6;
   private int widgetX, widgetY;
   private boolean sameEditor, draftUnchanged, preparationsUnchanged, revisionUnchanged;
   private final JsonObject captureBoundary = new JsonObject();
@@ -206,11 +209,47 @@ final class SemanticViewportProbe {
     require(UiProbe.children(root).contains(viewport), "Viewport retired during camera navigation");
     var actual = sample.camera();
     if (!row.has("firstPostDispatchGeometry")) row.add("firstPostDispatchGeometry", geometry());
+    if ((step <= 2 || step == 4)
+        && phase == 2
+        && same(actual, before)
+        && !row.has("captureRebaseContinuation")) {
+      var pressed = row.getAsJsonObject("pressGeometry");
+      var dragged = row.getAsJsonObject("dragGeometry");
+      if (!sameBounds(pressed, dragged)) {
+        var post = row.getAsJsonObject("firstPostDispatchGeometry");
+        var current = geometry();
+        if (current.get("renderSequence").getAsLong() <= post.get("renderSequence").getAsLong())
+          return false;
+        require(
+            sameBounds(dragged, post) && sameBounds(post, current),
+            "Rebased drag layout did not settle");
+        for (var key : java.util.List.of("width", "height", "rasterWidth", "rasterHeight"))
+          require(
+              pressed.get(key).equals(current.get(key)), "Rebase changed the tested raster size");
+        var continuation = new JsonObject();
+        continuation.add("ignoredFirstDeltaCamera", camera(actual));
+        continuation.add("settledGeometry", current);
+        continuation.addProperty("sameCaptureNoReleaseOrRepress", true);
+        releaseDx = 24;
+        releaseDy = 12;
+        continuation.addProperty("x", x + releaseDx);
+        continuation.addProperty("y", y + releaseDy);
+        continuation.addProperty("dx", 12);
+        continuation.addProperty("dy", 6);
+        boolean handled =
+            NativeBindings.pointerDrag(root, x + releaseDx, y + releaseDy, button, 12, 6);
+        continuation.addProperty("dragHandled", handled);
+        row.add("captureRebaseContinuation", continuation);
+        require(handled, "Same captured drag refused after the geometry rebase");
+        draw = sample.sequence();
+        return false;
+      }
+    }
     if (phase == 3) {
       if (!same(actual, before)) return false;
       row.addProperty("cancelRestored", true);
       row.addProperty("rootRetained", NativeBindings.screen(mc) == root);
-      NativeBindings.pointerUp(root, x + 12, y + 6, button);
+      NativeBindings.pointerUp(root, x + releaseDx, y + releaseDy, button);
     } else if (step <= 2 || step == 4) {
       if (same(actual, before)) return false;
       if (step == 0 || step == 4) {
@@ -236,7 +275,7 @@ final class SemanticViewportProbe {
         phase = 3;
         return false;
       }
-      boolean handled = NativeBindings.pointerUp(root, x + 12, y + 6, button);
+      boolean handled = NativeBindings.pointerUp(root, x + releaseDx, y + releaseDy, button);
       row.addProperty("upHandled", handled);
       require(handled, "Native viewport release refused");
     } else if (step == 3) {
@@ -287,6 +326,29 @@ final class SemanticViewportProbe {
     return result;
   }
 
+  private boolean stableLayout() {
+    var current = geometry();
+    if (geometryWidget != viewport) priorGeometry = null;
+    geometryWidget = viewport;
+    if (sameBounds(priorGeometry, current)
+        && current.get("renderSequence").getAsLong()
+            > priorGeometry.get("renderSequence").getAsLong()) {
+      layoutAdmission = new JsonObject();
+      layoutAdmission.add("previous", priorGeometry.deepCopy());
+      layoutAdmission.add("current", current);
+      return true;
+    }
+    priorGeometry = current;
+    return false;
+  }
+
+  private static boolean sameBounds(JsonObject first, JsonObject second) {
+    if (first == null || second == null) return false;
+    for (var key : java.util.List.of("x", "y", "width", "height", "rasterWidth", "rasterHeight"))
+      if (!first.get(key).equals(second.get(key))) return false;
+    return true;
+  }
+
   private boolean captureBoundary(Minecraft mc) {
     if (boundaryPhase == 4) return true;
     if (!mc.isWindowActive()) {
@@ -300,6 +362,8 @@ final class SemanticViewportProbe {
         "Outside capture replaced its prepared graphic");
     if (boundaryPhase == 0) {
       if (!reveal.getAsBoolean()) return false;
+      if (!stableLayout()) return false;
+      captureBoundary.add("layoutAdmission", layoutAdmission.deepCopy());
       boundaryCamera = sample.camera();
       require(same(boundaryCamera, original), "Outside capture lost the restored camera");
       int rasterX = viewport.getX() + (viewport.getWidth() - sample.width()) / 2;
@@ -387,6 +451,10 @@ final class SemanticViewportProbe {
   }
 
   private void advance() {
+    releaseDx = 12;
+    releaseDy = 6;
+    priorGeometry = null;
+    layoutAdmission = null;
     rows.add(row);
     step++;
     phase = 0;

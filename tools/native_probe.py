@@ -1502,6 +1502,30 @@ def require_semantic_completion_pair(data):
         raise RuntimeError('Paired completion left preview work or ownership')
 
 
+def require_capture_rebase(step):
+    continuation = step.get('captureRebaseContinuation')
+    if continuation is None:
+        return
+    if (continuation.get('sameCaptureNoReleaseOrRepress') is not True
+            or continuation.get('dragHandled') is not True
+            or continuation.get('dx') != 12 or continuation.get('dy') != 6
+            or continuation.get('ignoredFirstDeltaCamera') != step.get('before')):
+        raise RuntimeError('Rebased viewport drag did not retain its original capture and camera')
+    keys = ('x', 'y', 'width', 'height', 'rasterWidth', 'rasterHeight')
+    observations = [step.get('pressGeometry', {}), step.get('dragGeometry', {}),
+                    step.get('firstPostDispatchGeometry', {}), continuation.get('settledGeometry', {})]
+    bounds = []
+    for observation in observations:
+        values = [observation.get(k) for k in keys]
+        if any(not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) for v in values):
+            raise RuntimeError('Rebased viewport drag lacks actual finite geometry')
+        bounds.append(values)
+    if (bounds[0] == bounds[1] or bounds[1] != bounds[2] or bounds[2] != bounds[3]
+            or bounds[0][2:] != bounds[3][2:]
+            or observations[3].get('renderSequence', 0) <= observations[2].get('renderSequence', 0)):
+        raise RuntimeError('Rebased viewport drag lacks changed then settled rendered geometry')
+
+
 def require_semantic_viewport(data):
     value = data.get('semanticProfiles', {})
     rows = value.get('viewportNavigation', [])
@@ -1544,6 +1568,7 @@ def require_semantic_viewport(data):
         original = camera(row.get('originalCamera'))
         previous, sequence = original, 0
         for action, step in zip(actions, row['steps']):
+            require_capture_rebase(step)
             before, after = camera(step.get('before')), camera(step.get('after'))
             admission = step.get('nativeAdmission', {})
             if any(admission.get(k) is not True for k in ('windowActive', 'rootRetained', 'widgetPresent',
