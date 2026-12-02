@@ -112,12 +112,24 @@ class NativeFixtureTest(unittest.TestCase):
                 restoredOriginal=True, revisionUnchanged=True,
                 originalRevision=dict(document='lootr_styled:settings', context='context', session='owner', generation=0, version=3, sourceRevision='file1'),
                 observedRevision=dict(document='lootr_styled:settings', context='context', session='owner', generation=0, version=3, sourceRevision='file1'),
-                originalCamera=original, steps=steps))
+                originalCamera=original, steps=steps,
+                captureBoundary=dict(complete=True, insideAtPress=True, outsideAtDrag=True,
+                    downHandled=True, focusedPath=True, dragHandled=True, escapeHandled=True,
+                    cancelRestored=True, rootRetained=True, sameGraphic=True,
+                    preparations=preparations, viewportX=100, viewportY=100,
+                    viewportWidth=240, viewportHeight=120, pressX=220, pressY=160,
+                    dragX=364, dragY=166, before=dict(original), after=dict(original),
+                    gestureCamera={**original, 'yaw': original['yaw']+36})))
         native_probe.require_semantic_viewport(dict(semanticProfiles=value))
         for mutate in (
             lambda v: v['capturedInputs'].append({}),
             lambda v: v.update(nativeBytes=1),
             lambda v: v['viewportNavigation'][0].update(draftUnchanged=False),
+            lambda v: v['viewportNavigation'][0].pop('captureBoundary'),
+            lambda v: v['viewportNavigation'][0]['captureBoundary'].update(outsideAtDrag=False),
+            lambda v: v['viewportNavigation'][0]['captureBoundary'].update(dragX=200),
+            lambda v: v['viewportNavigation'][0]['captureBoundary'].update(dragHandled=False),
+            lambda v: v['viewportNavigation'][0]['captureBoundary']['after'].update(yaw=99),
             lambda v: v['viewportNavigation'][0]['observedRevision'].update(version=4),
             lambda v: v['viewportNavigation'][0].update(revisionUnchanged=False),
             lambda v: v['viewportNavigation'][0]['steps'][0].update(narration='Read-only preview'),

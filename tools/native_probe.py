@@ -33,6 +33,9 @@ VIEWPORT_REFORM_WITNESSES = (
     'design/inherent/reform/minecraft/client/ClientInputCaptures.class',
     'design/inherent/reform/minecraft/client/NativeGraphicWidget.class',
     'design/inherent/reform/minecraft/client/GraphicViewportInput.class',
+    'design/inherent/reform/minecraft/client/ActionHelp.class',
+    'design/inherent/reform/minecraft/client/FormPanel.class',
+    'design/inherent/reform/minecraft/client/MountedUiTree.class',
 )
 LIST_CAPTURES = tuple(f'semantic-list-{name}' for name in ('first', 'wheel', 'bar', 'restored'))
 SEARCH_CAPTURES = ('semantic-search-first', 'semantic-search-last', 'semantic-search-empty')
@@ -1579,6 +1582,26 @@ def require_semantic_viewport(data):
             if action in ('orbit', 'pan', 'dolly', 'wheel') and equal(before, after):
                 fail()
             previous, sequence = after, step['drawAfter']
+        boundary = row.get('captureBoundary', {})
+        if (not isinstance(boundary, dict)
+                or any(boundary.get(k) is not True for k in ('complete', 'insideAtPress',
+                    'outsideAtDrag', 'downHandled', 'focusedPath', 'dragHandled',
+                    'escapeHandled', 'cancelRestored', 'rootRetained', 'sameGraphic'))
+                or boundary.get('preparations') != preparations
+                or any(type(boundary.get(k)) is not int for k in ('viewportX', 'viewportY',
+                                                                 'viewportWidth', 'viewportHeight'))
+                or boundary['viewportWidth'] <= 0 or boundary['viewportHeight'] <= 0
+                or any(type(boundary.get(k)) not in (int, float) or not math.isfinite(boundary[k])
+                       for k in ('pressX', 'pressY', 'dragX', 'dragY'))):
+            fail()
+        left, top = boundary['viewportX'], boundary['viewportY']
+        right, bottom = left + boundary['viewportWidth'], top + boundary['viewportHeight']
+        if (not (left <= boundary['pressX'] < right and top <= boundary['pressY'] < bottom)
+                or (left <= boundary['dragX'] < right and top <= boundary['dragY'] < bottom)
+                or not equal(camera(boundary.get('before')), original)
+                or not equal(camera(boundary.get('after')), original)
+                or equal(camera(boundary.get('gestureCamera')), original)):
+            fail()
 
 
 def require_semantic_keyboard(data):

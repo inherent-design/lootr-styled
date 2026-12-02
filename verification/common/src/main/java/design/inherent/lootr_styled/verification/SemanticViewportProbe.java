@@ -42,6 +42,10 @@ final class SemanticViewportProbe {
   private double x, y;
   private int widgetX, widgetY;
   private boolean sameEditor, draftUnchanged, preparationsUnchanged, revisionUnchanged;
+  private final JsonObject captureBoundary = new JsonObject();
+  private GraphicCamera boundaryCamera;
+  private int boundaryPhase;
+  private double outsideX, outsideY;
 
   SemanticViewportProbe(
       Screen root,
@@ -84,7 +88,7 @@ final class SemanticViewportProbe {
     require(draftUnchanged, "Viewport navigation edited the complete draft");
     require(revisionUnchanged, "Viewport navigation changed the editor or source revision");
     require(preparationsUnchanged, "Viewport prepared another scene");
-    if (step == ACTIONS.length) return true;
+    if (step == ACTIONS.length) return captureBoundary(mc);
     boolean windowActive = mc.isWindowActive();
     nativeAdmission = admission(windowActive);
     if (!windowActive) {
@@ -262,7 +266,86 @@ final class SemanticViewportProbe {
       capture = new FrameCapture(root);
       phase = 4;
     } else advance();
-    return step == ACTIONS.length;
+    return false;
+  }
+
+  private boolean captureBoundary(Minecraft mc) {
+    if (boundaryPhase == 4) return true;
+    if (!mc.isWindowActive()) {
+      require(boundaryPhase == 0, "Native window became inactive during outside capture");
+      return false;
+    }
+    require(UiProbe.children(root).contains(viewport), "Outside capture lost its original widget");
+    var sample = GraphicDrawAudit.lastRendered();
+    require(
+        graphic.get() != null && sample.graphic().get() == graphic.get(),
+        "Outside capture replaced its prepared graphic");
+    if (boundaryPhase == 0) {
+      if (!reveal.getAsBoolean()) return false;
+      boundaryCamera = sample.camera();
+      require(same(boundaryCamera, original), "Outside capture lost the restored camera");
+      int rasterX = viewport.getX() + (viewport.getWidth() - sample.width()) / 2;
+      int rasterY = viewport.getY() + (viewport.getHeight() - sample.height()) / 2;
+      x = rasterX + sample.width() / 2.0;
+      y = rasterY + sample.height() / 2.0;
+      outsideX = viewport.getX() + viewport.getWidth() + 24.0;
+      outsideY = y + 6;
+      captureBoundary.addProperty("viewportX", viewport.getX());
+      captureBoundary.addProperty("viewportY", viewport.getY());
+      captureBoundary.addProperty("viewportWidth", viewport.getWidth());
+      captureBoundary.addProperty("viewportHeight", viewport.getHeight());
+      captureBoundary.addProperty("pressX", x);
+      captureBoundary.addProperty("pressY", y);
+      captureBoundary.addProperty("dragX", outsideX);
+      captureBoundary.addProperty("dragY", outsideY);
+      captureBoundary.addProperty("insideAtPress", viewport.isMouseOver(x, y));
+      captureBoundary.addProperty("outsideAtDrag", !viewport.isMouseOver(outsideX, outsideY));
+      captureBoundary.addProperty("preparations", preparations);
+      captureBoundary.add("before", camera(boundaryCamera));
+      boolean handled = NativeBindings.pointerDown(root, x, y, InputConstants.MOUSE_BUTTON_LEFT);
+      captureBoundary.addProperty("downHandled", handled);
+      captureBoundary.addProperty("focusedPath", UiProbe.focusedPath(root, viewport));
+      require(handled && UiProbe.focusedPath(root, viewport), "Outside capture press refused");
+      rootDraw = FrameAudit.rootSequence(root);
+      boundaryPhase = 1;
+      return false;
+    }
+    if (boundaryPhase == 1) {
+      if (FrameAudit.rootSequence(root) <= rootDraw) return false;
+      boolean handled =
+          NativeBindings.pointerDrag(
+              root,
+              outsideX,
+              outsideY,
+              InputConstants.MOUSE_BUTTON_LEFT,
+              outsideX - x,
+              outsideY - y);
+      captureBoundary.addProperty("dragHandled", handled);
+      require(handled, "Captured viewport drag outside its edge refused");
+      draw = sample.sequence();
+      boundaryPhase = 2;
+      return false;
+    }
+    if (sample.sequence() <= draw) return false;
+    if (boundaryPhase == 2) {
+      if (same(sample.camera(), boundaryCamera)) return false;
+      captureBoundary.add("gestureCamera", camera(sample.camera()));
+      boolean handled = NativeBindings.escape(root);
+      captureBoundary.addProperty("escapeHandled", handled);
+      require(handled && NativeBindings.screen(mc) == root, "Outside cancellation closed workflow");
+      draw = sample.sequence();
+      boundaryPhase = 3;
+      return false;
+    }
+    if (!same(sample.camera(), boundaryCamera)) return false;
+    NativeBindings.pointerUp(root, outsideX, outsideY, InputConstants.MOUSE_BUTTON_LEFT);
+    captureBoundary.add("after", camera(sample.camera()));
+    captureBoundary.addProperty("cancelRestored", true);
+    captureBoundary.addProperty("rootRetained", NativeBindings.screen(mc) == root);
+    captureBoundary.addProperty("sameGraphic", true);
+    captureBoundary.addProperty("complete", true);
+    boundaryPhase = 4;
+    return true;
   }
 
   private JsonObject admission(boolean windowActive) {
@@ -298,7 +381,7 @@ final class SemanticViewportProbe {
   JsonObject report() {
     var value = new JsonObject();
     value.addProperty("location", location);
-    value.addProperty("complete", step == ACTIONS.length);
+    value.addProperty("complete", step == ACTIONS.length && boundaryPhase == 4);
     value.addProperty("step", step);
     value.addProperty("phase", phase);
     value.addProperty("preparations", preparations);
@@ -311,6 +394,7 @@ final class SemanticViewportProbe {
     value.addProperty("restoredOriginal", step == ACTIONS.length);
     value.add("originalCamera", camera(original));
     value.add("steps", rows);
+    value.add("captureBoundary", captureBoundary.deepCopy());
     if (nativeAdmission != null) value.add("currentNativeAdmission", nativeAdmission.deepCopy());
     if (row != null) value.add("current", row.deepCopy());
     return value;

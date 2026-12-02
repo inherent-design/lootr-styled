@@ -45,7 +45,10 @@ final class RuntimeArtifacts {
               "design.inherent.reform.presentation.graphics.GraphicCamera",
               "design.inherent.reform.minecraft.client.ClientInputCaptures",
               "design.inherent.reform.minecraft.client.NativeGraphicWidget",
-              "design.inherent.reform.minecraft.client.GraphicViewportInput"))
+              "design.inherent.reform.minecraft.client.GraphicViewportInput",
+              "design.inherent.reform.minecraft.client.ActionHelp",
+              "design.inherent.reform.minecraft.client.FormPanel",
+              "design.inherent.reform.minecraft.client.MountedUiTree"))
         result.add(Class.forName(name, false, ClientGraphicHost.class.getClassLoader()));
     }
     return List.copyOf(result);
