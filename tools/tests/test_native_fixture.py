@@ -49,9 +49,11 @@ class NativeFixtureTest(unittest.TestCase):
             selected = {'mode': 'native', **options}
             with self.subTest(options=options), self.assertRaisesRegex(ValueError, 'semantic-viewport'):
                 native_probe.prepare('neoforge-1_21_1', semantic_viewport=True, **selected)
-        fixture, _, _ = native_probe.prepare(
+        fixture, _, command = native_probe.prepare(
             'neoforge-1_21_1', 'native', semantic_profiles=True, semantic_viewport=True)
         self.assertEqual(fixture.name, 'native-viewport')
+        self.assertIn('-PviewportProbe=true', command)
+        self.assertIn('-PpreparedFixture=' + fixture.name, command)
         self.assertTrue((fixture / '.lootr-styled-semantic-viewport').is_file())
         self.assertEqual(self.settings.read_text(), 'Preserve running client input')
 

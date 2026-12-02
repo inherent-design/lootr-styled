@@ -421,6 +421,8 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         command.append('-PcancellationProbe=true')
     if semantic_keyboard:
         command.append('-PkeyboardProbe=true')
+    if semantic_viewport:
+        command.append('-PviewportProbe=true')
     if semantic_completion:
         command.append('-PcompletionProbe=true')
     if unavailable_home:
@@ -431,6 +433,7 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         command.append('-PprofileProbe=true')
     if workflow_cleanup:
         command.append('-PcleanupProbe=true')
+    command.append(f'-PpreparedFixture={fixture.name}')
     return fixture, product, command
 
 
