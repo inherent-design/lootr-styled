@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +23,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.zip.ZipFile;
 
-/** Bounded, verification-only copies of loaded archives and public class-resource witnesses. */
+/** Bounded, verification-only copies of loaded archives and selected class-resource witnesses. */
 final class RuntimeArtifacts {
   private static final long ARCHIVE_LIMIT = 64L * 1024 * 1024, CLASS_LIMIT = 4L * 1024 * 1024;
   private static final Map<String, List<Class<?>>> WITNESSES =
@@ -33,6 +34,22 @@ final class RuntimeArtifacts {
                   ClientFileSettings.class, ClientEditingWorkflow.class, ClientGraphicHost.class));
 
   private RuntimeArtifacts() {}
+
+  private static List<Class<?>> witnesses(String mod, Path fixture) throws ClassNotFoundException {
+    var result = new ArrayList<>(WITNESSES.get(mod));
+    if (mod.equals("reform")
+        && Files.isRegularFile(fixture.resolve(".lootr-styled-semantic-viewport"))) {
+      // Resolve exact class identities without initializing or invoking the navigation services.
+      for (String name :
+          List.of(
+              "design.inherent.reform.presentation.graphics.GraphicCamera",
+              "design.inherent.reform.minecraft.client.ClientInputCaptures",
+              "design.inherent.reform.minecraft.client.NativeGraphicWidget",
+              "design.inherent.reform.minecraft.client.GraphicViewportInput"))
+        result.add(Class.forName(name, false, ClientGraphicHost.class.getClassLoader()));
+    }
+    return List.copyOf(result);
+  }
 
   static JsonObject capture(Path fixture, Map<String, Path> roots) throws Exception {
     if (!roots.keySet().equals(Set.of("lootr_styled", "reform")))
@@ -70,7 +87,7 @@ final class RuntimeArtifacts {
       facts.addProperty("sha256", digest);
       var witnesses = new JsonArray();
       try (var zip = new ZipFile(copy.toFile())) {
-        for (var type : WITNESSES.get(entry.getKey())) {
+        for (var type : witnesses(entry.getKey(), fixture)) {
           String member = type.getName().replace('.', '/') + ".class";
           var item = zip.getEntry(member);
           if (item == null) throw new IllegalStateException("Runtime archive lacks " + member);

@@ -36,6 +36,7 @@ final class SemanticViewportProbe {
   private long draw, rootDraw;
   private int step, phase, button, width, height;
   private double x, y;
+  private int widgetX, widgetY;
   private boolean sameEditor, draftUnchanged, preparationsUnchanged;
 
   SemanticViewportProbe(
@@ -107,6 +108,8 @@ final class SemanticViewportProbe {
           "Viewport has no admitted actual raster");
       int rasterX = viewport.getX() + (viewport.getWidth() - width) / 2;
       int rasterY = viewport.getY() + (viewport.getHeight() - height) / 2;
+      widgetX = viewport.getX();
+      widgetY = viewport.getY();
       x = rasterX + width / 2.0;
       y = rasterY + height / 2.0;
       draw = sample.sequence();
@@ -213,6 +216,9 @@ final class SemanticViewportProbe {
       require(handled, "Native viewport release refused");
     } else if (step == 3) {
       if (same(actual, before)) return false;
+      boolean positionRetained = viewport.getX() == widgetX && viewport.getY() == widgetY;
+      row.addProperty("wheelViewportPositionRetained", positionRetained);
+      require(positionRetained, "Wheel zoom changed the viewport screen position");
       anchored(actual, row.get("anchorX").getAsDouble(), 0, Math.sqrt(1.2));
     } else if (step == 5) {
       near(actual.yaw(), before.yaw());

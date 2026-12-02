@@ -28,6 +28,12 @@ CANCELLATION_CAPTURES = tuple(f'semantic-cancel-{basis}-{phase}' for basis in ra
 CAMERA_CAPTURES = ('semantic-camera-appearance-reset', 'semantic-camera-profiles-reset')
 KEYBOARD_CAPTURES = ('semantic-keyboard-appearance', 'semantic-keyboard-profiles')
 VIEWPORT_CAPTURES = ('semantic-viewport-appearance', 'semantic-viewport-profiles')
+VIEWPORT_REFORM_WITNESSES = (
+    'design/inherent/reform/presentation/graphics/GraphicCamera.class',
+    'design/inherent/reform/minecraft/client/ClientInputCaptures.class',
+    'design/inherent/reform/minecraft/client/NativeGraphicWidget.class',
+    'design/inherent/reform/minecraft/client/GraphicViewportInput.class',
+)
 LIST_CAPTURES = tuple(f'semantic-list-{name}' for name in ('first', 'wheel', 'bar', 'restored'))
 SEARCH_CAPTURES = ('semantic-search-first', 'semantic-search-last', 'semantic-search-empty')
 LAYOUT_CAPTURES = tuple(
@@ -890,7 +896,7 @@ def require_effect_captures(fixture):
             raise RuntimeError(f'Production effects capture is missing or empty: {path}')
 
 
-def require_runtime_artifacts(data, fixture):
+def require_runtime_artifacts(data, fixture, semantic_viewport=False):
     expected = {
         'lootr_styled': ('design/inherent/lootr_styled/ResourceId.class',
                          'design/inherent/lootr_styled/client/ClientRuntime.class',
@@ -899,6 +905,8 @@ def require_runtime_artifacts(data, fixture):
                    'design/inherent/reform/minecraft/client/ClientEditingWorkflow.class',
                    'design/inherent/reform/minecraft/client/ClientGraphicHost.class'),
     }
+    if semantic_viewport:
+        expected['reform'] += VIEWPORT_REFORM_WITNESSES
     facts = data.get('runtimeArtifacts')
     if not isinstance(facts, dict) or set(facts) != set(expected):
         raise RuntimeError('Loaded runtime artifacts must identify exactly Styled and re:form')
@@ -1526,7 +1534,8 @@ def require_semantic_viewport(data):
                 require_capture_frames([step.get('capture', {})], (f'semantic-viewport-{location}',))
             elif action in ('dolly', 'wheel'):
                 if action == 'wheel':
-                    if (step.get('wheelDelta') != 0.5 or type(step.get('anchorX')) not in (int, float)
+                    if (step.get('wheelViewportPositionRetained') is not True
+                            or step.get('wheelDelta') != 0.5 or type(step.get('anchorX')) not in (int, float)
                             or type(step.get('anchorY')) not in (int, float)
                             or not math.isfinite(step['anchorX']) or not math.isfinite(step['anchorY'])):
                         fail()
@@ -1903,7 +1912,7 @@ def main():
         require_semantic_subjects(data)
     elif args.semantic_profiles and 'subjectMatrix' in data['semanticProfiles']:
         raise RuntimeError('Unexpected semantic subject scope')
-    require_runtime_artifacts(data, fixture)
+    require_runtime_artifacts(data, fixture, args.semantic_viewport)
     if data.get('nativeWidgetsComplete') is True:
         require_header_offers(data)
         require_unopened_home(data)

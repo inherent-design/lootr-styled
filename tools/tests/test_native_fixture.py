@@ -92,7 +92,7 @@ class NativeFixtureTest(unittest.TestCase):
                                  panX=x-(x-previous['panX'])*factor,
                                  panY=y-(y-previous['panY'])*factor)
                     if action == 'wheel':
-                        step.update(anchorX=x, anchorY=y, wheelDelta=0.5)
+                        step.update(anchorX=x, anchorY=y, wheelDelta=0.5, wheelViewportPositionRetained=True)
                 elif action == 'frame':
                     after.update(zoom=0.8, panX=0, panY=0)
                 elif action == 'reset':
@@ -115,6 +115,7 @@ class NativeFixtureTest(unittest.TestCase):
             lambda v: v['viewportNavigation'][0]['steps'][1].update(upHandled=False),
             lambda v: v['viewportNavigation'][0]['steps'][2]['after'].update(panX=1),
             lambda v: v['viewportNavigation'][0]['steps'][3].update(wheelDelta=1),
+            lambda v: v['viewportNavigation'][0]['steps'][3].update(wheelViewportPositionRetained=False),
             lambda v: v['viewportNavigation'][0]['steps'][4].update(rootRetained=False),
             lambda v: v['viewportNavigation'][0]['steps'][5]['after'].update(yaw=99),
             lambda v: v['viewportNavigation'][0]['steps'][6]['after'].update(zoom=float('nan')),
@@ -478,7 +479,7 @@ class NativeFixtureTest(unittest.TestCase):
             self.addCleanup(mocked.stop)
 
 
-    def runtime_artifact_facts(self):
+    def runtime_artifact_facts(self, viewport=False):
         facts = {}
         for mod, members in {
             'lootr_styled': ('design/inherent/lootr_styled/ResourceId.class',
@@ -486,7 +487,8 @@ class NativeFixtureTest(unittest.TestCase):
                              'design/inherent/lootr_styled/client/StylePreferences.class'),
             'reform': ('design/inherent/reform/minecraft/client/ClientFileSettings.class',
                        'design/inherent/reform/minecraft/client/ClientEditingWorkflow.class',
-                       'design/inherent/reform/minecraft/client/ClientGraphicHost.class'),
+                       'design/inherent/reform/minecraft/client/ClientGraphicHost.class')
+                      + (native_probe.VIEWPORT_REFORM_WITNESSES if viewport else ()),
         }.items():
             relative = f'runtime-artifacts/{mod}.jar'
             path = self.fixture / relative
@@ -503,6 +505,19 @@ class NativeFixtureTest(unittest.TestCase):
             facts[mod] = dict(copy=relative, path=str(path), bytes=path.stat().st_size,
                               sha256=native_probe.digest(path), witnesses=witnesses)
         return facts
+
+    def test_viewport_runtime_requires_its_actual_navigation_class_resources(self):
+        facts = self.runtime_artifact_facts()
+        with self.assertRaisesRegex(RuntimeError, 'class-resource'):
+            native_probe.require_runtime_artifacts({'runtimeArtifacts': facts}, self.fixture, True)
+        facts = self.runtime_artifact_facts(viewport=True)
+        native_probe.require_runtime_artifacts({'runtimeArtifacts': facts}, self.fixture, True)
+        with self.assertRaisesRegex(RuntimeError, 'class-resource'):
+            native_probe.require_runtime_artifacts({'runtimeArtifacts': facts}, self.fixture)
+        bad = copy.deepcopy(facts)
+        bad['reform']['witnesses'][-1]['resourceMatchesArchive'] = False
+        with self.assertRaisesRegex(RuntimeError, 'class-resource'):
+            native_probe.require_runtime_artifacts({'runtimeArtifacts': bad}, self.fixture, True)
 
     def test_runtime_archives_keep_loaded_bytes_distinct_from_original_inputs(self):
         facts = self.runtime_artifact_facts()
