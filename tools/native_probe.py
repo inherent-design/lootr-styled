@@ -1526,6 +1526,37 @@ def require_capture_rebase(step):
         raise RuntimeError('Rebased viewport drag lacks changed then settled rendered geometry')
 
 
+def require_captured_parent_reflow(data):
+    rows = data.get('semanticProfiles', {}).get('viewportNavigation', [])
+    if [r.get('location') for r in rows] != ['appearance', 'profiles']:
+        raise RuntimeError('Captured parent reflow lacks both original views')
+    for row in rows:
+        value = row.get('reflowCapture', {})
+        if any(value.get(k) is not True for k in ('complete', 'downHandled', 'parentWheelHandled',
+                'firstDragHandled', 'continuationDragHandled', 'sameCaptureNoReleaseOrRepress',
+                'escapeHandled', 'cancelRestored')):
+            raise RuntimeError('Captured parent reflow lacks a retained native gesture')
+        before = value.get('before')
+        if before != row.get('originalCamera') or value.get('after') != before:
+            raise RuntimeError('Captured parent reflow did not restore the original camera')
+        require_capture_rebase(dict(before=before, pressGeometry=value.get('pressGeometry'),
+            dragGeometry=value.get('dragGeometry'), firstPostDispatchGeometry=value.get('postGeometry'),
+            captureRebaseContinuation=dict(sameCaptureNoReleaseOrRepress=value.get('sameCaptureNoReleaseOrRepress'),
+                dragHandled=value.get('continuationDragHandled'), dx=value.get('continuationDx'),
+                dy=value.get('continuationDy'), ignoredFirstDeltaCamera=value.get('ignoredFirstDeltaCamera'),
+                settledGeometry=value.get('settledGeometry'))))
+        expected = dict(before)
+        height = value['settledGeometry']['rasterHeight']
+        if height <= 0:
+            raise RuntimeError('Captured parent reflow has no raster height')
+        expected.update(yaw=before['yaw'] + 12 * 360 / height,
+                        pitch=max(-89, min(89, before['pitch'] + 6 * 360 / height)))
+        actual = value.get('gestureCamera', {})
+        if any(type(actual.get(k)) not in (int, float) or not math.isfinite(actual[k])
+                or not math.isclose(actual[k], v, rel_tol=1e-7, abs_tol=1e-7) for k, v in expected.items()):
+            raise RuntimeError('Captured parent reflow continuation changed the wrong camera values')
+
+
 def require_semantic_viewport(data):
     value = data.get('semanticProfiles', {})
     rows = value.get('viewportNavigation', [])
@@ -1947,6 +1978,7 @@ def main():
     if args.semantic_viewport:
         require_persistent_home(data)
         require_semantic_viewport(data)
+        require_captured_parent_reflow(data)
         for name in VIEWPORT_CAPTURES:
             if not (fixture / (name + '.png')).is_file():
                 raise RuntimeError(f'Viewport capture missing: {name}')

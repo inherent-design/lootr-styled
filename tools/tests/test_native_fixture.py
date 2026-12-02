@@ -39,6 +39,28 @@ def document_result():
 
 
 class NativeFixtureTest(unittest.TestCase):
+    def test_parent_reflow_requires_explicit_geometry_and_same_capture_continuation(self):
+        camera = dict(yaw=120, pitch=30, zoom=0.8, panX=0, panY=0)
+        geometry = dict(x=242, y=293, width=570, height=96, rasterWidth=570, rasterHeight=96,
+                        renderSequence=5)
+        reflow = dict.fromkeys(('complete', 'downHandled', 'parentWheelHandled', 'firstDragHandled',
+            'continuationDragHandled', 'sameCaptureNoReleaseOrRepress', 'escapeHandled', 'cancelRestored'), True)
+        reflow.update(before=camera, after=camera, ignoredFirstDeltaCamera=camera,
+            pressGeometry=geometry, dragGeometry={**geometry, 'y': 310, 'renderSequence': 6},
+            postGeometry={**geometry, 'y': 310, 'renderSequence': 7},
+            settledGeometry={**geometry, 'y': 310, 'renderSequence': 8},
+            continuationDx=12, continuationDy=6, gestureCamera={**camera, 'yaw': 165, 'pitch': 52.5})
+        data = dict(semanticProfiles=dict(viewportNavigation=[dict(location=location,
+                    originalCamera=camera, reflowCapture=copy.deepcopy(reflow)) for location in ('appearance', 'profiles')]))
+        native_probe.require_captured_parent_reflow(data)
+        for key, value in (('complete', False), ('parentWheelHandled', False),
+                           ('sameCaptureNoReleaseOrRepress', False), ('continuationDx', 0),
+                           ('gestureCamera', camera), ('after', {**camera, 'panX': 1})):
+            bad = copy.deepcopy(data)
+            bad['semanticProfiles']['viewportNavigation'][0]['reflowCapture'][key] = value
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                native_probe.require_captured_parent_reflow(bad)
+
     def test_capture_rebase_requires_same_capture_and_fresh_settled_geometry(self):
         camera = dict(yaw=120, pitch=30, zoom=0.8, panX=0, panY=0)
         before = dict(x=242, y=293, width=570, height=96, rasterWidth=570, rasterHeight=96,

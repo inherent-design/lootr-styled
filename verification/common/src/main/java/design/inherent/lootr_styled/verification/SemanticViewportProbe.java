@@ -46,6 +46,8 @@ final class SemanticViewportProbe {
   private int widgetX, widgetY;
   private boolean sameEditor, draftUnchanged, preparationsUnchanged, revisionUnchanged;
   private final JsonObject captureBoundary = new JsonObject();
+  private final JsonObject reflowCapture = new JsonObject();
+  private int reflowPhase;
   private GraphicCamera boundaryCamera;
   private int boundaryPhase;
   private double outsideX, outsideY;
@@ -91,7 +93,10 @@ final class SemanticViewportProbe {
     require(draftUnchanged, "Viewport navigation edited the complete draft");
     require(revisionUnchanged, "Viewport navigation changed the editor or source revision");
     require(preparationsUnchanged, "Viewport prepared another scene");
-    if (step == ACTIONS.length) return captureBoundary(mc);
+    if (step == ACTIONS.length) {
+      if (!reflowCapture(mc)) return false;
+      return captureBoundary(mc);
+    }
     boolean windowActive = mc.isWindowActive();
     nativeAdmission = admission(windowActive);
     if (!windowActive) {
@@ -430,6 +435,129 @@ final class SemanticViewportProbe {
     return true;
   }
 
+  private boolean reflowCapture(Minecraft mc) {
+    if (reflowPhase == 7) return true;
+    if (!mc.isWindowActive()) {
+      require(reflowPhase == 0, "Window became inactive during captured reflow");
+      return false;
+    }
+    var sample = GraphicDrawAudit.lastRendered();
+    require(
+        graphic.get() != null && sample.graphic().get() == graphic.get(),
+        "Reflow replaced graphic");
+    if (reflowPhase == 0) {
+      if (!reveal.getAsBoolean() || !stableLayout()) return false;
+      boundaryCamera = sample.camera();
+      require(same(boundaryCamera, original), "Reflow lost the restored camera");
+      x = viewport.getX() + viewport.getWidth() / 2.0;
+      y = viewport.getY() + viewport.getHeight() / 2.0;
+      reflowCapture.add("pressGeometry", geometry());
+      reflowCapture.add("before", camera(boundaryCamera));
+      boolean handled = NativeBindings.pointerDown(root, x, y, InputConstants.MOUSE_BUTTON_LEFT);
+      reflowCapture.addProperty("downHandled", handled);
+      require(handled && UiProbe.focusedPath(root, viewport), "Reflow capture press refused");
+      rootDraw = FrameAudit.rootSequence(root);
+      reflowPhase = 1;
+      return false;
+    }
+    if (reflowPhase == 1) {
+      if (FrameAudit.rootSequence(root) <= rootDraw) return false;
+      var panel =
+          UiProbe.children(root).stream()
+              .filter(design.inherent.reform.minecraft.client.ScrollFrame.class::isInstance)
+              .map(design.inherent.reform.minecraft.client.ScrollFrame.class::cast)
+              .filter(value -> value.children().contains(viewport))
+              .findFirst()
+              .orElseThrow();
+      int low = 0, high = (int) x;
+      require(panel.isMouseOver(high, root.height / 2.0), "Reflow has no native parent hit");
+      while (low < high) {
+        int middle = low + (high - low) / 2;
+        if (panel.isMouseOver(middle, root.height / 2.0)) high = middle;
+        else low = middle + 1;
+      }
+      double gutter = low + 1;
+      require(!viewport.isMouseOver(gutter, root.height / 2.0), "Reflow wheel hit the viewport");
+      boolean handled = root.mouseScrolled(gutter, root.height / 2.0, 0, 1);
+      reflowCapture.addProperty("gutterX", gutter);
+      reflowCapture.addProperty("gutterY", root.height / 2.0);
+      reflowCapture.addProperty("parentWheelHandled", handled);
+      require(handled, "Native parent wheel refused during viewport capture");
+      draw = sample.sequence();
+      reflowPhase = 2;
+      return false;
+    }
+    if (sample.sequence() <= draw) return false;
+    if (reflowPhase == 2) {
+      var current = geometry();
+      var pressed = reflowCapture.getAsJsonObject("pressGeometry");
+      if (sameBounds(pressed, current)) return false;
+      for (var key : java.util.List.of("width", "height", "rasterWidth", "rasterHeight"))
+        require(pressed.get(key).equals(current.get(key)), "Reflow changed the tested raster size");
+      require(same(sample.camera(), boundaryCamera), "Parent wheel changed the viewport camera");
+      reflowCapture.add("dragGeometry", current);
+      boolean handled =
+          NativeBindings.pointerDrag(root, x + 12, y + 6, InputConstants.MOUSE_BUTTON_LEFT, 12, 6);
+      reflowCapture.addProperty("firstDragHandled", handled);
+      require(handled, "First captured sample refused after parent scroll");
+      draw = sample.sequence();
+      reflowPhase = 3;
+      return false;
+    }
+    if (reflowPhase == 3) {
+      require(same(sample.camera(), boundaryCamera), "Geometry rebase jumped the camera");
+      reflowCapture.add("ignoredFirstDeltaCamera", camera(sample.camera()));
+      reflowCapture.add("postGeometry", geometry());
+      draw = sample.sequence();
+      reflowPhase = 4;
+      return false;
+    }
+    if (reflowPhase == 4) {
+      var current = geometry();
+      require(
+          sameBounds(reflowCapture.getAsJsonObject("postGeometry"), current),
+          "Reflow did not settle");
+      reflowCapture.add("settledGeometry", current);
+      boolean handled =
+          NativeBindings.pointerDrag(root, x + 24, y + 12, InputConstants.MOUSE_BUTTON_LEFT, 12, 6);
+      reflowCapture.addProperty("continuationDragHandled", handled);
+      reflowCapture.addProperty("continuationDx", 12);
+      reflowCapture.addProperty("continuationDy", 6);
+      reflowCapture.addProperty("sameCaptureNoReleaseOrRepress", true);
+      require(handled, "Same captured drag refused its post-rebase continuation");
+      draw = sample.sequence();
+      reflowPhase = 5;
+      return false;
+    }
+    if (reflowPhase == 5) {
+      var actual = sample.camera();
+      if (same(actual, boundaryCamera)) return false;
+      near(actual.yaw(), boundaryCamera.yaw() + 12.0 * 360 / sample.height());
+      near(
+          actual.pitch(),
+          Math.max(-89, Math.min(89, boundaryCamera.pitch() + 6.0 * 360 / sample.height())));
+      near(actual.zoom(), boundaryCamera.zoom());
+      near(actual.panX(), boundaryCamera.panX());
+      near(actual.panY(), boundaryCamera.panY());
+      reflowCapture.add("gestureCamera", camera(actual));
+      boolean handled = NativeBindings.escape(root);
+      reflowCapture.addProperty("escapeHandled", handled);
+      require(handled && NativeBindings.screen(mc) == root, "Reflow Escape closed the workspace");
+      draw = sample.sequence();
+      reflowPhase = 6;
+      return false;
+    }
+    if (!same(sample.camera(), boundaryCamera)) return false;
+    NativeBindings.pointerUp(root, x + 24, y + 12, InputConstants.MOUSE_BUTTON_LEFT);
+    reflowCapture.add("after", camera(sample.camera()));
+    reflowCapture.addProperty("cancelRestored", true);
+    reflowCapture.addProperty("complete", true);
+    priorGeometry = null;
+    layoutAdmission = null;
+    reflowPhase = 7;
+    return true;
+  }
+
   private JsonObject admission(boolean windowActive) {
     var value = new JsonObject();
     value.addProperty("windowActive", windowActive);
@@ -467,7 +595,7 @@ final class SemanticViewportProbe {
   JsonObject report() {
     var value = new JsonObject();
     value.addProperty("location", location);
-    value.addProperty("complete", step == ACTIONS.length && boundaryPhase == 4);
+    value.addProperty("complete", step == ACTIONS.length && reflowPhase == 7 && boundaryPhase == 4);
     value.addProperty("step", step);
     value.addProperty("phase", phase);
     value.addProperty("preparations", preparations);
@@ -481,6 +609,7 @@ final class SemanticViewportProbe {
     value.add("originalCamera", camera(original));
     value.add("steps", rows);
     value.add("captureBoundary", captureBoundary.deepCopy());
+    value.add("reflowCapture", reflowCapture.deepCopy());
     if (nativeAdmission != null) value.add("currentNativeAdmission", nativeAdmission.deepCopy());
     if (row != null) value.add("current", row.deepCopy());
     return value;
