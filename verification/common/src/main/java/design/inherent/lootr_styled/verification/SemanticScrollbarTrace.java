@@ -150,13 +150,13 @@ final class SemanticScrollbarTrace {
         }
       }
       case 4 -> {
-        if (read(root, "informationPanel") == null) return false;
+        if (!informationOpen()) return false;
         caseIndex = 2;
         settling = 0;
         phase = 0;
       }
       case 5 -> {
-        if (read(root, "informationPanel") != null) return false;
+        if (informationOpen()) return false;
         pending =
             WorkflowReveal.view(
                 workflow,
@@ -222,6 +222,7 @@ final class SemanticScrollbarTrace {
     row.addProperty("rootFocused", identity(root.getFocused()));
     row.addProperty("panel", identity(read(root, "panel")));
     row.addProperty("informationPanel", identity(read(root, "informationPanel")));
+    row.addProperty("informationOpen", informationOpen());
     row.addProperty("rebuildRequested", (Boolean) read(root, "rebuildRequested"));
     row.addProperty("ticking", (Boolean) read(root, "ticking"));
     row.addProperty("pointerDispatches", number(root, "pointerDispatches"));
@@ -257,10 +258,19 @@ final class SemanticScrollbarTrace {
   }
 
   private void pointer(AbstractButton button) {
+    if (!UiProbe.focusControl(root, button))
+      throw new IllegalStateException("Original information action is not attached");
     double px = button.getX() + button.getWidth() / 2.0;
     double py = button.getY() + button.getHeight() / 2.0;
     NativeBindings.pointerDown(root, px, py);
     NativeBindings.pointerUp(root, px, py);
+  }
+
+  private boolean informationOpen() throws ReflectiveOperationException {
+    Object information = read(root, "information");
+    Method method = information.getClass().getDeclaredMethod("open");
+    method.setAccessible(true);
+    return (Boolean) method.invoke(information);
   }
 
   private static int identity(Object value) {
