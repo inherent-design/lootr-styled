@@ -24,6 +24,7 @@ final class SemanticScrollbarTrace {
   private final ClientEditingWorkflow workflow;
   private final JsonArray observations = new JsonArray();
   private final JsonArray cases = new JsonArray();
+  private final JsonArray setupControls = new JsonArray();
   private int phase;
   private int caseIndex;
   private int settling;
@@ -31,6 +32,7 @@ final class SemanticScrollbarTrace {
   private double x;
   private double y;
   private double initialScroll;
+  private double delta;
   private CompletableFuture<?> pending;
 
   static boolean enabled(Minecraft mc) {
@@ -53,6 +55,7 @@ final class SemanticScrollbarTrace {
         if (callNumber(captured, "maximumScroll") <= 0)
           throw new IllegalStateException("Scrollbar case has no overflowing presented panel");
         initialScroll = number(captured, "scrollDistance").doubleValue();
+        delta = initialScroll > callNumber(captured, "maximumScroll") / 2 ? -24 : 24;
         x = number(captured, "right").doubleValue() - 3;
         y = callNumber(captured, "thumbTop") + callNumber(captured, "thumbHeight") / 2;
         sample("before-press", null);
@@ -62,19 +65,19 @@ final class SemanticScrollbarTrace {
       }
       case 1 -> {
         sample("next-tick-before-first-drag", null);
-        boolean handled = NativeBindings.pointerDrag(root, x, y + 24, 0, 24);
+        boolean handled = NativeBindings.pointerDrag(root, x, y + delta, 0, delta);
         sample("after-first-drag", handled);
         phase = 2;
       }
       case 2 -> {
         sample("next-tick-before-second-drag", null);
-        boolean handled = NativeBindings.pointerDrag(root, x, y + 48, 0, 24);
+        boolean handled = NativeBindings.pointerDrag(root, x, y + 2 * delta, 0, delta);
         sample("after-second-drag", handled);
         phase = 3;
       }
       case 3 -> {
         sample("next-tick-before-release", null);
-        NativeBindings.pointerUp(root, x, y + 48);
+        NativeBindings.pointerUp(root, x, y + 2 * delta);
         sample("after-release", null);
         var result = new JsonObject();
         result.addProperty("case", name());
@@ -91,22 +94,37 @@ final class SemanticScrollbarTrace {
             0,
             100);
         if (caseIndex % 2 == 0) {
+          for (var child : UiProbe.children(root)) {
+            if (child instanceof EditBox box) {
+              var record = new JsonObject();
+              record.addProperty("case", name());
+              record.addProperty("identity", identity(box));
+              record.addProperty("label", box.getMessage().getString());
+              record.addProperty("active", box.active);
+              record.addProperty("visible", box.visible);
+              record.addProperty("x", box.getX());
+              record.addProperty("y", box.getY());
+              record.addProperty("width", box.getWidth());
+              setupControls.add(record);
+            }
+          }
+          sample("before-query-focus-setup", null);
           var query =
               UiProbe.children(root).stream()
                   .filter(EditBox.class::isInstance)
                   .map(EditBox.class::cast)
-                  .filter(b -> b.active && b.visible)
                   .filter(
                       b ->
-                          b.getX() >= numberUnchecked(panel, "left")
-                              && b.getX() + b.getWidth() <= numberUnchecked(panel, "right") - 8
-                              && b.getY() >= numberUnchecked(panel, "top")
-                              && b.getY() + b.getHeight() <= numberUnchecked(panel, "bottom"))
+                          b.active
+                              && b.visible
+                              && b.getMessage().getString().equals("Search profiles"))
                   .min(Comparator.comparingInt(AbstractWidget::getY))
                   .orElseThrow(
                       () ->
                           new IllegalStateException(
                               "No visible existing query for focused control"));
+          if (!UiProbe.focusControl(root, query))
+            throw new IllegalStateException("Existing query is not attached to original root");
           double qx = query.getX() + query.getWidth() / 2.0;
           double qy = query.getY() + query.getHeight() / 2.0;
           NativeBindings.pointerDown(root, qx, qy);
@@ -121,10 +139,6 @@ final class SemanticScrollbarTrace {
                   .map(AbstractButton.class::cast)
                   .filter(b -> b.getClass().getSimpleName().equals("InformationButton"))
                   .filter(b -> b.active && b.visible)
-                  .filter(
-                      b ->
-                          b.getY() >= numberUnchecked(panel, "top")
-                              && b.getY() + b.getHeight() <= numberUnchecked(panel, "bottom"))
                   .min(Comparator.comparingInt(AbstractWidget::getY))
                   .orElseThrow(
                       () -> new IllegalStateException("No visible original information action"));
@@ -215,6 +229,7 @@ final class SemanticScrollbarTrace {
   private void sample(String event, Boolean handled) throws ReflectiveOperationException {
     var row = new JsonObject();
     row.addProperty("case", name());
+    row.addProperty("deltaY", delta);
     row.addProperty("event", event);
     row.addProperty("rootClass", root.getClass().getName());
     row.addProperty("root", System.identityHashCode(root));
@@ -332,6 +347,7 @@ final class SemanticScrollbarTrace {
         "Native root input and passive existing private state; not a product input implementation or inferred cause.");
     result.add("observations", observations);
     result.add("cases", cases);
+    result.add("setupControls", setupControls);
     result.add("focusedChildDragReceipts", ScrollInputAudit.events());
     return result;
   }
