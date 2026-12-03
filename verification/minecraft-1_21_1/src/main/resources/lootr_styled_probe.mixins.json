@@ -24,7 +24,8 @@
     "ListTextMixin",
     "ActionHelpMixin",
     "WorkflowCloseFaultMixin",
-    "DeveloperInspectionMixin"
+    "DeveloperInspectionMixin",
+    "ScrollInputMixin"
   ],
   "injectors": {
     "defaultRequire": 1

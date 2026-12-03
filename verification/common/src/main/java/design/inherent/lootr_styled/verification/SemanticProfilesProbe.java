@@ -67,6 +67,7 @@ final class SemanticProfilesProbe {
   private SemanticLayoutProbe layout;
   private final JsonArray layouts = new JsonArray();
   private SemanticHeaderProbe header;
+  private SemanticScrollbarTrace scrollbarTrace;
   private SemanticInspectionProbe inspection;
   private SemanticDeveloperInspectionProbe developerInspection;
   private boolean appearanceCaptured;
@@ -117,7 +118,12 @@ final class SemanticProfilesProbe {
     parent = NativeUi.current();
     ProfileSearchAudit.begin();
     boolean developerChecks =
-        !layoutChecks && !keyboardChecks && !cancellationChecks && !journeyChecks && !subjectMatrix;
+        !layoutChecks
+            && !keyboardChecks
+            && !cancellationChecks
+            && !journeyChecks
+            && !subjectMatrix
+            && !SemanticScrollbarTrace.enabled(mc);
     if (developerChecks) DeveloperInspectionAudit.begin();
     workflow =
         developerChecks
@@ -177,9 +183,23 @@ final class SemanticProfilesProbe {
       }
       case 100 -> {
         if (!header.tick(mc)) return null;
+        if (SemanticScrollbarTrace.enabled(mc)) {
+          scrollbarTrace = new SemanticScrollbarTrace(root, workflow);
+          next(130);
+          return null;
+        }
         if (queries().size() != 2) return null;
         if (!candidate().equals(original))
           throw new IllegalStateException("Header navigation changed the draft");
+        if (!inspection.appearance()) return null;
+        queries().getFirst().setValue("Vanilla");
+        next(1);
+      }
+      case 130 -> {
+        if (!scrollbarTrace.tick(mc)) return null;
+        if (queries().size() != 2) return null;
+        if (!candidate().equals(original))
+          throw new IllegalStateException("Scrollbar trace changed the original draft");
         if (!inspection.appearance()) return null;
         queries().getFirst().setValue("Vanilla");
         next(1);
@@ -911,6 +931,7 @@ final class SemanticProfilesProbe {
     result.add("actionHelp", ActionHelpAudit.report());
     result.add("profileSearch", ProfileSearchAudit.report());
     if (header != null) result.add("header", header.report());
+    if (scrollbarTrace != null) result.add("scrollbarTrace", scrollbarTrace.report());
     if (inspection != null) result.add("componentInspection", inspection.report());
     if (developerInspection != null)
       result.add("developerInspection", developerInspection.report());
