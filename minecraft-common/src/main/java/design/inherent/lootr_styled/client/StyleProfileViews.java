@@ -32,7 +32,7 @@ final class StyleProfileViews {
 
   private static final StyleGraphicSubject INITIAL_SUBJECT =
       new StyleGraphicSubject(StyleGraphicSubject.Container.BARREL, false, false, 0);
-  private static final UiLayout.Offer PREVIEW_HEIGHT = new UiLayout.Offer(96, 220, 320, 1, 1);
+  private static final UiLayout.Offer PREVIEW_HEIGHT = new UiLayout.Offer(96, 297, 432, 1, 1);
 
   private StyleProfileViews() {}
 
