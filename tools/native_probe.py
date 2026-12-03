@@ -1580,6 +1580,19 @@ def require_semantic_viewport(data):
     def equal(a, b):
         return all(math.isclose(a[k], b[k], rel_tol=0, abs_tol=1e-8) for k in keys)
 
+    def mouse_action(receipt):
+        if (not isinstance(receipt, dict) or receipt.get('downHandled') is not True
+                or receipt.get('attachedBefore') is not True
+                or type(receipt.get('upHandled')) is not bool
+                or any(type(receipt.get(k)) not in (int, float) or not math.isfinite(receipt[k])
+                       for k in ('x', 'y'))):
+            fail()
+
+    ordinary = value.get('rootMouseActions', [])
+    if len(ordinary) != 1 or ordinary[0].get('label') != 'Try for Artwork':
+        fail()
+    mouse_action(ordinary[0])
+
     if (value.get('complete') is not True or len(value.get('capturedInputs', [])) != 4
             or any(value.get(k) != 0 for k in ('retainedInputBytes', 'retainedOutputBytes', 'nativeBytes'))
             or len(rows) != 2):
@@ -1622,6 +1635,10 @@ def require_semantic_viewport(data):
                     fail()
             elif step.get('wheelHandled' if action == 'wheel' else 'buttonHandled' if action == 'restore' else 'keyHandled') is not True:
                 fail()
+            if action == 'restore':
+                mouse_action(step.get('rootMouseAction'))
+                if step['rootMouseAction'].get('label') not in ('Rotate left', 'Rotate right'):
+                    fail()
             if action == 'orbit':
                 near(after['yaw'], before['yaw'] + 12 * 360 / step['height'])
                 near(after['pitch'], max(-89, min(89, before['pitch'] + 6 * 360 / step['height'])))

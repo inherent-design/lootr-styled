@@ -133,6 +133,8 @@ class NativeFixtureTest(unittest.TestCase):
     def test_viewport_receipts_reject_incoherent_native_and_camera_results(self):
         value = dict(complete=True, capturedInputs=[{} for _ in range(4)],
                      retainedInputBytes=0, retainedOutputBytes=0, nativeBytes=0, viewportNavigation=[])
+        mouse = dict(downHandled=True, upHandled=False, attachedBefore=True, x=120, y=200)
+        value['rootMouseActions'] = [dict(mouse, label='Try for Artwork')]
         for location, preparations, yaw in (('appearance', 2, 120), ('profiles', 4, 150)):
             original = dict(yaw=yaw, pitch=30, zoom=0.8, panX=0, panY=0)
             previous = original
@@ -176,6 +178,7 @@ class NativeFixtureTest(unittest.TestCase):
                     after = dict(yaw=135, pitch=30, zoom=0.8, panX=0, panY=0)
                 elif action == 'restore':
                     after = dict(original)
+                    step['rootMouseAction'] = dict(mouse, label='Rotate left' if location == 'appearance' else 'Rotate right')
                 step['after'] = after
                 steps.append(step)
                 previous = after
@@ -195,6 +198,11 @@ class NativeFixtureTest(unittest.TestCase):
                     gestureCamera={**original, 'yaw': original['yaw']+36})))
         native_probe.require_semantic_viewport(dict(semanticProfiles=value))
         for mutate in (
+            lambda v: v.pop('rootMouseActions'),
+            lambda v: v['rootMouseActions'][0].update(downHandled=False),
+            lambda v: v['rootMouseActions'][0].update(attachedBefore=False),
+            lambda v: v['viewportNavigation'][0]['steps'][-1].pop('rootMouseAction'),
+            lambda v: v['viewportNavigation'][0]['steps'][-1]['rootMouseAction'].update(x=float('nan')),
             lambda v: v['capturedInputs'].append({}),
             lambda v: v.update(nativeBytes=1),
             lambda v: v['viewportNavigation'][0].update(draftUnchanged=False),

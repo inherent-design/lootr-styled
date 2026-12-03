@@ -40,6 +40,7 @@ final class SemanticProfilesProbe {
   private java.lang.ref.WeakReference<ClientMeshGraphic> rotatedGraphic =
       new java.lang.ref.WeakReference<>(null);
   private final JsonArray cameraChecks = new JsonArray();
+  private final JsonArray rootMouseActions = new JsonArray();
   private final boolean subjectMatrix;
   private final JsonArray subjectChecks = new JsonArray();
   private final JsonArray artworkChecks = new JsonArray();
@@ -316,7 +317,7 @@ final class SemanticProfilesProbe {
         }
         if (subjectMatrix) {
           drawBaseline = GraphicDrawAudit.state().rendered();
-          NativeBindings.press(UiProbe.button(root, "Preview current draft"));
+          mouseAction("Preview current draft");
           next(20);
         } else {
           if (developerInspection != null && !developerInspection.profiles(mc)) return null;
@@ -362,7 +363,7 @@ final class SemanticProfilesProbe {
           throw new IllegalStateException("Audition rotation prepared another scene");
         requireCamera("Audition rotation");
         drawBaseline = GraphicDrawAudit.state().rendered();
-        NativeBindings.press(UiProbe.button(root, "Try for Artwork"));
+        mouseAction("Try for Artwork");
         next(13);
       }
       case 20 -> {
@@ -809,6 +810,24 @@ final class SemanticProfilesProbe {
         && host.nativeOwnership().bytes() == 0;
   }
 
+  private void mouseAction(String label) {
+    var control = UiProbe.button(root, label);
+    if (!control.active || !control.visible || !UiProbe.focusControl(root, control))
+      throw new IllegalStateException("Current native action unavailable: " + label);
+    double x = control.getX() + control.getWidth() / 2.0;
+    double y = control.getY() + control.getHeight() / 2.0;
+    var row = new JsonObject();
+    row.addProperty("label", label);
+    row.addProperty("x", x);
+    row.addProperty("y", y);
+    row.addProperty("attachedBefore", UiProbe.children(root).contains(control));
+    boolean handled = NativeBindings.pointerDown(root, x, y);
+    row.addProperty("downHandled", handled);
+    row.addProperty("upHandled", NativeBindings.pointerUp(root, x, y));
+    rootMouseActions.add(row);
+    if (!handled) throw new IllegalStateException("Root mouse action refused: " + label);
+  }
+
   private void rotate(String label, double yaw) {
     var sample = GraphicDrawAudit.lastRendered();
     var camera = sample.camera();
@@ -882,6 +901,7 @@ final class SemanticProfilesProbe {
     result.add("captures", captures);
     result.add("gestures", gestures);
     result.add("cameraChecks", cameraChecks);
+    result.add("rootMouseActions", rootMouseActions);
     if (viewportChecks) {
       result.add("viewportNavigation", viewportNavigations);
       if (viewportNavigation != null)

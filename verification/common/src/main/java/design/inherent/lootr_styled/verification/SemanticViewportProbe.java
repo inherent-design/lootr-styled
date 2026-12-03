@@ -189,7 +189,17 @@ final class SemanticViewportProbe {
         require(
             action.active && UiProbe.focusControl(root, action),
             "Original camera restoration command unavailable");
-        boolean handled = NativeBindings.activateFocused(root);
+        double actionX = action.getX() + action.getWidth() / 2.0;
+        double actionY = action.getY() + action.getHeight() / 2.0;
+        var mouse = new JsonObject();
+        mouse.addProperty("label", action.getMessage().getString());
+        mouse.addProperty("x", actionX);
+        mouse.addProperty("y", actionY);
+        mouse.addProperty("attachedBefore", UiProbe.children(root).contains(action));
+        boolean handled = NativeBindings.pointerDown(root, actionX, actionY);
+        mouse.addProperty("downHandled", handled);
+        mouse.addProperty("upHandled", NativeBindings.pointerUp(root, actionX, actionY));
+        row.add("rootMouseAction", mouse);
         row.addProperty("buttonHandled", handled);
         require(handled, "Original native camera restoration refused");
       }
