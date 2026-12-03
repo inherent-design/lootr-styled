@@ -8,11 +8,13 @@ Client-side chest and barrel styling for [Lootr](https://modrinth.com/mod/lootr)
 - Select models and artwork independently, with optional Fresh Objects animation support.
 - Export artwork or the Default barrel model for editing.
 
-Install Lootr and [re:form 0.4.1](https://github.com/mannie-exe/reform/releases/tag/v0.4.1) for your game and loader, then add the matching [Lootr: Styled artifact](https://github.com/mannie-exe/lootr-styled/releases) to the client. Open `/lootrstyled`, or use the NeoForge Mods configuration button. Choose Models and Artwork, then Save and reload resources. Local profiles live under `config/lootr_styled/`.
+Install Lootr and [re:form 0.5.0](https://github.com/mannie-exe/reform/releases/tag/v0.5.0) for your game and loader, then add the matching [Lootr: Styled artifact](https://github.com/mannie-exe/lootr-styled/releases) to the client. Open `/lootrstyled`, or use the NeoForge Mods configuration button. Choose Models and Artwork, then Save and reload resources. Local profiles live under `config/lootr_styled/`.
 
 ## Settings and previews
 
-Version 0.2.1 uses exact re:form 0.4.1. Appearance and Profiles adapt to smaller windows, and profile try-ons remain separate from staging a Models or Artwork choice. Explicit choices keep separate Undo steps. Existing settings, defaults, profile IDs, and independent selections are preserved.
+Version 0.3.0 uses exact re:form 0.5.0. Appearance and Profiles adapt to smaller windows, and profile try-ons remain separate from staging a Models or Artwork choice. Explicit choices keep separate Undo steps. Existing settings, defaults, profile IDs, and independent selections are preserved.
+
+Drag inside either preview to orbit, right-drag to pan, or use the wheel to zoom. Visible help lists the modifier and keyboard alternatives, including Frame, Reset, and Escape to cancel a drag. The taller preview retains its camera without preparing another scene.
 
 Use `/lootrstyled inspect` for an optional read-only developer inspector beside the existing workspace. **Capture** inspects the mounted Appearance or Profiles content without opening another document. Ordinary entry keeps the inspector closed. Container, looted state, and Open controls continue to update previews while retaining rotation.
 

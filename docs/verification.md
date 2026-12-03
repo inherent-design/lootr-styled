@@ -31,7 +31,7 @@ The pinned EMF 3.3.12/ETF 7.2.7/Fresh Objects 2.1.2 inputs and their hashes are 
 
 ## Development settings interface
 
-The published [0.2.0 release](https://github.com/mannie-exe/lootr-styled/releases/tag/v0.2.0) requires exact re:form 0.4.0. Public dependency resolution, three-OS hosted checks, and anonymous verification of all release assets pass. [The pin manifest](../gradle/reform.json) records the current development input. Current checks and retained targeted checks are listed separately; a newer pin does not refresh historical native evidence.
+Version 0.3.0 requires exact re:form 0.5.0. [The pin manifest](../gradle/reform.json) records the four original library inputs. The [release page](https://github.com/mannie-exe/lootr-styled/releases) records published artifacts; local qualification and public delivery are separate gates. Current checks and retained targeted checks are listed separately; a newer pin does not refresh historical native evidence.
 
 The input pairs below name the Lootr: Styled and re:form engineering candidates, respectively: `31 / 96` means `0.2.0-reform-0.4-dev.31` with `0.4.0-dev.96`. Each row retains its actual inputs. Native checks run on macOS through the independent packaged consumer described in [development](development.md#native-client-fixtures).
 
