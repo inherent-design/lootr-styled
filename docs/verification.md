@@ -35,6 +35,8 @@ Version 0.3.0 requires exact re:form 0.5.0. [The pin manifest](../gradle/reform.
 
 The input pairs below name the Lootr: Styled and re:form engineering candidates, respectively: `31 / 96` means `0.2.0-reform-0.4-dev.31` with `0.4.0-dev.96`. Each row retains its actual inputs. Native checks run on macOS through the independent packaged consumer described in [development](development.md#native-client-fixtures).
 
+Version 0.3.0 is public with exact re:form 0.5.0. All three hosted runner outputs match the eight locally reproduced archives. Normal tag checks, documentation, proofs, and configured security pass. Anonymous downloads of all ten release assets, both checksum manifests, all eight ZIP CRCs, and 1,108 archive entries are verified. The original native scope below carries through identical classes, assets, and sources; publication does not broaden it.
+
 ### Semantic integration checks
 
 Private `0.3.0-semantic-dev.8` selects exact final re:form `0.5.0`. The four-target required build passes 883 JUnit results with no failures or skips, 126 tooling tests, and four packaged observer compilations. All Styled classes, assets, and source archives remain byte-identical to dev.7; only the four installable version and dependency declarations change. This local dependency qualification does not establish public availability.

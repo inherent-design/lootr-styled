@@ -1,6 +1,7 @@
 name: build
 on:
   push:
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -10,6 +11,10 @@ on:
         default: false
 permissions:
   contents: read
+  actions: read
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     strategy:
@@ -36,15 +41,29 @@ jobs:
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
       - name: Check and build four native targets
-        run: ./gradlew --no-daemon check build
+        shell: bash
+        run: |
+          args=(--no-daemon check build)
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            args+=(-I tools/security.init.gradle :core:securityDependencies --write-locks)
+          fi
+          ./gradlew "${args[@]}"
       - name: Record distribution checksums
         run: >-
           python -c "import hashlib,pathlib; print(chr(10).join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name for p in sorted(pathlib.Path('build/distributions').glob('*.jar'))))"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        if: github.event_name == 'workflow_dispatch' && inputs.retain_artifacts
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.retain_artifacts)
         with:
           name: lootr-styled-${{ matrix.os }}
           path: build/distributions/*
+          if-no-files-found: error
+          retention-days: 3
+      - name: Retain resolved security inventory
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: security-dependencies
+          path: build/security/gradle.lockfile
           if-no-files-found: error
           retention-days: 3
   docs:
@@ -72,4 +91,7 @@ jobs:
       - run: python3 tools/check_proofs.py
       - run: node tools/proof_vectors.mjs
   security:
+    needs: build
     uses: ./.github/workflows/security.yml
+    with:
+      dependency-artifact: security-dependencies
