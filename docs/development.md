@@ -21,7 +21,7 @@ The exact four-target re:form dependency is recorded in [the pin manifest](../gr
 
 ## Runtime compatibility work
 
-[Runtime dependency admission](runtime-admission.md) separates exact compilation/native-fixture inputs from compatible installed updates. Edit `gradle/reform.json` for the checked API bounds and explicit development exceptions; the exact coordinate and four hashes remain reproducible. Gradle expands both loader metadata and the early admission resource, and distribution checks require that matching guard. Keep the required library mandatory and the existing optional native-resource fallback independent. Synthetic version strings qualify decisions only; use a real newer artifact before claiming its behavior. Current in-development re:form 0.5.1 UI work is not an API prerequisite for this policy.
+[Runtime dependency admission](runtime-admission.md) separates exact compilation/native-fixture inputs from compatible installed updates. Edit `gradle/reform.json` for the checked API bounds and explicit development exceptions; the exact coordinate and four hashes remain reproducible. Gradle expands both loader metadata and the early admission resource, and distribution checks require that matching guard. Keep the required library mandatory and the existing optional native-resource fallback independent. Synthetic version strings qualify decisions only; use a real newer artifact before claiming its behavior. The in-development re:form 0.6.0 quiet-facts UI is separate from this policy. Its API and runtime adoption require a qualified candidate handoff; the current 0.5-family admission does not include it.
 
 ## Developer inspection
 

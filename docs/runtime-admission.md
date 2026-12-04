@@ -16,6 +16,8 @@ re:form is mandatory, even when Enabled is false or Fresh Objects is Off. A miss
 
 `[reform.linkage_failed]` preserves an original linkage error after initialization entered and stops startup. Its original failed contract may belong to another dependency; admission does not attribute every later error to re:form. Registration may have begun; no rollback, unloaded hook, or safe retry in that process is promised. Stop the failed launch, inspect the original error, and restore the compatible dependency set before restarting. Other failures, including VM/resource errors, are not converted to optional success. `[reform.policy_invalid]` identifies a missing or inconsistent packaged policy and directs reinstalling the correct Styled artifact.
 
+The separately developed quiet-facts UI targets re:form 0.6.0. It is outside this runtime family. Wait for its qualified API, artifact hashes, and native limits before a distinct consumer adoption; do not widen the current ceiling or infer compatibility from the proposal. The synthetic 0.5.1 patch examples above remain admission checks, not that UI release.
+
 ## Optional resources and native fallback
 
 The existing EMF/ETF/Fresh resource path remains a separate conditional adaptation. [Dependencies](dependencies.md#optional-resources-and-coupled-updates) owns its version/resource prerequisites; [profiles](profiles.md#chest-rigs) owns rig admission and native fallback. This policy adds no new optional provider, automatic quarantine, restart override, or UI.
