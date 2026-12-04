@@ -15,6 +15,29 @@ import org.junit.jupiter.api.Test;
 
 class StyleWorkspaceTest {
   @Test
+  void pendingRetryDoesNotKeepTheUnavailableCaptionAndActions() {
+    var unavailable =
+        StylePreferences.availability(
+            design.inherent.reform.minecraft.client.ClientFileSettings.Lifecycle.UNAVAILABLE);
+    var loading =
+        StylePreferences.availability(
+            design.inherent.reform.minecraft.client.ClientFileSettings.Lifecycle.INITIALIZING);
+    assertTrue(unavailable.canRetry());
+    assertFalse(loading.canRetry());
+    assertFalse(loading.ready());
+    assertEquals("Loading settings…", loading.message().getString());
+    assertNotEquals(unavailable.message(), loading.message());
+    assertTrue(
+        StylePreferences.availability(
+                design.inherent.reform.minecraft.client.ClientFileSettings.Lifecycle.READY)
+            .ready());
+    assertFalse(
+        StylePreferences.availability(
+                design.inherent.reform.minecraft.client.ClientFileSettings.Lifecycle.CLOSED)
+            .canRetry());
+  }
+
+  @Test
   void homeTargetsStableCategoriesWithoutOpeningASettingsOwner() {
     var presentation =
         StyleWorkspace.presentation(

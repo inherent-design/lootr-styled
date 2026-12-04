@@ -10,7 +10,7 @@ final class ReformLoaderRangeTest {
   void actualLoaderEnvelopeAndEarlyQualifierGuardAgree() throws Exception {
     try (var input = ReformRuntime.class.getResourceAsStream(ReformRuntime.RESOURCE)) {
       var policy = ReformRuntime.read(input);
-      assertEquals("0.6.0-dev.1", policy.baseline());
+      assertEquals("0.6.0-dev.3", policy.baseline());
       var range =
           net.fabricmc.loader.api.metadata.version.VersionPredicate.parse(
               ">=" + policy.minimum() + " <" + policy.maximumExclusive());
@@ -25,7 +25,15 @@ final class ReformLoaderRangeTest {
         assertTrue(
             range.test(net.fabricmc.loader.api.Version.parse(version)) && policy.admits(version));
       for (String version :
-          new String[] {"0.5.99", "0.7.0", "0.7.0-rc.1", "0.6.0-dev.2", "0.6.1-dev.1"})
+          new String[] {
+            "0.5.99",
+            "0.7.0",
+            "0.7.0-rc.1",
+            "0.6.0-dev.1",
+            "0.6.0-dev.2",
+            "0.6.0-dev.4",
+            "0.6.1-dev.1"
+          })
         assertFalse(
             range.test(net.fabricmc.loader.api.Version.parse(version)) && policy.admits(version));
     }

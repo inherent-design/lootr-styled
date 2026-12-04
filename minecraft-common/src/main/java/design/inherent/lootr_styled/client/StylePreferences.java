@@ -200,18 +200,22 @@ public final class StylePreferences {
     return ClientForm.of(
         StyleSettingsStore.DEFINITION.id(),
         Component.literal("Appearance"),
-        () -> {
-          var lifecycle = preferences.status().lifecycle();
-          return new ClientForm.Availability(
-              lifecycle == ClientFileSettings.Lifecycle.READY,
-              lifecycle == ClientFileSettings.Lifecycle.UNAVAILABLE,
-              Component.literal(
-                  lifecycle == ClientFileSettings.Lifecycle.READY
-                      ? "Ready"
-                      : "Settings unavailable"));
-        },
+        () -> availability(preferences.status().lifecycle()),
         parent -> preferences.screen(parent, Component.literal("Appearance"), options()),
         Optional.of(() -> preferences.retryInitialization()));
+  }
+
+  static ClientForm.Availability availability(ClientFileSettings.Lifecycle lifecycle) {
+    return new ClientForm.Availability(
+        lifecycle == ClientFileSettings.Lifecycle.READY,
+        lifecycle == ClientFileSettings.Lifecycle.UNAVAILABLE,
+        Component.literal(
+            switch (lifecycle) {
+              case READY -> "Ready";
+              case REGISTERED, INITIALIZING -> "Loading settings…";
+              case UNAVAILABLE -> "Settings unavailable";
+              case CLOSED -> "Settings closed";
+            }));
   }
 
   private static ClientFormOptions<ClientSettings> options() {
