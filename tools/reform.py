@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 
@@ -27,3 +28,28 @@ def dependency(target, repository=None):
     result['repository'] = repository
     result['jar'] = jar
     return result
+
+
+def runtime_policy(pins=None):
+    """One manifest supplies engineering identity and runtime envelope; neither substitutes for the other."""
+    pins = pins if pins is not None else json.loads((ROOT / 'gradle/reform.json').read_text())
+    stable = r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)'
+    minimum, maximum = pins['apiMinimum'], pins['apiMaximumExclusive']
+    numeric = lambda value: tuple(int(v) for v in value.split('.'))
+    if not re.fullmatch(stable, minimum) or not re.fullmatch(stable, maximum) or numeric(minimum) >= numeric(maximum):
+        raise ValueError('Invalid re:form runtime bounds')
+    development = pins['runtimeDevelopmentVersions']
+    if not isinstance(development, list) or not all(isinstance(v, str) for v in development) or len(set(development)) != len(development):
+        raise ValueError('Invalid re:form development exceptions')
+    for candidate in development:
+        if not re.fullmatch(stable + r'-dev\.(?:0|[1-9][0-9]*)', candidate) or not numeric(minimum) <= numeric(candidate.split('-dev.')[0]) < numeric(maximum):
+            raise ValueError('An exact development exception must belong to the re:form API family')
+    if not re.fullmatch(stable, pins['version']) and pins['version'] not in development:
+        raise ValueError('An engineering development input needs an explicit exception')
+    if re.fullmatch(stable, pins['version']) and not numeric(minimum) <= numeric(pins['version']) < numeric(maximum):
+        raise ValueError('Engineering baseline must belong to the API family')
+    fabric = f'>={minimum} <{maximum}'
+    return {'fabric': fabric if not development else [fabric] + [f'={v}' for v in development],
+            'neoforge': f'[{minimum},{maximum})',
+            'properties': {'baseline': pins['version'], 'minimum': minimum, 'maximumExclusive': maximum,
+                           'development': ','.join(development)}}

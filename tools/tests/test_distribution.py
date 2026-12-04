@@ -91,7 +91,7 @@ class DistributionTest(unittest.TestCase):
 
     def test_reform_is_required_without_bundling_library_classes(self):
         self.assertFalse(any(n.startswith('design/inherent/reform/') for n in self.entries))
-        for version in (None, '0.1.0', '*'):
+        for version in (None, '0.1.0', '*', '0.5.0', '>=0.5.0'):
             entries = dict(self.entries)
             metadata = json.loads(entries['fabric.mod.json'])
             if version is None:
@@ -100,6 +100,15 @@ class DistributionTest(unittest.TestCase):
                 metadata['depends']['reform'] = version
             entries['fabric.mod.json'] = json.dumps(metadata).encode()
             self.refused(entries, 'wrong re:form dependency')
+
+    def test_runtime_envelope_cannot_ship_without_its_matching_qualifier_guard(self):
+        for key in ('lootr-styled-reform.properties', 'design/inherent/lootr_styled/ReformRuntime.class'):
+            entries = dict(self.entries)
+            del entries[key]
+            self.refused(entries, 'missing re:form')
+        entries = dict(self.entries)
+        entries['lootr-styled-reform.properties'] = entries['lootr-styled-reform.properties'].replace(b'maximumExclusive=0.6.0', b'maximumExclusive=1.0.0')
+        self.refused(entries, 'wrong re:form runtime policy')
 
     def test_superseded_settings_ui_cannot_return_in_a_stale_build(self):
         entries = dict(self.entries)

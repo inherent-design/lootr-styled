@@ -9,6 +9,16 @@ import net.neoforged.fml.loading.FMLPaths;
 public final class LootrStyledNeoForge {
   public LootrStyledNeoForge(
       net.neoforged.fml.ModContainer container, net.neoforged.bus.api.IEventBus bus) {
+    design.inherent.lootr_styled.ReformRuntime.start(
+        net.neoforged.fml.ModList.get().getMods().stream()
+            .filter(mod -> mod.getModId().equals("reform"))
+            .map(mod -> mod.getVersion().toString())
+            .findFirst(),
+        () -> initialize(container, bus));
+  }
+
+  private static void initialize(
+      net.neoforged.fml.ModContainer container, net.neoforged.bus.api.IEventBus bus) {
     ClientRuntime.initialize(
         FMLPaths.CONFIGDIR.get(),
         () ->

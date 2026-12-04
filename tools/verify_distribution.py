@@ -8,11 +8,13 @@ import struct
 import tomllib
 import zipfile
 
+from reform import runtime_policy
+
 
 TARGETS = {'1.21.1': 65, '26.3': 69}
 ARTWORK_MANIFEST = 'lootr-styled-artwork.json'
 MODEL_MANIFEST = 'lootr-styled-content.json'
-REFORM_VERSION = json.loads((Path(__file__).resolve().parents[1] / 'gradle/reform.json').read_text())['version']
+REFORM_RUNTIME = runtime_policy()
 VERSIONS = tomllib.loads((Path(__file__).resolve().parents[1] / 'gradle/libs.versions.toml').read_text())['versions']
 RETIRED_TYPES = (
     'design/inherent/lootr_styled/client/StyleScreen',
@@ -86,6 +88,14 @@ def verify(path, minecraft, loader, version):
         if names.count('design/inherent/lootr_styled/ResourceId.class') != 1:
             raise ValueError(f'{path.name}: missing or duplicate ResourceId.class')
         artwork_inventory(archive, path.name)
+        policy_name = 'lootr-styled-reform.properties'
+        if names.count(policy_name) != 1:
+            raise ValueError(f'{path.name}: missing re:form runtime policy')
+        values = dict(line.split('=', 1) for line in archive.read(policy_name).decode().splitlines() if line)
+        if values != REFORM_RUNTIME['properties']:
+            raise ValueError(f'{path.name}: wrong re:form runtime policy')
+        if 'design/inherent/lootr_styled/ReformRuntime.class' not in names:
+            raise ValueError(f'{path.name}: missing re:form qualifier guard')
         retired_settings_inventory(names, path.name)
         for name in names:
             if name.startswith('design/inherent/lootr_styled/verification/'):
@@ -107,7 +117,7 @@ def verify(path, minecraft, loader, version):
             if (value['depends']['minecraft'] != minecraft or not value['depends'].get('lootr')
                     or not value['depends'].get('fabric-command-api-v2')):
                 raise ValueError(f'{path.name}: wrong Fabric dependency scope')
-            if value['depends'].get('reform') != REFORM_VERSION:
+            if value['depends'].get('reform') != REFORM_RUNTIME['fabric']:
                 raise ValueError(f'{path.name}: wrong re:form dependency')
             if value['depends'].get('fabricloader') != f'>={VERSIONS["fabric-loader"]}':
                 raise ValueError(f'{path.name}: wrong Fabric Loader minimum')
@@ -123,7 +133,7 @@ def verify(path, minecraft, loader, version):
             dependencies = {d['modId']: d for d in value['dependencies']['lootr_styled']}
             if set(dependencies) != {'minecraft', 'neoforge', 'lootr', 'reform'}:
                 raise ValueError(f'{path.name}: wrong required dependency set')
-            if (dependencies['reform']['versionRange'] != f'[{REFORM_VERSION}]'
+            if (dependencies['reform']['versionRange'] != REFORM_RUNTIME['neoforge']
                     or dependencies['reform']['type'] != 'required'):
                 raise ValueError(f'{path.name}: wrong re:form dependency')
             if dependencies['minecraft']['versionRange'] != f'[{minecraft}]':

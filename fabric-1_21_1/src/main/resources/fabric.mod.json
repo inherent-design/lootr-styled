@@ -21,7 +21,7 @@
     "lootr": ">=1.21.1-1.11.38.127",
     "fabric-command-api-v2": "*",
     "fabric-renderer-api-v1": "*",
-    "reform": "${reformVersion}"
+    "reform": "${reformRuntimePredicate}"
   },
   "mixins": [
     "lootr_styled.mixins.json",

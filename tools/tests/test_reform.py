@@ -44,3 +44,30 @@ class ReformInputTest(unittest.TestCase):
         jar.write_bytes(self.bytes + b'changed')
         with self.assertRaisesRegex(ValueError, 'Missing or changed'):
             reform.dependency('neoforge-1_21_1', repo)
+
+
+class RuntimeAdmissionPolicyTest(unittest.TestCase):
+    def pins(self, **changes):
+        return {'version': '0.5.0', 'apiMinimum': '0.5.0', 'apiMaximumExclusive': '0.6.0',
+                'runtimeDevelopmentVersions': [], **changes}
+
+    def test_stable_envelope_does_not_change_exact_build_inputs(self):
+        policy = reform.runtime_policy(self.pins())
+        self.assertEqual('>=0.5.0 <0.6.0', policy['fabric'])
+        self.assertEqual('[0.5.0,0.6.0)', policy['neoforge'])
+        self.assertEqual('0.5.0', policy['properties']['baseline'])
+
+    def test_floor_candidate_exception_uses_fabric_or_without_maven_unions(self):
+        policy = reform.runtime_policy(self.pins(version='0.5.0-dev.7', runtimeDevelopmentVersions=['0.5.0-dev.7']))
+        self.assertEqual(['>=0.5.0 <0.6.0', '=0.5.0-dev.7'], policy['fabric'])
+        self.assertEqual('[0.5.0,0.6.0)', policy['neoforge'])
+        policy = reform.runtime_policy(self.pins(version='0.5.1-dev.7', runtimeDevelopmentVersions=['0.5.1-dev.7']))
+        self.assertEqual('[0.5.0,0.6.0)', policy['neoforge'])
+
+    def test_unknown_candidate_and_qualifier_schemes_are_not_exceptions(self):
+        for changes in ({'version': '0.5.1-dev.7'}, {'runtimeDevelopmentVersions': ['0.5.1-rc.1']},
+                        {'runtimeDevelopmentVersions': ['0.6.0-dev.1']}, {'apiMinimum': '0.5.0-rc.1'},
+                        {'runtimeDevelopmentVersions': ['0.5.1-dev.1', '0.5.1-dev.1']},
+                        {'apiMaximumExclusive': '0.4.0'}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                reform.runtime_policy(self.pins(**changes))

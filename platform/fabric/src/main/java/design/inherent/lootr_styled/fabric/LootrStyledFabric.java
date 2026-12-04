@@ -7,6 +7,14 @@ import net.fabricmc.loader.api.FabricLoader;
 public final class LootrStyledFabric implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
+    design.inherent.lootr_styled.ReformRuntime.start(
+        FabricLoader.getInstance()
+            .getModContainer("reform")
+            .map(mod -> mod.getMetadata().getVersion().getFriendlyString()),
+        () -> initialize());
+  }
+
+  private static void initialize() {
     ClientRuntime.initialize(
         FabricLoader.getInstance().getConfigDir(),
         () ->

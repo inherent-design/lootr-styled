@@ -37,6 +37,12 @@ The input pairs below name the Lootr: Styled and re:form engineering candidates,
 
 Version 0.3.0 is public with exact re:form 0.5.0. All three hosted runner outputs match the eight locally reproduced archives. Normal tag checks, documentation, proofs, and configured security pass. Anonymous downloads of all ten release assets, both checksum manifests, all eight ZIP CRCs, and 1,108 archive entries are verified. The original native scope below carries through identical classes, assets, and sources; publication does not broaden it.
 
+### Runtime admission maintenance
+
+Local `0.3.1-dev.1` passes the four-target required check/build with 921 JUnit results, no failures/errors/skips, and 138 tooling tests. The actual Fabric and Maven parsers are exercised on both game targets, including exact development exceptions and next-family prerelease refusal. Eight new archives are retained. Their packaged policy and qualifier guard admit two synthetic stable versions and refuse four missing/boundary/qualifier cases before a no-op callback on each target. Only the loader entrypoint class changes per target, alongside two new guard classes, the policy resource, and version/dependency declarations; all other runtime classes and assets remain byte-identical to public 0.3.0. Documentation checks cover 82 local links. These are headless loader/parser and actual-JAR checks, not a newly launched Minecraft instance or real newer-provider behavior.
+
+The unreleased 0.3.1 source separates the exact 0.5.0 build/test inputs from stable runtime admission below 0.6.0. A packaged guard rejects unlisted prereleases before client registration. Missing/upper-bound/unknown versions, exact development exceptions, callback refusal, and retained linkage failures have dedicated checks, alongside the actual Fabric/Maven parsers and packaged policy mutations. Qualification results are recorded separately from the historical native journeys below; no real re:form 0.5.1 behavior or new UI/native rendering acceptance is implied. [Runtime admission](runtime-admission.md) owns the current policy and recovery.
+
 ### Semantic integration checks
 
 Private `0.3.0-semantic-dev.8` selects exact final re:form `0.5.0`. The four-target required build passes 883 JUnit results with no failures or skips, 126 tooling tests, and four packaged observer compilations. All Styled classes, assets, and source archives remain byte-identical to dev.7; only the four installable version and dependency declarations change. This local dependency qualification does not establish public availability.

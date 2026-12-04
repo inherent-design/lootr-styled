@@ -26,7 +26,7 @@ side="CLIENT"
 [[dependencies.lootr_styled]]
 modId="reform"
 type="required"
-versionRange="[${reformVersion}]"
+versionRange="${reformNeoForgeRange}"
 side="CLIENT"
 
 [[mixins]]

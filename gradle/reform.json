@@ -8,5 +8,6 @@
     "neoforge-26_3": "023d29bbbee0028a9d2cc9e4c9381cdc6ee3f8e4d102f61078ffa40d9ae2d551"
   },
   "apiMinimum": "0.5.0",
-  "apiMaximumExclusive": "0.6.0"
+  "apiMaximumExclusive": "0.6.0",
+  "runtimeDevelopmentVersions": []
 }
