@@ -22,13 +22,18 @@ final class SemanticInspectionProbe {
   private final ClientEditor<ClientSettings> editor;
   private final JsonArray observations = new JsonArray();
   private ClientUiInspectionSnapshot appearance, profiles;
+  private FrameCapture factsLayoutCapture;
 
   SemanticInspectionProbe(ClientEditingWorkflow workflow, ClientEditor<ClientSettings> editor) {
     this.workflow = workflow;
     this.editor = editor;
   }
 
-  boolean appearance() {
+  boolean appearance() throws Exception {
+    if (factsLayoutCapture == null) factsLayoutCapture = new FrameCapture(workflow.screen());
+    if (!factsLayoutCapture.poll(
+        net.minecraft.client.Minecraft.getInstance(), "semantic-setting-facts-layout"))
+      return false;
     var captured =
         observe(
             "appearance",
@@ -99,11 +104,64 @@ final class SemanticInspectionProbe {
         entries.add(entry);
       }
       row.add("entries", entries);
+      row.add("factLayout", factLayout());
+      row.add("factLayoutCapture", factsLayoutCapture.receipt("semantic-setting-facts-layout"));
       observations.add(row);
       return true;
     } catch (ReflectiveOperationException failed) {
       throw new IllegalStateException("Could not inspect the original form's cached facts", failed);
     }
+  }
+
+  /** Bounds from the original native panel, not reconstructed labels or replacement rows. */
+  private JsonArray factLayout() throws ReflectiveOperationException {
+    Object panel = read(workflow.screen(), "panel");
+    if (!(read(panel, "entryFactWidgets") instanceof java.util.Map<?, ?> facts)
+        || !(read(panel, "rows") instanceof java.util.List<?> rows))
+      throw new IllegalStateException("Original form panel facts are unavailable");
+    var result = new JsonArray();
+    for (var original : rows) {
+      Object key = read(original, "key");
+      if (!(read(original, "controls") instanceof java.util.List<?> controls)
+          || !(facts.get(key) instanceof java.util.List<?> footers)) continue;
+      int bottom = Integer.MIN_VALUE;
+      for (var control : controls)
+        if (control instanceof net.minecraft.client.gui.components.AbstractWidget widget
+            && widget.visible
+            && widget.getHeight() > 0)
+          bottom = Math.max(bottom, widget.getY() + widget.getHeight());
+      if (bottom == Integer.MIN_VALUE) continue;
+      for (var footer : footers) {
+        if (!(footer instanceof net.minecraft.client.gui.components.AbstractWidget widget)
+            || !widget.visible
+            || widget.getHeight() <= 0) continue;
+        if (widget.getY() < bottom)
+          throw new IllegalStateException("Original setting fact overlaps its input: " + key);
+        var observed = new JsonObject();
+        observed.addProperty("row", key.toString());
+        observed.addProperty("controlBottom", bottom);
+        observed.addProperty("footerTop", widget.getY());
+        observed.addProperty("footerHeight", widget.getHeight());
+        observed.addProperty("footerIdentity", System.identityHashCode(widget));
+        result.add(observed);
+      }
+    }
+    if (result.isEmpty())
+      throw new IllegalStateException("No original setting footer/input geometry was observed");
+    return result;
+  }
+
+  private static Object read(Object owner, String name) throws ReflectiveOperationException {
+    for (Class<?> type = owner.getClass(); type != null; type = type.getSuperclass()) {
+      try {
+        var field = type.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(owner);
+      } catch (NoSuchFieldException next) {
+        // The original panel and its layout state can live at different native class depths.
+      }
+    }
+    throw new NoSuchFieldException(name);
   }
 
   boolean profiles() {

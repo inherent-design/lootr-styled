@@ -20,7 +20,7 @@ Use `/lootrstyled inspect` for an optional read-only developer inspector beside 
 
 Default includes the selected chest and barrel artwork. Layered trim, emission, and recoloring remain design work. [Verification](docs/verification.md) records tested behavior and limits.
 
-The unreleased 0.4 development line uses exact re:form `0.6.0-dev.4` for quiet setting facts. Its stable runtime family is `>=0.6.0 <0.7.0`, with only that exact development exception. Public 0.3.0 still requires exact 0.5.0. See [runtime compatibility and recovery](docs/runtime-admission.md).
+The unreleased 0.4 development line uses exact re:form `0.6.0-dev.5` for quiet setting facts. Its stable runtime family is `>=0.6.0 <0.7.0`, with only that exact development exception. Public 0.3.0 still requires exact 0.5.0. See [runtime compatibility and recovery](docs/runtime-admission.md).
 
 Development uses [the pinned dependencies](gradle/reform.json) and an explicit staged repository for unpublished candidates. [Verification](docs/verification.md#semantic-integration-checks) distinguishes current interface checks from historical renderer and integration evidence. See [development](docs/development.md) for build and fixture instructions.
 

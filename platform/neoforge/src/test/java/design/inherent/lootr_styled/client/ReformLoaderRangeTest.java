@@ -10,7 +10,7 @@ final class ReformLoaderRangeTest {
   void actualLoaderEnvelopeAndEarlyQualifierGuardAgree() throws Exception {
     try (var input = ReformRuntime.class.getResourceAsStream(ReformRuntime.RESOURCE)) {
       var policy = ReformRuntime.read(input);
-      assertEquals("0.6.0-dev.4", policy.baseline());
+      assertEquals("0.6.0-dev.5", policy.baseline());
       var range =
           org.apache.maven.artifact.versioning.VersionRange.createFromVersionSpec(
               "[" + policy.minimum() + "," + policy.maximumExclusive() + ")");
@@ -35,7 +35,8 @@ final class ReformLoaderRangeTest {
             "0.6.0-dev.1",
             "0.6.0-dev.2",
             "0.6.0-dev.3",
-            "0.6.0-dev.5",
+            "0.6.0-dev.4",
+            "0.6.0-dev.6",
             "0.6.1-dev.1"
           })
         assertFalse(
