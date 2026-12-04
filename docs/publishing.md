@@ -1,29 +1,57 @@
-# Publishing and pack integration
+# Publishing
 
-The build produces four installable artifacts and four source artifacts under `build/distributions/`. [Verification](verification.md) records the exercised presentation features and their limits. Local instance qualification and public publication are separate operations.
+Release artifacts, hosted availability, installed packs, and native behavior need separate evidence. This guide describes an authorized release; it does not grant publication or instance-operation authority.
 
-Before a release, complete the current product's native acceptance and review the actual distribution inventory. Set the version through `mod_version` in `gradle.properties`, run the applicable independent tests and `./gradlew --no-daemon check build`, then retain SHA-256 identities for the exact outputs. A passing bootstrap or configured CI is insufficient for a renderer release.
+## Prepare the source
 
-Integrate or reconcile the qualified feature branch into this repository's main before tagging. Coordinate any other main writer, preserve unrelated work, and record the actual feature, base, main, and integration commits. Qualify the merged source and its resulting artifacts; a feature-branch result or another repository's integration does not establish that state. Do not reset unrelated changes or rewrite published history to obtain a clean release source.
+Run the following checks from the repository root.
 
-Compare the outputs with a clean checkout using the same qualified dependencies and toolchains. Archive order and timestamps are normalized, and empty directories are excluded, so leftover local resource directories do not become release inputs.
+1. Select a stable product version in `mod_version` in [gradle.properties](../gradle.properties).
+2. Resolve the selected public re:form release for every game/loader target and verify the original hashes in [the manifest](../gradle/reform.json). A staged repository or public predecessor cannot stand in for public availability.
+3. Integrate/reconcile the selected source into main with other writers. Preserve unrelated changes; qualify the resulting source/artifacts, not only a feature branch. Never force-reset work or rewrite published history to obtain a clean source.
+4. Complete affected native acceptance and review retained coverage/limits. A bootstrap or four-target build is not renderer acceptance. Verify changed inheritance, precedence, profiles/reload, optional absence, and target-specific behavior where affected.
+5. Run the required build, formatter, docs/workflow checks, relevant Java/tooling/resource tests, configured security, and clean-source reproduction.
 
-The selected re:form dependency must resolve publicly with the exact game/loader bytes in [the pin manifest](../gradle/reform.json). Local candidate qualification uses an explicitly staged Maven repository and does not establish hosted availability. When advancing the engineering baseline, select a public library release, refresh its four hashes, reconcile the separately admitted API family, and rerun affected acceptance. A compatible installed patch does not require a build-pin change merely to pass runtime admission. Keep the library external and include its installation requirement in release instructions.
+```sh
+./gradlew --no-daemon --max-workers=2 check build
+mise run check:docs
+mise run check:ci
+```
 
-Verify client-only loading, native/default and resource-pack model inheritance, explicit Lootr override priority, profile/reload behavior and optional rig absence against each advertised target. Retain the tested upstream dependency and artifact identities. Do not extrapolate one loader, Minecraft version or shader result to the others.
+Retain exact source, dependency and output identities, commands, outcomes, and omissions. Compare eight artifacts with a clean source checkout using the same tools/dependencies. Archive ordering, timestamps, line endings, and empty-directory handling must reproduce across hosts.
 
-Inspect both installable and source artifacts for donor files, pending artwork, foreign classes and accidental vanilla output overrides. Permission-pending previews remain local and separate from the base. Source license text does not clear artwork for publication. Do not copy another product's security exceptions without reviewing their exact applicability.
+## Review distributions and attribution
 
-The distribution verifier checks safe, unique archive paths and the presence of LICENSE and NOTICE in both artifact types. Source archives must contain the project's Java sources without foreign source namespaces, compiled classes or verification-only code. Fabric 1.21.1 stages `remapSourcesJar`, whose manifest must declare the intermediary mapping namespace; the other targets stage `sourcesJar`. Mutation tests exercise these refusals against the actual built distributions.
+Expect four installable JARs and four source JARs in `build/distributions/`. [The verifier](../tools/verify_distribution.py) checks safe unique archive paths, LICENSE/NOTICE, target/side/dependency declarations, expected content, and excluded foreign/probe/vanilla outputs. Source JARs must contain own Java sources, no classes or foreign source namespaces. Legacy Fabric stages intermediary `remapSourcesJar`; other targets stage `sourcesJar`. Mutation tests exercise refusals against actual archives.
 
-When artwork is included, carry its source credits, license links and modification notices with the assets and in the bundled [NOTICE](../NOTICE). Keep Apache-2.0 code terms distinct from artwork terms and record each donor's permission basis. [Development](development.md#artwork-handoffs) owns handoff checks.
+Review artwork separately from code. Carry sources, permissions, license links, and modification notices in [NOTICE](../NOTICE); Apache-2.0 code terms do not clear artwork or rigs. Keep permission-pending local inputs out of all public/base/source artifacts. [Artwork handoffs](development.md#artwork-handoffs) covers changed assets. Recheck a security finding's actual applicability rather than borrowing another project's exceptions.
 
-Publication requires explicit authorization. Main checks retain the three runner artifact sets and the resolved core/test dependency inventory for three days. The tag workflow requires successful main push checks for the exact tagged commit and unexpired artifacts from that run. It scans the same inventory and source again without rebuilding, verifies that all three runner sets are byte-identical, and prepares a draft with both checksum manifests. Tags do not launch another full build. If checks or artifacts are missing, finish or rerun main checks, then rerun the tag workflow; no fallback to another commit is allowed.
+## Main checks and tag promotion
 
-Manual build runs may retain review artifacts, but they are not eligible to replace main push checks. Scheduled and standalone security runs still resolve their own inventory. The release workflow never publishes automatically: inspect its draft, generated notes, exact version and ten assets, then publish and verify anonymous downloads. A failed or interrupted draft upload is not permission to overwrite an existing release; inspect its current assets before retrying.
+[Main CI](../.github/workflows/build.yml) checks all targets on Linux, Windows, and macOS, alongside docs, formal checks, and configured security. Main push runs retain three artifact sets and the resolved core/test inventory for three days. Download and compare the actual runner files with each other and the retained qualified outputs.
 
-The modpack cutover is a separate source integration. Pin the qualified candidate/release, remove only the duplicate Lootr-specific generated contributions and preserve the selected vanilla composition, Atlas and relighting tools. Keep pack-managed rules and explicitly seeded player/profile edits with their respective owners. Verify the final effective resource order in an isolated client. Personal instance synchronization or server/world operations require their own authorization.
+Create and push an annotated `v<major>.<minor>.<patch>` tag only for the exact successful main commit, with its stable version matching `mod_version`. [The tag workflow](../.github/workflows/release.yml) requires that exact main push run and unexpired artifacts. Manual review artifacts cannot replace it. If checks or retention are missing, finish/rerun main checks, then rerun the tag workflow; do not substitute another commit.
 
-For an authorized Prism update, stop Minecraft and verify the existing instance root contains `instance.cfg`, `mmc-pack.json` and `.empack/instance.json` before running instance commands there. An authoring checkout is not an instance root. Compare release entries first and preserve settings, worlds and unrelated candidates. Reconcile the installed ledger/release archive, `.minecraft/.empack-consumer/release.json`, its referenced assets and `.empack-tools/prepare.json` together. The release digest must agree in the ledger, consumer file and prepare arguments. Run native `empack instance ensure` with that exact release identity and require no file changes before relaunch.
+The tag scans the retained inventory and source again without rebuilding. [release.py](../tools/release.py) validates a clean tagged source, stable version, all three identical eight-file sets, and archive inventories. It creates a draft containing the eight JARs and SHA256SUMS/SHA512SUMS. A failed/interrupted upload requires inspection of the existing draft/assets before retry, not overwriting an existing release.
 
-For a release, follow [runtime dependency admission](runtime-admission.md): verify the stable family, exact qualifier exceptions, mandatory failure guidance, and actual four-target packaged guard together. Keep attempted versions distinct from tested artifact identities. Require the selected public provider and verified public download URLs before consumer publication; preserve existing published artifacts rather than overwriting them.
+## Publish and verify downloads
+
+Inspect the draft's exact tag, source, title, changelog, and ten assets. Keep release notes about actual user-visible changes and requirements; do not paste a private run diary. Verify downloaded draft bytes, sizes, GitHub digests, both manifests, and archive contents against the qualified outputs.
+
+After explicit publication, repeat downloads anonymously. Verify public release state, final URLs, both manifests, all eight archive CRCs/content, and exact first-output hashes. Record that public handoff separately from local/native qualification. Workflows prepare drafts; they never publish automatically.
+
+[Verification](verification.md) records executed releases. A newly edited description or guide does not retroactively change a published artifact or refresh its tests.
+
+## Distribution listings
+
+When Modrinth, CurseForge, or another listing is selected, review that host's current requirements before submission. Adapt the player-facing summary, installation, game/loader/side tags, dependency relationships, accurate screenshots/icon, changelog, support/source links, attribution, licenses, and applicable disclosures. A repository README is not automatically a suitable store description.
+
+Use actual project imagery and preserve human/third-party provenance. Check permissions independently of whether a format parser accepts an asset. Do not claim every admitted future patch is tested, or label all contents Apache-2.0 when artwork has different terms. Useful current policy entry points are [Modrinth content disclosures](https://support.modrinth.com/en/articles/16567675-content-disclosures) and [CurseForge moderation policies](https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies).
+
+No provider project/account, upload, or publication follows automatically from completing the documentation or GitHub release.
+
+## Pack integration
+
+Pack maintainers select one coherent public runtime tuple, preserve existing settings/worlds and independent resource owners, and verify effective resource order in their selected installed context. Remove only duplicate Lootr-specific contributions; do not discard pack-owned vanilla composition, Atlas, or relighting tools as part of this addon release.
+
+Source/lock updates, derived exports, installed files, a running client, and a running server are different states. Follow the pack's own installation/recovery procedure before separately authorized instance changes. The [historical pack procedure](https://github.com/mannie-exe/lootr-styled/blob/d7110475a3e51633ae023ef9d66390cea29d193b/docs/publishing.md) retains the earlier Prism ledger/release-identity checks; it grants no authority to operate a personal instance.

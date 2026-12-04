@@ -6,7 +6,7 @@ modId="lootr_styled"
 version="${version}"
 displayName="Lootr: Styled"
 authors="inherent.design contributors"
-description="Client-side model and artwork compatibility for Lootr."
+description="Custom profiles, artwork, and interactive previews for Lootr chests and barrels."
 [[dependencies.lootr_styled]]
 modId="minecraft"
 type="required"

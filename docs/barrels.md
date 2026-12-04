@@ -4,9 +4,9 @@ Lootr owns the block, container, viewer count, physical `OPEN`, facing and per-p
 
 ## Geometry and material
 
-Default uses a common shell and rim, with separate lid/handle/roof fill and revealed interior. Closed models contain 32 cuboids and 76 quads; open models contain 25 cuboids and 98 quads. Their occupied cells exactly match the owner's voxel reference: 3,912 closed and 1,272 open. The closed model has one fully covered internal quad because native elements require a face. The open cavity has inward walls and a solid floor, without an opaque carrier.
+Default uses a common shell and rim, with separate lid/handle/roof fill and revealed interior. Closed models contain 32 cuboids and 76 quads; open models contain 25 cuboids and 98 quads. Their occupied cells exactly match the [owner's voxel references](../core/src/test/resources/fixtures/barrels/README.md): 3,912 closed and 1,272 open. The closed model has one fully covered internal quad because native elements require a face. The open cavity has inward walls and a solid floor, without an opaque carrier.
 
-Unchanged outer walls retain the same quad boundaries, orientation and texture binding. Persistent rim regions share continuous texture fields. The current material pattern also keeps the shared underside consistent between states.
+Unchanged outer walls retain the same quad boundaries, orientation and texture binding. Persistent rim regions share continuous texture fields. The material pattern keeps the shared underside consistent between states.
 
 Barrel trim shading uses membership of the actual exposed face. Importing shadow roles from a differently shaped trim can introduce isolated dark strips, even when the numerical lighting response matches its formula. The texture generator owns that classification and its regressions; the client publishes the admitted artwork without recoloring it. Chest artwork uses its separately approved treatment.
 
@@ -30,4 +30,4 @@ Resource reload compiles bounded bytes; native model bake creates variants and q
 
 Lighting markers retain no source handles. The Fabric material cache belongs to its baked wrapper and current renderer/material identity; it retires with that resource generation. There is no position/player cache or global selected-state variable. Minecraft/Sodium may still rebuild and upload a containing section when a state changes.
 
-The two padded maps occupy 524,288 base texels and 2,793,472 decoded RGBA bytes through mip 4, compared with 349,184 bytes for the former four 128×128 maps. This is a visual-correctness cost, not a claimed frame-rate improvement. The existing image and aggregate publication budgets are unchanged. [Verification](verification.md) separates native sampling, cached queries, rendered scenes and launcher evidence.
+The two padded maps occupy 524,288 base texels and 2,793,472 decoded RGBA bytes through mip 4. This is a visual-correctness cost, not a claimed frame-rate improvement. The existing image and aggregate publication budgets are unchanged. [Verification](verification.md) separates native sampling, cached queries, rendered scenes and launcher evidence.

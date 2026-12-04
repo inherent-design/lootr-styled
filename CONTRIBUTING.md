@@ -1,9 +1,9 @@
 # Contributing
 
-Read [AGENTS.md](AGENTS.md) and the affected development contract. Keep changes focused and preserve native behavior, client-side isolation and independent optional-resource boundaries.
+Start with [Development](docs/development.md), then the affected contract in the [documentation index](README.md#further-reading-and-participation). Keep changes focused and preserve native gameplay, client isolation, independent Models/Artwork choices, and optional-resource boundaries. [AGENTS.md](AGENTS.md) records durable repository working rules.
 
-Use the pinned Gradle Wrapper and Java toolchains. Run applicable checks and record actual tested artifacts, inputs and limitations. Resource parsing, model compilation and native visual evidence establish different things. Add a negative case where a boundary can otherwise fail silently.
+Use the pinned wrapper and toolchains. Run checks for the changed boundary and record actual inputs, artifacts, results, and limitations. Parser tests, model proofs, packaged checks, native execution, and visual review establish different things. Include a negative case when failure could otherwise be silent; no unrelated full native matrix is required for an editorial change.
 
-Do not submit copied donor artwork or rigs without their provenance and applicable permissions. Keep local preview inputs, private task state and personal worlds out of Git. Markdown prose is unwrapped. Use conventional commit subjects and meaningful, proportionate commit descriptions.
+Follow [interface writing](docs/interface.md) for UI/docs wording and [runtime admission](docs/runtime-admission.md) for dependency changes. Preserve machine IDs, serialization, exact engineering hashes, and meaningful version bounds. Public artifacts are immutable; dependency metadata and guards change coherently in a new selected release.
 
-Follow [runtime dependency admission](docs/runtime-admission.md) for dependency changes. Keep exact engineering hashes separate from bounded runtime support and owner-selected pack versions. Include minimum/upper/qualifier and pre-entry refusal cases, preserve mandatory prerequisites, and distinguish synthetic admission checks from real newer-artifact qualification. Update metadata, qualifier guards, artifact checks, and guidance as one change; prepare a new maintenance coordinate without rewriting a public release.
+Use conventional commits and proportionate descriptions. Keep Markdown unwrapped and formatted by the repository tools. Do not commit personal paths/state, worlds, private runs, credentials, or copied donor content. Artwork needs provenance and applicable permission under [NOTICE](NOTICE). Report vulnerabilities through [Security](SECURITY.md).

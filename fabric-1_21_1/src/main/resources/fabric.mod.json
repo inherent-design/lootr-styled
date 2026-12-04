@@ -3,7 +3,7 @@
   "id": "lootr_styled",
   "version": "${version}",
   "name": "Lootr: Styled",
-  "description": "Client-side model and artwork compatibility for Lootr.",
+  "description": "Custom profiles, artwork, and interactive previews for Lootr chests and barrels.",
   "authors": [
     "inherent.design contributors"
   ],

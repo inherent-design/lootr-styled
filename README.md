@@ -1,50 +1,49 @@
 # Lootr: Styled
 
-## Features and getting started
+Client-side model and artwork styling for [Lootr](https://modrinth.com/mod/lootr) chests and barrels, developed under inherent.design.
 
-Client-side chest and barrel styling for [Lootr](https://modrinth.com/mod/lootr), developed under inherent.design. Supports Minecraft 1.21.1 and 26.3 on Fabric and NeoForge.
+- Inherit supported resource-pack models or choose custom profiles.
+- Select Models and Artwork independently, including the bundled Default barrel geometry and artwork.
+- Try profiles in interactive previews before changing the draft.
+- Adapt supported Fresh Objects resources, or retain native models and lid motion.
+- Export artwork or Default barrel geometry for local editing.
 
-- Inherit supported vanilla/resource-pack models or choose custom profiles.
-- Select models and artwork independently, with optional Fresh Objects animation support.
-- Export artwork or the Default barrel model for editing.
+![Profiles view showing a Lootr barrel audition and interactive preview controls](docs/images/profiles-preview.png)
 
-Install Lootr and [re:form 0.6.0](https://github.com/mannie-exe/reform/releases/tag/v0.6.0) for your game and loader, then add the matching [Lootr: Styled artifact](https://github.com/mannie-exe/lootr-styled/releases) to the client. Open `/lootrstyled`, or use the NeoForge Mods configuration button. Choose Models and Artwork, then Save and reload resources. Local profiles live under `config/lootr_styled/`.
+## Installation
+
+Supports Minecraft **1.21.1** and **26.3**, on **Fabric** and **NeoForge**. Install the matching game/loader builds of Lootr, [re:form](https://github.com/mannie-exe/reform/releases), and [Lootr: Styled](https://github.com/mannie-exe/lootr-styled/releases) on the client. Follow Lootr's own dependency requirements as well.
+
+Stable re:form versions `>=0.6.0 <0.7.0` are admitted. Development and prerelease versions require an explicitly qualified build; this release admits none. An admitted future patch is not automatically a tested combination. See [runtime compatibility and recovery](docs/runtime-admission.md).
 
 ## Settings and previews
 
-Appearance and Profiles adapt to smaller windows, and profile try-ons remain separate from staging a Models or Artwork choice. Explicit choices keep separate Undo steps. Existing settings, defaults, profile IDs, and independent selections are preserved.
+Open `/lootrstyled`, or the NeoForge Mods configuration button. Choose Models and Artwork, then **Save and reload resources** to apply them. **Save settings** persists the draft without applying it. Local profiles live under `config/lootr_styled/`.
 
-Drag inside either preview to orbit, right-drag to pan, or use the wheel to zoom. Visible help lists the modifier and keyboard alternatives, including Frame, Reset, and Escape to cancel a drag. The taller preview retains its camera without preparing another scene.
+Appearance edits the draft. Profiles browses the same catalogue and lets you try a profile without changing either saved selection. **Use for Models** and **Use for Artwork** explicitly stage a choice. Undo and Redo operate on that retained draft.
 
-Use `/lootrstyled inspect` for an optional read-only developer inspector beside the existing workspace. **Capture** inspects the mounted Appearance or Profiles content without opening another document. Ordinary entry keeps the inspector closed. Container, looted state, and Open controls continue to update previews while retaining rotation.
+Drag a preview to orbit, right-drag to pan, and use the wheel to zoom. Visible help provides modifier and keyboard alternatives, Frame, Reset, and Escape cancellation. Container, Looted, and Open select static preview poses; the preview does not play Fresh animations or reproduce world lighting.
 
-Default includes the selected chest and barrel artwork. Layered trim, emission, and recoloring remain design work. [Verification](docs/verification.md) records tested behavior and limits.
-
-Runtime admission permits stable re:form `>=0.6.0 <0.7.0`; build and test inputs remain pinned to exact artifacts. Unlisted development and prerelease versions are refused. See [runtime compatibility and recovery](docs/runtime-admission.md).
-
-Development uses [the pinned dependencies](gradle/reform.json) and an explicit staged repository for unpublished candidates. [Verification](docs/verification.md#semantic-integration-checks) distinguishes current interface checks from historical renderer and integration evidence. See [development](docs/development.md) for build and fixture instructions.
+The editor adapts to smaller windows. Layered trim, emission, and recoloring are not implemented. [Verification](docs/verification.md) records actual coverage and remaining limits.
 
 ## Further reading and participation
 
-| Guide                                  | Owns                                                          |
-| -------------------------------------- | ------------------------------------------------------------- |
-| [Profiles](docs/profiles.md)           | Settings, selection, precedence, profile formats, and exports |
-| [Architecture](docs/architecture.md)   | Module boundaries, resource publication, and lifetimes        |
-| [Barrel rendering](docs/barrels.md)    | Geometry, state, lighting, culling, and asset costs           |
-| [Interface writing](docs/interface.md) | Labels, feedback, and shared UI ownership                     |
-| [Development](docs/development.md)     | Prerequisites, commands, fixtures, and artwork handoffs       |
-| [Dependencies](docs/dependencies.md)   | Input pins, adapters, updates, and retirement                 |
-| [Verification](docs/verification.md)   | Observed checks and their limits                              |
-| [Publishing](docs/publishing.md)       | Release checks and pack cutover                               |
+| Guide                                              | Purpose                                                                |
+| -------------------------------------------------- | ---------------------------------------------------------------------- |
+| [Profiles](docs/profiles.md)                       | Use settings, create profiles, resolve fallbacks, and export resources |
+| [Runtime compatibility](docs/runtime-admission.md) | Required dependencies, admitted versions, and recovery                 |
+| [Development](docs/development.md)                 | Set up a checkout, build, inspect, and choose checks                   |
+| [Architecture](docs/architecture.md)               | Module boundaries, resource publication, and preview lifetimes         |
+| [Barrel rendering](docs/barrels.md)                | Geometry, lighting, state, and asset costs                             |
+| [Interface writing](docs/interface.md)             | Action names, navigation, feedback, and retained results               |
+| [Dependencies](docs/dependencies.md)               | Update build inputs and native adapters                                |
+| [Verification](docs/verification.md)               | Current checks, historical evidence, and limits                        |
+| [Publishing](docs/publishing.md)                   | Prepare and verify a release                                           |
 
-Follow [contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md) for changes and disclosures.
+Use [GitHub issues](https://github.com/mannie-exe/lootr-styled/issues) for bugs and feature requests. Follow [Contributing](CONTRIBUTING.md) for changes and [Security](SECURITY.md) for private vulnerability reports.
 
 ## Licensing and attribution
 
-Project code by inherent.design contributors is licensed under [Apache-2.0](LICENSE). Artwork and rigs retain their own terms; [NOTICE](NOTICE) records source permissions and modifications. The selected artwork combines adjusted Pixel Perfection Legacy dark-oak wood, recolored Spectral chest trims and an owner-authored barrel trim pattern.
+Code is [Apache-2.0](LICENSE). Artwork and rigs retain their own terms; [NOTICE](NOTICE) records sources, permissions, and modifications.
 
-| Source                                                                               | Authors                          | Contribution                              | Terms                                                                                   |
-| ------------------------------------------------------------------------------------ | -------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------- |
-| [Lootr](https://github.com/LootrMinecraft/Lootr)                                     | Noobanidus and contributors      | Original mod and native container formats | [MIT code; assets reserved](https://www.curseforge.com/minecraft/mc-mods/lootr/license) |
-| [Pixel Perfection Legacy](https://modrinth.com/resourcepack/pixel-perfection-legacy) | XSSheep; continued by NovaWostra | Dark-oak wood                             | [Published permissions](https://modrinth.com/resourcepack/pixel-perfection-legacy)      |
-| [Spectral](https://modrinth.com/resourcepack/spectral)                               | Fulmine                          | Chest trim artwork                        | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)                   |
+Default artwork uses adjusted [Pixel Perfection Legacy](https://modrinth.com/resourcepack/pixel-perfection-legacy) dark-oak wood by XSSheep, continued by NovaWostra, and adapted [Spectral](https://modrinth.com/resourcepack/spectral) chest framing by Fulmine under CC BY-NC-SA 4.0. The project owner authored the Default barrel geometry and barrel trim pattern. Lootr is by Noobanidus and contributors; its code and asset terms are distinct. The code license does not relicense these contributions.
