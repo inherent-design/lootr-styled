@@ -107,7 +107,7 @@ class DistributionTest(unittest.TestCase):
             del entries[key]
             self.refused(entries, 'missing re:form')
         entries = dict(self.entries)
-        entries['lootr-styled-reform.properties'] = entries['lootr-styled-reform.properties'].replace(b'maximumExclusive=0.6.0', b'maximumExclusive=1.0.0')
+        entries['lootr-styled-reform.properties'] += b'\nmaximumExclusive=99.0.0\n'
         self.refused(entries, 'wrong re:form runtime policy')
 
     def test_superseded_settings_ui_cannot_return_in_a_stale_build(self):

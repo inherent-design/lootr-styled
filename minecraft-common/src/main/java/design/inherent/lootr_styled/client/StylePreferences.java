@@ -6,6 +6,7 @@ import design.inherent.reform.minecraft.client.ClientFileSettings;
 import design.inherent.reform.minecraft.client.ClientForm;
 import design.inherent.reform.minecraft.client.ClientFormOptions;
 import design.inherent.reform.minecraft.client.ClientRegistration;
+import design.inherent.reform.minecraft.client.FormEntryFacts;
 import design.inherent.reform.minecraft.client.FormInformation;
 import design.inherent.reform.minecraft.client.ReferenceTitles;
 import design.inherent.reform.owner.ApplicationEffects;
@@ -227,19 +228,29 @@ public final class StylePreferences {
             definition ->
                 Optional.of(
                     FormInformation.of(
-                        definition,
-                        info ->
-                            new FormInformation.Subject(
-                                    Component.literal(help(info.path())),
-                                    List.of(
-                                        new FormInformation.Fact(
-                                            Component.literal("Last reload"),
-                                            Component.literal(
-                                                operations.application().last().message()))),
-                                    List.of(),
-                                    Optional.of("settings.json"))
-                                .withTechnicalDetails(
-                                    FormInformation.TechnicalDetails.DISCLOSURE))));
+                            definition,
+                            info ->
+                                new FormInformation.Subject(
+                                        Component.literal(help(info.path())),
+                                        List.of(
+                                            new FormInformation.Fact(
+                                                Component.literal("Last reload"),
+                                                Component.literal(
+                                                    operations.application().last().message()))),
+                                        List.of(),
+                                        Optional.of("settings.json"))
+                                    .withTechnicalDetails(
+                                        FormInformation.TechnicalDetails.DISCLOSURE))
+                        .withEntryFacts(
+                            FormEntryFacts.of(
+                                definition,
+                                StyleEntryFacts.PATHS,
+                                (path, view) ->
+                                    StyleEntryFacts.describe(
+                                        path,
+                                        view,
+                                        operations.application().last(),
+                                        operations.application().reloading())))));
   }
 
   /** Borrow the same generation-bound catalogue used by the two settings fields. */

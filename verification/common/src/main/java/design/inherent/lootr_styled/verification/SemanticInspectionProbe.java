@@ -7,6 +7,7 @@ import design.inherent.lootr_styled.profile.ClientSettings;
 import design.inherent.reform.definition.FieldPath;
 import design.inherent.reform.minecraft.client.ClientEditingWorkflow;
 import design.inherent.reform.minecraft.client.ClientEditor;
+import design.inherent.reform.minecraft.client.ClientEntryFacts;
 import design.inherent.reform.minecraft.client.ClientUiInspectionSnapshot;
 import design.inherent.reform.owner.PolicyRefusal;
 import design.inherent.reform.presentation.DestinationId;
@@ -49,8 +50,60 @@ final class SemanticInspectionProbe {
         .form()
         .componentInspection(new FormTarget.Section("group:verification_unopened"), LIMITS)
         .isPresent()) throw new IllegalStateException("Inspection constructed an unknown section");
+    if (!settingFacts()) return false;
     appearance = captured;
     return true;
+  }
+
+  /** Passive witness of the real generated form's cached facts; never calls its callback. */
+  private boolean settingFacts() {
+    try {
+      var form = editor.form();
+      var field = form.getClass().getDeclaredField("entryFactsSnapshot");
+      field.setAccessible(true);
+      Object value = field.get(form);
+      if (!(value instanceof java.util.Map<?, ?> facts))
+        throw new IllegalStateException("Original setting facts are not a map");
+      if (facts.isEmpty()) return false;
+      var expected =
+          java.util.Set.of(
+              FieldPath.ROOT.field("enabled"),
+              FieldPath.ROOT.field("models"),
+              FieldPath.ROOT.field("artwork"),
+              FieldPath.ROOT.field("freshObjects"));
+      if (!facts.keySet().equals(expected))
+        throw new IllegalStateException("Setting facts replaced or omitted an original field");
+      var row = new JsonObject();
+      row.addProperty("location", "appearance-setting-facts");
+      row.addProperty("formClass", form.getClass().getName());
+      row.addProperty("sameEditor", workflow.editor(StyleSettingsStore.DEFINITION) == editor);
+      var entries = new JsonArray();
+      for (var path : expected) {
+        if (!(facts.get(path) instanceof ClientEntryFacts observed))
+          throw new IllegalStateException("Setting facts have the wrong native type");
+        if (!observed.facts().stream()
+            .map(fact -> fact.text().getString())
+            .toList()
+            .equals(java.util.List.of("Client", "Reload resources")))
+          throw new IllegalStateException(
+              "Native setting facts lost applicability or reload timing");
+        if (observed.facts().get(1).icon() != ClientEntryFacts.Icon.RELOAD
+            || observed.status().filter(ClientEntryFacts.Status::failure).isPresent())
+          throw new IllegalStateException("Native setting facts contain an error or wrong timing");
+        var entry = new JsonObject();
+        entry.addProperty("path", path.toString());
+        entry.addProperty("applicability", observed.facts().getFirst().text().getString());
+        entry.addProperty("application", observed.facts().get(1).text().getString());
+        entry.addProperty("informationFacts", observed.informationFacts().size());
+        entry.addProperty("status", observed.status().map(s -> s.text().getString()).orElse(""));
+        entries.add(entry);
+      }
+      row.add("entries", entries);
+      observations.add(row);
+      return true;
+    } catch (ReflectiveOperationException failed) {
+      throw new IllegalStateException("Could not inspect the original form's cached facts", failed);
+    }
   }
 
   boolean profiles() {

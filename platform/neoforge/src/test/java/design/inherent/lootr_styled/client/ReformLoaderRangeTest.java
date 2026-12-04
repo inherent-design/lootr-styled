@@ -10,19 +10,25 @@ final class ReformLoaderRangeTest {
   void actualLoaderEnvelopeAndEarlyQualifierGuardAgree() throws Exception {
     try (var input = ReformRuntime.class.getResourceAsStream(ReformRuntime.RESOURCE)) {
       var policy = ReformRuntime.read(input);
-      assertEquals("0.5.0", policy.baseline());
+      assertEquals("0.6.0-dev.1", policy.baseline());
       var range =
           org.apache.maven.artifact.versioning.VersionRange.createFromVersionSpec(
               "[" + policy.minimum() + "," + policy.maximumExclusive() + ")");
-      for (String version : new String[] {"0.5.0", "0.5.1", "0.5.99"})
+      assertTrue(
+          range.containsVersion(
+                  new org.apache.maven.artifact.versioning.DefaultArtifactVersion(
+                      policy.baseline()))
+              && policy.admits(policy.baseline()));
+      for (String version : new String[] {"0.6.0", "0.6.1", "0.6.99"})
         assertTrue(
             range.containsVersion(
                     new org.apache.maven.artifact.versioning.DefaultArtifactVersion(version))
                 && policy.admits(version));
       assertTrue(
           range.containsVersion(
-              new org.apache.maven.artifact.versioning.DefaultArtifactVersion("0.6.0-rc.1")));
-      for (String version : new String[] {"0.4.9", "0.6.0", "0.6.0-rc.1", "0.5.1-dev.1"})
+              new org.apache.maven.artifact.versioning.DefaultArtifactVersion("0.7.0-rc.1")));
+      for (String version :
+          new String[] {"0.5.99", "0.7.0", "0.7.0-rc.1", "0.6.0-dev.2", "0.6.1-dev.1"})
         assertFalse(
             range.containsVersion(
                     new org.apache.maven.artifact.versioning.DefaultArtifactVersion(version))
