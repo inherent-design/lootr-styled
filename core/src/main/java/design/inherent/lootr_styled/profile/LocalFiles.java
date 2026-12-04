@@ -65,9 +65,15 @@ public final class LocalFiles implements AutoCloseable {
       return profileNames;
     }
     listingIdentity = rootStamp();
+    profileNames = listProfiles(stream);
+    validateListing();
+    return profileNames;
+  }
+
+  private List<String> listProfiles(DirectoryStream<Path> entries) throws IOException {
     var result = new ArrayList<String>();
     int count = 0;
-    for (var path : stream) {
+    for (var path : entries) {
       if (++count > 256) throw new IOException("Local profile root entry budget exceeded");
       String name = path.getFileName().toString();
       if (!name.matches("[a-z0-9_-]{1,64}")) continue;
@@ -76,9 +82,7 @@ public final class LocalFiles implements AutoCloseable {
       if (attrs.isDirectory() || attrs.isSymbolicLink()) result.add(name);
       if (result.size() > 64) throw new IOException("Local profile catalogue exceeds 64 profiles");
     }
-    validateListing();
-    profileNames = result.stream().sorted().toList();
-    return profileNames;
+    return result.stream().sorted().toList();
   }
 
   public Optional<byte[]> read(Path relative, int maxBytes) throws IOException {
@@ -198,6 +202,13 @@ public final class LocalFiles implements AutoCloseable {
   private void validateListing() throws IOException {
     if (!listingIdentity.equals(rootStamp()))
       throw new IOException("Local profile catalogue changed during preparation");
+    // Some portable providers defer directory timestamps while the original handle is open.
+    if (secure == null) {
+      try (var current = Files.newDirectoryStream(rootPath)) {
+        if (!profileNames.equals(listProfiles(current)))
+          throw new IOException("Local profile catalogue changed during preparation");
+      }
+    }
   }
 
   private static void regular(BasicFileAttributes attrs, int maxBytes) throws IOException {
