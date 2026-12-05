@@ -1,3 +1,5 @@
+![Lootr: Styled in-game showcase of opened and unopened chests and barrels; no shulkers are present](docs/images/lootr-artwork-showcase.png)
+
 # Lootr: Styled
 
 Client-side model and artwork styling for [Lootr](https://modrinth.com/mod/lootr) chests and barrels, developed under inherent.design.
@@ -7,8 +9,6 @@ Client-side model and artwork styling for [Lootr](https://modrinth.com/mod/lootr
 - Try profiles in interactive previews before changing the draft.
 - Adapt supported Fresh Objects resources, or retain native models and lid motion.
 - Export artwork or Default barrel geometry for local editing.
-
-![Profiles view showing a Lootr barrel audition and interactive preview controls](docs/images/profiles-preview.png)
 
 ## Installation
 
