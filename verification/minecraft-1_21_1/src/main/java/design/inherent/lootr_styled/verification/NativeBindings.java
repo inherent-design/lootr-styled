@@ -17,6 +17,14 @@ import net.minecraft.resources.ResourceLocation;
 final class NativeBindings {
   private NativeBindings() {}
 
+  static boolean hasTooltip(net.minecraft.client.gui.components.AbstractWidget widget) {
+    return widget.getTooltip() != null;
+  }
+
+  static boolean shiftDown() {
+    return net.minecraft.client.gui.screens.Screen.hasShiftDown();
+  }
+
   static int[] windowSize(Minecraft mc) {
     int[] width = new int[1], height = new int[1];
     org.lwjgl.glfw.GLFW.glfwGetWindowSize(mc.getWindow().getWindow(), width, height);

@@ -9,6 +9,7 @@ import design.inherent.lootr_styled.profile.ClientSettings;
 import design.inherent.reform.definition.FieldPath;
 import design.inherent.reform.edit.DraftEdit;
 import design.inherent.reform.minecraft.client.*;
+import design.inherent.reform.minecraft.client.PreviewPresentation;
 import design.inherent.reform.operation.DocumentActions;
 import design.inherent.reform.operation.OperationDescriptor.EntryPoint;
 import design.inherent.reform.presentation.graphics.GraphicLimits;
@@ -100,7 +101,9 @@ final class RendererShutdownProbe {
       if (outcome.state() != ClientGraphicHost.State.READY)
         throw new IllegalStateException("Shutdown positive control did not prepare: " + outcome);
       lease = ((GraphicPreparation.Ready) view.preparation().orElseThrow()).graphic();
-      widget = view.widget(Component.literal("Live renderer shutdown control"));
+      widget =
+          view.widget(
+              Component.literal("Live renderer shutdown control"), PreviewPresentation.standard());
       widget.setPosition(12, 12);
       widget.setWidth(220);
       widget.setHeight(180);

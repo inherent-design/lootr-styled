@@ -12,8 +12,10 @@ import design.inherent.reform.edit.DraftNode;
 import design.inherent.reform.minecraft.client.ClientDestination;
 import design.inherent.reform.minecraft.client.ClientEditingWorkflow;
 import design.inherent.reform.minecraft.client.ClientEditor;
+import design.inherent.reform.minecraft.client.ClientGraphicHost;
 import design.inherent.reform.operation.OperationSnapshot;
 import design.inherent.reform.presentation.DestinationId;
+import design.inherent.reform.presentation.graphics.GraphicLimits;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -51,6 +53,7 @@ final class ProductionEffectsProbe {
   private final ClientSettings original;
   private final UUID oldGeneration;
   private final ClientEditingWorkflow workflow;
+  private final ClientGraphicHost host;
   private final CompletableFuture<?> admission;
   private final int initialReloadCalls;
   private final JsonObject result = new JsonObject();
@@ -75,6 +78,8 @@ final class ProductionEffectsProbe {
     oldGeneration = generation();
     initialReloadCalls = ReloadFault.calls();
     workflow = StylePreferences.open(parent);
+    host =
+        workflow.graphics(new GraphicLimits(16L << 20, 32L << 20, 16L << 20, 256, 128L << 20), 1);
     root = workflow.screen();
     NativeUi.open(root);
     admission =
@@ -281,6 +286,16 @@ final class ProductionEffectsProbe {
       }
       case CLOSED -> {
         if (workflow.isOpen() || editor.isOpen() || NativeUi.current() != parent) return null;
+        if (host.nativeOwnership().bytes() != 0
+            || host.retainedInput().bytes() != 0
+            || host.retainedOutput().bytes() != 0
+            || host.nativeOwnership().resources() != 0
+            || host.retainedInput().resources() != 0
+            || host.retainedOutput().resources() != 0) return null;
+        if (host.releaseFailureCount() != 0)
+          throw new IllegalStateException(
+              "Recovery workflow retained an uncertain graphics release");
+        result.addProperty("allFinalLedgersZero", true);
         result.addProperty("closedCleanly", true);
         return result;
       }

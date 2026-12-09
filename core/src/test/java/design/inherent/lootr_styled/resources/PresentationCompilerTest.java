@@ -276,7 +276,7 @@ class PresentationCompilerTest {
         ResourceAccess.Origin.OTHER);
     var settings =
         new ClientSettings(
-            false, ClientSettings.DEFAULT, ClientSettings.VANILLA, ClientSettings.Fresh.ON);
+            false, ClientSettings.DEFAULT, ClientSettings.VANILLA, ClientSettings.Fresh.AUTO);
     var result = compile(memory, settings);
     var resolutions = result.selections().orElseThrow();
     assertEquals(settings.models(), resolutions.models().requested());
@@ -294,7 +294,7 @@ class PresentationCompilerTest {
             .anyMatch(
                 c ->
                     c.id().equals(ClientSettings.VANILLA)
-                        && c.title().equals("Vanilla (Inherited)")));
+                        && c.title().equals("Inherit resource packs")));
     assertTrue(
         result.choices().stream()
             .anyMatch(

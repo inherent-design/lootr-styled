@@ -8,7 +8,7 @@ Start with [Development](docs/development.md) and the affected contract in the [
 
 Keep loader-independent policy/profile/geometry code in `core/`, shared client services in `minecraft-common/`, version integration in `minecraft-1_21_1/` and `minecraft-26_3/`, and thin Fabric/NeoForge entries. Target only those two game versions on both loaders. Preserve Lootr IDs, native gameplay, per-player material state, and normal lid motion.
 
-Adapt supported effective vanilla models/rigs before explicit Lootr-specific profile overrides. Publish no vanilla model override, and bundle no replacement chest geometry. Models, Artwork, and Auto/On/Off adaptation remain independent. Default supplies the selected barrel geometry/artwork; Vanilla (Inherited) retains installed resources, and explicit Lootr pack overrides keep precedence. Follow [Profiles](docs/profiles.md), [Architecture](docs/architecture.md), and [Barrel rendering](docs/barrels.md) for exact contracts and budgets.
+Adapt supported effective vanilla models/rigs before explicit Lootr-specific profile overrides. Publish no vanilla model override, and bundle no replacement chest geometry. Models, Artwork, and Auto/Off adaptation remain independent. Default supplies the selected barrel geometry/artwork; Inherit resource packs retains installed resources, and explicit Lootr pack overrides keep precedence. Follow [Profiles](docs/profiles.md), [Architecture](docs/architecture.md), and [Barrel rendering](docs/barrels.md) for exact contracts and budgets.
 
 Do not introduce a server style protocol, remote resource fetching, executable profile metadata, or gameplay authority. Preserve foreign namespaces and independently owned pack resources. Do not copy restricted artwork, donor rigs, upstream binaries, or decompiled implementations into the product. Accepted artwork needs provenance and applicable permission. Keep pending preview inputs out of public/base/source artifacts and public history; retain provenance without claiming a clean-room process.
 
@@ -28,9 +28,13 @@ Follow [Runtime admission](docs/runtime-admission.md) and [Dependencies](docs/de
 
 re:form is mandatory. Optional fallback must be coherent before effects and cannot hide linkage, injection, VM/resource, persistence, or uncertain-publication failures. Preserve requested/saved choices rather than writing Off to manufacture success. An apparently unused direct API can remain an upstream runtime prerequisite.
 
+Keep `mod-workflows.json` as the shared CI/tooling owner and `gradle/minecraft-targets.json` as the target owner. Upgrade the full tooling SHA explicitly, regenerate wrappers, and retain product-specific verification. Draft releases and disabled provider delivery stay separate from publication authority.
+
 Run meaningful checks for changed boundaries. Java parsing, formal models, artifact inventories, native behavior, visual review, and installed-pack evidence are separate. Do not weaken assertions or infer rendering from four-target compilation. Read `bend guide` before editing Bend; no proof runtime/JVM bridge is shipped. [Native checks](docs/native-checks.md) and [Verification](docs/verification.md) own procedures and results.
 
 ## Documentation and operations
+
+Keep the main checkout at `~/production/mc/lootr-styled/main`. When a task needs another branch and worktree, place its checkout beside `main` under `~/production/mc/lootr-styled/`, using a descriptive task name. Do not scatter worktrees across other directories; preserve unrelated work and verify completion before pruning finished branches or checkouts.
 
 Write concise, factual, unwrapped Markdown and use the repository formatter. Keep live guidance current and historical evidence attributable; preserve useful public links. Fold completed review findings into their owning guides rather than retaining duplicate manuals or backlogs. Keep private IDs, machine paths, accounts, and personal checkpoints out of tracked docs. Use Moment for the adopted personal intent and one continuation.
 

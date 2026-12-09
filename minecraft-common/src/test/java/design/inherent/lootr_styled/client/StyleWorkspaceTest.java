@@ -7,7 +7,15 @@ import design.inherent.reform.definition.FieldPath;
 import design.inherent.reform.minecraft.client.ClientForm;
 import design.inherent.reform.minecraft.client.ClientWorkflowLayout;
 import design.inherent.reform.minecraft.client.HeaderComposition;
+import design.inherent.reform.minecraft.client.ui.SubjectForms;
+import design.inherent.reform.minecraft.client.ui.TextInputParts;
+import design.inherent.reform.minecraft.client.ui.ViewSpec;
+import design.inherent.reform.owner.OwnerContext;
 import design.inherent.reform.presentation.DestinationId;
+import design.inherent.reform.presentation.ui.UiActionResult;
+import design.inherent.reform.presentation.ui.UiLimits;
+import design.inherent.reform.presentation.ui.UiScope;
+import design.inherent.reform.presentation.ui.UiTextBuffer;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
@@ -94,43 +102,111 @@ class StyleWorkspaceTest {
   }
 
   @Test
-  @SuppressWarnings("unchecked")
+  @SuppressWarnings("unchecked") // The authored lid control retains the declared Float value type.
   void previewSubjectControlsKeepAppearanceIndependentOfPhysicalPose() {
-    var controls = StyleProfileViews.subjectControls();
-    assertEquals(
-        List.of("container", "looted", "open"),
-        controls.stream().map(control -> control.key()).toList());
-    var container =
-        (design.inherent.reform.minecraft.client.ui.SubjectForms.Select<
-                StyleGraphicSubject, StyleGraphicSubject.Container>)
-            controls.get(0);
-    var looted =
-        (design.inherent.reform.minecraft.client.ui.SubjectForms.Toggle<StyleGraphicSubject>)
-            controls.get(1);
-    var open =
-        (design.inherent.reform.minecraft.client.ui.SubjectForms.Toggle<StyleGraphicSubject>)
-            controls.get(2);
-    assertEquals(3, container.visibleRows());
-    assertEquals(
-        java.util.Set.of(StyleGraphicSubject.Container.values()),
-        container.choices().stream()
-            .map(choice -> choice.value())
-            .collect(java.util.stream.Collectors.toSet()));
-    var initial = new StyleGraphicSubject(StyleGraphicSubject.Container.BARREL, false, false, 0);
-    var combinations = new java.util.HashSet<StyleGraphicSubject>();
-    for (var choice : container.choices())
-      for (boolean used : List.of(false, true))
-        for (boolean opened : List.of(false, true)) {
-          var value = container.lens().replace().apply(initial, choice.value());
-          value = looted.lens().replace().apply(value, used);
-          value = open.lens().replace().apply(value, opened);
-          assertEquals(choice.value(), value.container());
-          assertEquals(used, value.looted());
-          assertEquals(opened, value.opened());
-          combinations.add(value);
+    try (var owner =
+            new OwnerContext(Runnable::run, Runnable::run, () -> {}, OwnerContext.Limits.STANDARD);
+        var scope = UiScope.borrow(owner, UiLimits.STANDARD)) {
+      var initial = new StyleGraphicSubject(StyleGraphicSubject.Container.BARREL, false, false, 0);
+      var form =
+          SubjectForms.of(
+              scope,
+              DocumentId.parse("test:styled_subject"),
+              StyleGraphicSubject.TYPE,
+              initial,
+              StyleProfileViews::subjectControls);
+      var content = (ViewSpec.Column) form.content();
+      var choice = (ViewSpec.ChoiceList) content.children().get(0);
+      var looted = (ViewSpec.Toggle) content.children().get(1);
+      var barrel = (ViewSpec.Show) content.children().get(2);
+      var chest = (ViewSpec.Show) content.children().get(3);
+      assertEquals(3, choice.parts().visibleRows());
+      assertEquals(
+          List.of("barrel", "chest", "trapped"),
+          choice.parts().data().snapshot().value().items().stream()
+              .map(item -> item.key())
+              .toList());
+      assertTrue(barrel.test().snapshot().value());
+      assertFalse(chest.test().snapshot().value());
+      var barrelContent = (ViewSpec.Column) barrel.yes().build(scope);
+      var open = (ViewSpec.Toggle) barrelContent.children().getFirst();
+      assertEquals("Barrel open", open.parts().label().resolve().getString());
+      var chestContent = (ViewSpec.Column) chest.yes().build(scope);
+      var lidContent = (ViewSpec.Column) chestContent.children().getFirst();
+      var slider =
+          (ViewSpec.ScalarSlider<Float>)
+              lidContent.children().stream()
+                  .filter(ViewSpec.ScalarSlider.class::isInstance)
+                  .findFirst()
+                  .orElseThrow();
+      var combinations = new java.util.HashSet<StyleGraphicSubject>();
+      try (var attachment = scope.child()) {
+        var control = slider.parts().attach(attachment);
+        for (var container : choice.parts().data().snapshot().value().items()) {
+          var selected = choice.parts().accept().invoke(container.key());
+          assertInstanceOf(UiActionResult.Applied.class, selected, selected.toString());
+          boolean isBarrel = container.key().equals("barrel");
+          assertEquals(isBarrel, barrel.test().snapshot().value());
+          assertEquals(!isBarrel, chest.test().snapshot().value());
+          for (boolean used : List.of(false, true))
+            for (boolean opened : List.of(false, true)) {
+              looted.parts().binding().changes().invoke(used);
+              if (isBarrel) open.parts().binding().changes().invoke(opened);
+              else {
+                var capture = control.begin().capture().orElseThrow();
+                assertInstanceOf(
+                    UiActionResult.Applied.class, control.slide(capture, opened ? 1f : 0f));
+                assertInstanceOf(UiActionResult.Applied.class, control.commit(capture));
+              }
+              var value = form.value().snapshot().value();
+              assertEquals(used, value.looted());
+              assertEquals(opened, value.opened());
+              combinations.add(value);
+            }
         }
-    assertEquals(12, combinations.size());
-    var partial = new StyleGraphicSubject(StyleGraphicSubject.Container.CHEST, false, false, 0.5f);
-    assertEquals(0.5f, looted.lens().replace().apply(partial, true).lid());
+        assertEquals(12, combinations.size());
+        choice.parts().accept().invoke("chest");
+        var before = form.value().snapshot().value();
+        var capture = control.begin().capture().orElseThrow();
+        control.slide(capture, 0.37125f);
+        assertEquals(before, form.value().snapshot().value());
+        // The declared 0.01 pointer step does not limit the adjacent exact input.
+        assertEquals(0.37f, form.displayValue().snapshot().value().lid());
+        assertInstanceOf(UiActionResult.Applied.class, control.commit(capture));
+        assertEquals(0.37f, form.value().snapshot().value().lid());
+        looted.parts().binding().changes().invoke(!before.looted());
+        assertEquals(0.37f, form.value().snapshot().value().lid());
+        assertEquals(!before.looted(), form.value().snapshot().value().looted());
+        var retired = control.begin().capture().orElseThrow();
+        control.slide(retired, 0.8f);
+        looted.parts().binding().changes().invoke(before.looted());
+        assertEquals(0.37f, form.displayValue().snapshot().value().lid());
+        assertInstanceOf(UiActionResult.Refused.class, control.commit(retired));
+        assertEquals(0.37f, form.value().snapshot().value().lid());
+        assertEquals(before.looted(), form.value().snapshot().value().looted());
+        var exact =
+            (ViewSpec.TextInput<?>)
+                lidContent.children().stream()
+                    .filter(ViewSpec.TextInput.class::isInstance)
+                    .findFirst()
+                    .orElseThrow();
+        enter(exact.parts(), "0.37125");
+        assertInstanceOf(UiActionResult.Applied.class, exact.parts().submit().invoke(null));
+        assertEquals(0.37125f, form.value().snapshot().value().lid());
+        enter(exact.parts(), "invalid");
+        assertInstanceOf(UiActionResult.Refused.class, exact.parts().submit().invoke(null));
+        assertEquals(0.37125f, form.value().snapshot().value().lid());
+        assertEquals("invalid", exact.parts().value().snapshot().value().buffer().text());
+        assertThrows(IllegalArgumentException.class, () -> before.withLid(Float.NaN));
+        assertThrows(IllegalArgumentException.class, () -> before.withLid(1.01f));
+      }
+    }
+  }
+
+  private static <S> void enter(TextInputParts<S> parts, String text) {
+    var shown = parts.value().snapshot().value();
+    assertInstanceOf(
+        UiActionResult.Applied.class,
+        parts.changes().invoke(new UiTextBuffer.Change<>(shown.stamp(), UiTextBuffer.atEnd(text))));
   }
 }

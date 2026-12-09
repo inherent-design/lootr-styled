@@ -9,6 +9,7 @@ import design.inherent.lootr_styled.profile.ClientSettings;
 import design.inherent.reform.definition.FieldKey;
 import design.inherent.reform.edit.DraftNode;
 import design.inherent.reform.edit.DraftTree;
+import design.inherent.reform.owner.CommitReceipt;
 import design.inherent.reform.owner.FileOwner;
 import design.inherent.reform.owner.OwnerContext;
 import design.inherent.reform.presentation.ChoicePresentation;
@@ -32,6 +33,54 @@ final class StyleSettingsStoreTest {
   }
 
   @Test
+  void legacyOnReadDoesNotWriteAndExplicitWriteUsesAuto() throws Exception {
+    var legacy = ClientSettings.STARTER.replace("\"AUTO\"", "\"ON\"");
+    var file = source(legacy);
+    var store = new StyleSettingsStore(config);
+    var observed = store.read();
+    assertEquals(ClientSettings.Fresh.AUTO, observed.candidate().orElseThrow().value().fresh());
+    assertEquals(legacy, Files.readString(file));
+    store.write(observed, observed.candidate().orElseThrow());
+    assertEquals(ClientSettings.STARTER, Files.readString(file));
+  }
+
+  @Test
+  void legacyCanonicalizationCannotOverwriteAnExternalEdit() throws Exception {
+    var file = source(ClientSettings.STARTER.replace("\"AUTO\"", "\"ON\""));
+    var store = new StyleSettingsStore(config);
+    var observed = store.read();
+    var external = ClientSettings.STARTER.replace("\"AUTO\"", "\"OFF\"");
+    Files.writeString(file, external);
+    var result = store.write(observed, observed.candidate().orElseThrow());
+    assertEquals(OwnedFile.Persistence.REFUSED, result.persistence().state());
+    assertEquals(external, Files.readString(file));
+  }
+
+  @Test
+  void actualSharedOwnerCanonicalizesAnUnchangedLegacyValueOnlyOnSave() throws Exception {
+    var legacy = ClientSettings.STARTER.replace("\"AUTO\"", "\"ON\"");
+    var file = source(legacy);
+    var store = new StyleSettingsStore(config);
+    try (var context =
+        new OwnerContext(Runnable::run, Runnable::run, () -> {}, OwnerContext.Limits.STANDARD)) {
+      var owner = new FileOwner<>(context, store, 16);
+      try (var session = owner.open(context.access(() -> true, () -> true))) {
+        session.initialize().toCompletableFuture().join();
+        var observed = session.read().toCompletableFuture().join();
+        assertEquals(legacy, Files.readString(file));
+        var draft =
+            DraftTree.from(
+                StyleSettingsStore.DEFINITION.type(), ClientSettings.DEFAULTS, store.draftLimits());
+        var prepared = session.prepare(observed, draft).toCompletableFuture().join();
+        assertEquals(legacy, Files.readString(file));
+        var receipt = session.commit(prepared).toCompletableFuture().join();
+        assertEquals(CommitReceipt.Persistence.SAVED, receipt.persistence());
+        assertEquals(ClientSettings.STARTER, Files.readString(file));
+      }
+    }
+  }
+
+  @Test
   void freshCaptionsPreserveCanonicalFieldsChoicesAndBothJsonRepresentations() throws Exception {
     var shape = (ValueShape.ObjectValue) StyleSettingsStore.DEFINITION.type().shape();
     assertEquals(
@@ -39,9 +88,9 @@ final class StyleSettingsStoreTest {
         shape.fields().stream().map(FieldKey::id).toList());
     var fresh = shape.fields().get(3).type();
     var scalar = (ValueShape.Scalar) fresh.shape();
-    assertEquals(List.of("AUTO", "ON", "OFF"), scalar.choices());
+    assertEquals(List.of("AUTO", "OFF"), scalar.choices());
     assertEquals("lootr_styled:settings", StyleSettingsStore.DEFINITION.id().toString());
-    var labels = List.of("Auto", "On", "Off");
+    var labels = List.of("Auto", "Off");
     for (var mode : ClientSettings.Fresh.values()) {
       var value = new ClientSettings(true, ClientSettings.DEFAULT, ClientSettings.DEFAULT, mode);
       var json =

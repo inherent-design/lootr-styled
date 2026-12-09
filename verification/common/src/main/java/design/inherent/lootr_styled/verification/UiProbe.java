@@ -233,8 +233,8 @@ final class UiProbe {
                     .count()
                 != 1)
           throw new IllegalStateException("Profiles did not retain the existing settings owner");
-        button(root, "Use for Models");
-        button(root, "Use for Artwork");
+        button(root, "Select for Models");
+        button(root, "Select for Artwork");
         button(root, "Prepare draft preview");
         profileHost =
             workflow.graphics(
@@ -256,7 +256,7 @@ final class UiProbe {
             children(root).stream()
                 .filter(Button.class::isInstance)
                 .map(Button.class::cast)
-                .filter(value -> value.getMessage().getString().equals("Vanilla (Inherited)"))
+                .filter(value -> value.getMessage().getString().equals("Inherit resource packs"))
                 .findFirst();
         if (inherited.isEmpty()) {
           if (++mountTicks > 200)
@@ -269,7 +269,7 @@ final class UiProbe {
         stage = PROFILE_INSPECT;
       }
       case PROFILE_INSPECT -> {
-        if (!button(root, "Use for Models").active) {
+        if (!button(root, "Select for Models").active) {
           if (++mountTicks > 200)
             throw new IllegalStateException("Inspected profile did not permit guarded selection");
           return null;
@@ -285,40 +285,41 @@ final class UiProbe {
         }
         result.addProperty("profileRequestedDefaultTitles", true);
         result.addProperty("profileInspectionDoesNotStage", true);
-        NativeBindings.press(button(root, "Use for Models"));
+        NativeBindings.press(button(root, "Select for Models"));
         mountTicks = 0;
         stage = PROFILE_MODELS;
       }
       case PROFILE_MODELS -> {
         if (!profileCandidate().models().equals(ClientSettings.VANILLA)) {
           if (++mountTicks > 200)
-            throw new IllegalStateException("Use for Models did not stage the profile ID");
+            throw new IllegalStateException("Select for Models did not stage the profile ID");
           return null;
         }
         if (!profileCandidate().artwork().equals(original.artwork()))
           throw new IllegalStateException("Choosing Models also changed Artwork");
-        if (!requestedNarration(root, "Models").contains("Draft value: Vanilla (Inherited)")
+        if (!requestedNarration(root, "Models").contains("Draft value: Inherit resource packs")
             || !requestedNarration(root, "Artwork").contains("Draft value: Default")) {
           if (++mountTicks > 200)
             throw new IllegalStateException("Independent requested titles did not update");
           return null;
         }
         result.addProperty("profileRequestedTitlesRemainIndependent", true);
-        NativeBindings.press(button(root, "Use for Artwork"));
+        NativeBindings.press(button(root, "Select for Artwork"));
         mountTicks = 0;
         stage = PROFILE_ARTWORK;
       }
       case PROFILE_ARTWORK -> {
         if (!profileCandidate().artwork().equals(ClientSettings.VANILLA)) {
           if (++mountTicks > 200)
-            throw new IllegalStateException("Use for Artwork did not stage the profile ID");
+            throw new IllegalStateException("Select for Artwork did not stage the profile ID");
           return null;
         }
         if (!profileCandidate().models().equals(ClientSettings.VANILLA)
             || !java.util.Arrays.equals(originalBytes, Files.readAllBytes(settingsFile)))
           throw new IllegalStateException("Profile field choices saved or lost a selection");
-        if (!requestedNarration(root, "Models").contains("Draft value: Vanilla (Inherited)")
-            || !requestedNarration(root, "Artwork").contains("Draft value: Vanilla (Inherited)")) {
+        if (!requestedNarration(root, "Models").contains("Draft value: Inherit resource packs")
+            || !requestedNarration(root, "Artwork")
+                .contains("Draft value: Inherit resource packs")) {
           if (++mountTicks > 200)
             throw new IllegalStateException("Profiles did not retain both inherited titles");
           return null;
@@ -514,7 +515,7 @@ final class UiProbe {
             children(root).stream()
                 .filter(Button.class::isInstance)
                 .map(Button.class::cast)
-                .filter(value -> value.getMessage().getString().equals("Vanilla (Inherited)"))
+                .filter(value -> value.getMessage().getString().equals("Inherit resource packs"))
                 .findFirst();
         if (inherited.isEmpty()) {
           if (++mountTicks > 200)
@@ -526,12 +527,12 @@ final class UiProbe {
         stage = PROFILE_REOPEN_INSPECT;
       }
       case PROFILE_REOPEN_INSPECT -> {
-        if (!button(root, "Use for Models").active) {
+        if (!button(root, "Select for Models").active) {
           if (++mountTicks > 200)
             throw new IllegalStateException("Reopened task kept its retired selection owner");
           return null;
         }
-        NativeBindings.press(button(root, "Use for Models"));
+        NativeBindings.press(button(root, "Select for Models"));
         mountTicks = 0;
         stage = PROFILE_REOPEN_CHOOSE;
       }
@@ -792,7 +793,7 @@ final class UiProbe {
             children(browser).stream()
                 .filter(Button.class::isInstance)
                 .map(Button.class::cast)
-                .filter(button -> button.getMessage().getString().equals("Vanilla (Inherited)"))
+                .filter(button -> button.getMessage().getString().equals("Inherit resource packs"))
                 .findFirst();
         if (choice.isEmpty() || !choice.orElseThrow().active) {
           if (++mountTicks > 200)
@@ -1400,7 +1401,7 @@ final class UiProbe {
       }
       case 60 -> {
         exportAt = System.nanoTime();
-        NativeBindings.press(button(root, "Export artwork"));
+        NativeBindings.press(button(root, "Export editable artwork"));
         stage = 7;
       }
       case 7 -> {
@@ -1805,7 +1806,6 @@ final class UiProbe {
   private static String freshCaption(ClientSettings.Fresh value) {
     return switch (value) {
       case AUTO -> "Auto";
-      case ON -> "On";
       case OFF -> "Off";
     };
   }

@@ -11,6 +11,7 @@ import design.inherent.reform.definition.DocumentId;
 import design.inherent.reform.definition.FieldPath;
 import design.inherent.reform.edit.DraftEdit;
 import design.inherent.reform.minecraft.client.*;
+import design.inherent.reform.minecraft.client.PreviewPresentation;
 import design.inherent.reform.operation.DocumentActions;
 import design.inherent.reform.operation.OperationDescriptor.EntryPoint;
 import design.inherent.reform.presentation.graphics.*;
@@ -378,7 +379,9 @@ final class PreviewCombinationProbe {
       }
       write(false);
       lease = ((GraphicPreparation.Ready) view.preparation().orElseThrow()).graphic();
-      widget = view.widget(Component.literal("Built-in appearance preview"));
+      widget =
+          view.widget(
+              Component.literal("Built-in appearance preview"), PreviewPresentation.standard());
       widget.setPosition(12, 12);
       widget.setWidth(220);
       widget.setHeight(180);

@@ -8,7 +8,7 @@ def pinsFile = new File(productRoot, 'gradle/reform.json')
 
 def runtimePins = new groovy.json.JsonSlurper().parse(pinsFile)
 def stableVersion = ~/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/
-def developmentVersion = ~/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-dev\.(0|[1-9][0-9]*)$/
+def developmentVersion = ~/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-(?:dev|rc)\.(0|[1-9][0-9]*)$/
 def compareVersions = { String left, String right ->
     def a = left.tokenize('.').collect { new BigInteger(it) }
     def b = right.tokenize('.').collect { new BigInteger(it) }
@@ -27,7 +27,7 @@ if (!(runtimeMinimum ==~ stableVersion) || !(runtimeMaximum ==~ stableVersion)
     throw new GradleException('Invalid re:form runtime admission policy')
 }
 development.each { candidate ->
-    def baseVersion = candidate instanceof String ? candidate.split('-dev[.]')[0] : ''
+    def baseVersion = candidate instanceof String ? candidate.split('-', 2)[0] : ''
     if (!(candidate ==~ developmentVersion) || compareVersions(baseVersion, runtimeMinimum) < 0
             || compareVersions(baseVersion, runtimeMaximum) >= 0) {
         throw new GradleException('An exact development exception must belong to the selected re:form API family')
@@ -42,9 +42,10 @@ if (reformVersion ==~ stableVersion) {
 }
 def fabricRange = ">=${runtimeMinimum} <${runtimeMaximum}"
 def fabricPredicates = development.isEmpty() ? fabricRange : [fabricRange] + development.collect { "=${it}" }
-// Maven already places -dev.N candidates inside this family's envelope; the early guard
-// admits only exact reviewed exceptions. Adding exact ranges here would overlap.
-def neoRange = "[${runtimeMinimum},${runtimeMaximum})"
+// Maven puts a floor release candidate below the stable floor; its exact singleton
+// is disjoint. Other in-family exceptions already lie inside the stable envelope.
+def floorCandidates = development.findAll { it.startsWith("${runtimeMinimum}-rc.") }
+def neoRange = (floorCandidates.collect { "[${it}]" } + ["[${runtimeMinimum},${runtimeMaximum})"]).join(',')
 
 repositories {
     exclusiveContent {
@@ -53,7 +54,7 @@ repositories {
                 maven { url = rootProject.uri(localRepository.get()) }
             } else {
                 ivy {
-                    url = uri('https://github.com/mannie-exe/reform/releases/download')
+                    url = uri('https://github.com/inherent-design/reform/releases/download')
                     patternLayout {
                         artifact "v[revision]/reform-[revision]-mc${project.minecraftTarget}-${project.platform}.[ext]"
                     }

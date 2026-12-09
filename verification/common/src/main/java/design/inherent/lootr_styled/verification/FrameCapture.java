@@ -7,12 +7,18 @@ import net.minecraft.client.gui.screens.Screen;
 /** One bounded image request after four actual root draws, separate from GPU presentation proof. */
 final class FrameCapture {
   private final Screen expected;
+  private final Runnable onRequest;
   private long baseline = -1, requestedLoop, requestedDraw;
   private volatile long completedLoop = -1;
   private boolean requested;
 
   FrameCapture(Screen expected) {
+    this(expected, () -> {});
+  }
+
+  FrameCapture(Screen expected, Runnable onRequest) {
     this.expected = expected;
+    this.onRequest = onRequest;
   }
 
   boolean poll(Minecraft mc, String name) throws Exception {
@@ -28,6 +34,7 @@ final class FrameCapture {
       requested = true;
       requestedLoop = FrameAudit.sequence();
       requestedDraw = drawn;
+      onRequest.run();
       NativeWorld.screenshot(mc, name, () -> completedLoop = FrameAudit.sequence());
     }
     return completedLoop >= requestedLoop;

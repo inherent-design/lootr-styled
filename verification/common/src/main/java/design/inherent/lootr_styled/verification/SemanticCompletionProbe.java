@@ -140,7 +140,7 @@ final class SemanticCompletionProbe {
         if (!narration().contains("Default. lootr_styled:default")) {
           require(++recoveryNavigation <= 3, "Reopened Default suggestion was not reachable");
           key(
-              narration().contains("Vanilla (Inherited). lootr_styled:vanilla")
+              narration().contains("Inherit resource packs. lootr_styled:vanilla")
                   ? "key.keyboard.up"
                   : "key.keyboard.down");
           return null;

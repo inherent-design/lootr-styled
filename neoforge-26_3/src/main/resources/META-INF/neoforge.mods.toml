@@ -6,7 +6,7 @@ modId="lootr_styled"
 version="${version}"
 displayName="Lootr: Styled"
 authors="inherent.design contributors"
-description="Custom profiles, artwork, and interactive previews for Lootr chests and barrels."
+description="Choose shapes and textures for Lootr chests and barrels, or make your own artwork profile."
 [[dependencies.lootr_styled]]
 modId="minecraft"
 type="required"

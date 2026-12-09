@@ -49,6 +49,18 @@ public final class ChestPreviewInputs {
     return subject;
   }
 
+  /** Reuse the same frozen inputs when only the explicit physical lid pose changes. */
+  public ChestPreviewInputs withLid(float lid) {
+    return new ChestPreviewInputs(
+        new Subject(subject.settings(), subject.trapped(), subject.looted(), lid),
+        chest,
+        texture,
+        rig,
+        resources,
+        diagnostics,
+        selections);
+  }
+
   public ContainerTargets.Chest chest() {
     return chest;
   }
@@ -110,7 +122,22 @@ public final class ChestPreviewInputs {
             nativeModelValidator,
             emf,
             ordinaryChestIsolated);
+    var captured = captureCompiled(targets, subject, compiled, sources, emf, checkpoint);
+    if (local != null) local.validateCurrent();
+    return captured;
+  }
+
+  /** Freeze already compiled applied resources without re-reading settings or profile files. */
+  public static ChestPreviewInputs captureCompiled(
+      ContainerTargets targets,
+      Subject subject,
+      PresentationCompiler.Result compiled,
+      ResourceAccess lower,
+      EmfSupport emf,
+      Runnable checkpoint)
+      throws IOException {
     checkpoint.run();
+    var sources = lower.guarded(checkpoint);
     var effective = PreviewResources.overlay(compiled.resources(), sources).guarded(checkpoint);
     var input = new ResourceInputs(effective);
     var chest = targets.chests().get(subject.trapped() ? 1 : 0);
@@ -148,7 +175,6 @@ public final class ChestPreviewInputs {
         }
       }
     }
-    if (local != null) local.validateCurrent();
     checkpoint.run();
     return new ChestPreviewInputs(
         subject,

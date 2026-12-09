@@ -96,10 +96,10 @@ final class ProductionFailureProbe {
         next(Phase.INSPECT);
       }
       case INSPECT -> {
-        if (!UiProbe.button(workflow.screen(), "Use for Models").active) return null;
+        if (!UiProbe.button(workflow.screen(), "Select for Models").active) return null;
         if (!candidate().equals(ClientSettings.DEFAULTS))
           throw new IllegalStateException("Profile inspection staged settings");
-        press("Use for Models");
+        press("Select for Models");
         next(Phase.SELECT);
       }
       case SELECT -> {
@@ -175,8 +175,8 @@ final class ProductionFailureProbe {
         next(Phase.RESTORE);
       }
       case RESTORE -> {
-        if (!UiProbe.button(workflow.screen(), "Use for Models").active) return null;
-        press("Use for Models");
+        if (!UiProbe.button(workflow.screen(), "Select for Models").active) return null;
+        press("Select for Models");
         next(Phase.RECOVER);
       }
       case RECOVER -> {

@@ -47,7 +47,7 @@ public record ClientSettings(boolean enabled, ResourceId models, ResourceId artw
         enabled,
         json.has("models") ? ResourceId.parse(string(json, "models")) : DEFAULTS.models(),
         json.has("artwork") ? ResourceId.parse(string(json, "artwork")) : DEFAULTS.artwork(),
-        json.has("freshObjects") ? Fresh.valueOf(string(json, "freshObjects")) : DEFAULTS.fresh());
+        json.has("freshObjects") ? Fresh.read(string(json, "freshObjects")) : DEFAULTS.fresh());
   }
 
   private static String string(com.google.gson.JsonObject json, String field) {
@@ -75,7 +75,11 @@ public record ClientSettings(boolean enabled, ResourceId models, ResourceId artw
 
   public enum Fresh {
     AUTO,
-    ON,
-    OFF
+    OFF;
+
+    /** Known legacy spelling only; this does not introduce another offered mode. */
+    public static Fresh read(String value) {
+      return value.equals("ON") ? AUTO : valueOf(value);
+    }
   }
 }

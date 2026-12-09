@@ -22,7 +22,7 @@ final class StyleOperations {
   enum Action {
     RELOAD("Reload resources"),
     RETRY("Retry reload"),
-    EXPORT_ARTWORK("Export artwork"),
+    EXPORT_ARTWORK("Export editable artwork"),
     EXPORT_MODEL("Export barrel model"),
     FOLDER("Open profiles folder"),
     DETAILS("Inspect resources");
@@ -157,15 +157,17 @@ final class StyleOperations {
                               : ProfileExporter.exportDefault(
                                   ClientRuntime.configuration(), ClientRuntime.targets(), current);
                       return new Outcome(
-                          "Created " + destination.getFileName(),
+                          action == Action.EXPORT_ARTWORK
+                              ? "Editable artwork copy created"
+                              : "Barrel model copy created",
                           Optional.empty(),
                           Optional.empty(),
                           List.of(
                               "Saved to " + destination,
                               action == Action.EXPORT_ARTWORK
-                                  ? "Copies retain their artwork licenses. Select the copy under Artwork; also select Models when editing packed barrel textures."
+                                  ? "Copies retain their artwork licenses. Select the copy for Artwork; also select Models when its barrel bindings require it."
                                   : "This copy contains geometry without artwork.",
-                              "Reload resources, choose the copy, then use Save and reload resources."));
+                              "Open profiles folder, edit the copy, and reload resources. Select the copy, then use Save and reload resources."));
                     });
               }
             };
@@ -209,7 +211,8 @@ final class StyleOperations {
     return switch (action) {
       case RELOAD -> "Reload saved settings and profiles. Unsaved edits stay in the draft.";
       case RETRY -> "Retry the previously saved revision without writing settings again.";
-      case EXPORT_ARTWORK -> "Copy the applied textures and barrel bindings.";
+      case EXPORT_ARTWORK ->
+          "Create a local copy of applied textures and barrel bindings. Existing copies are kept; source licenses still apply.";
       case EXPORT_MODEL -> "Copy the Default barrel geometry without artwork.";
       case DETAILS -> "Inspect current resource decisions and application status.";
       case FOLDER -> "Open the local profile directory.";

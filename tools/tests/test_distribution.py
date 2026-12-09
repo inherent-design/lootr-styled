@@ -19,11 +19,14 @@ class DistributionTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(__file__).resolve().parents[2]
         self.staged = self.root / 'build/distributions'
-        self.source = next(p for p in self.staged.glob('*1.21.1-fabric-*.jar')
-                           if not p.name.endswith('-sources.jar'))
+        selected = next(line.partition('=')[2].strip()
+                        for line in (self.root / 'gradle.properties').read_text().splitlines()
+                        if line.startswith('mod_version='))
+        self.source = self.staged / f'lootr-styled-1.21.1-fabric-{selected}.jar'
         with zipfile.ZipFile(self.source) as archive:
             self.entries = {n: archive.read(n) for n in archive.namelist()}
         self.version = json.loads(self.entries['fabric.mod.json'])['version']
+        self.assertEqual(selected, self.version)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
 
@@ -60,7 +63,9 @@ class DistributionTest(unittest.TestCase):
 
     def test_fabric_source_namespace_cannot_depend_on_a_warm_build(self):
         target = Path(self.temp.name)
-        for path in self.staged.glob('*.jar'):
+        for path in self.staged.glob(f'*-{self.version}.jar'):
+            shutil.copy2(path, target / path.name)
+        for path in self.staged.glob(f'*-{self.version}-sources.jar'):
             shutil.copy2(path, target / path.name)
         source = target / f'lootr-styled-1.21.1-fabric-{self.version}-sources.jar'
         with zipfile.ZipFile(source) as archive:

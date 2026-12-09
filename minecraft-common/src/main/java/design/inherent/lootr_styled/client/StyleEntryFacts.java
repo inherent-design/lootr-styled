@@ -25,7 +25,9 @@ final class StyleEntryFacts {
       FieldPath path,
       EditorActor.View<ClientSettings> view,
       StyleApplication.Result application,
-      boolean reloading) {
+      boolean reloading,
+      Optional<String> observedSavedRevision,
+      Optional<String> appliedRevision) {
     if (!PATHS.contains(path)) throw new IllegalArgumentException("Unknown appearance setting");
     var facts =
         List.of(
@@ -39,14 +41,17 @@ final class StyleEntryFacts {
                 Component.literal("Reload resources"),
                 Component.literal(
                     "Save settings, then reload resources to update appearance. Saving alone does not reload resources.")));
-    return new ClientEntryFacts(facts, status(path, view, application, reloading));
+    return new ClientEntryFacts(
+        facts, status(path, view, application, reloading, observedSavedRevision, appliedRevision));
   }
 
   private static Optional<ClientEntryFacts.Status> status(
       FieldPath path,
       EditorActor.View<ClientSettings> view,
       StyleApplication.Result application,
-      boolean reloading) {
+      boolean reloading,
+      Optional<String> observedSavedRevision,
+      Optional<String> appliedRevision) {
     if (reloading)
       return status(
           ClientEntryFacts.State.PENDING_APPLICATION,
@@ -69,6 +74,13 @@ final class StyleEntryFacts {
             ClientEntryFacts.State.UNKNOWN,
             "Reload outcome unknown",
             "Cancellation does not confirm rollback. Inspect resources and the saved settings before retrying.");
+      case UNKNOWN:
+        if (application.code() != StyleApplication.Code.NOT_RELOADED)
+          return status(
+              ClientEntryFacts.State.UNKNOWN,
+              "Reload outcome unknown",
+              application.message() + " Inspect resources and the saved settings before retrying.");
+        break;
       default:
         break;
     }
@@ -77,17 +89,22 @@ final class StyleEntryFacts {
           ClientEntryFacts.State.PENDING_APPLICATION,
           "Unsaved changes",
           "This draft differs from its captured saved value. Save settings, then reload resources to use it.");
-    if (application.state() == StyleApplication.State.APPLIED
-        && application.sourceRevision().isPresent()
-        && view.snapshot().isPresent()) {
-      if (application
-          .sourceRevision()
-          .orElseThrow()
-          .equals(view.snapshot().orElseThrow().sourceRevision())) return Optional.empty();
+    if (observedSavedRevision.isEmpty() || view.snapshot().isEmpty())
+      return status(
+          ClientEntryFacts.State.UNKNOWN,
+          "Saved state not confirmed",
+          "No valid saved source observation is available. Inspect the saved settings before retrying.");
+    if (!observedSavedRevision.orElseThrow().equals(view.snapshot().orElseThrow().sourceRevision()))
+      return status(
+          ClientEntryFacts.State.UNKNOWN,
+          "Saved source changed",
+          "The saved source differs from this editor's captured value. Inspect resources and reload the saved settings before continuing.");
+    if (appliedRevision.isPresent()) {
+      if (appliedRevision.equals(observedSavedRevision)) return Optional.empty();
       return status(
           ClientEntryFacts.State.PENDING_APPLICATION,
-          "Reload required",
-          "The current saved settings have not been confirmed in a resource reload.");
+          "Saved; reload needed",
+          "These saved settings differ from the currently applied resource revision. Reload resources to use them.");
     }
     return status(
         ClientEntryFacts.State.UNKNOWN,

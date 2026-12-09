@@ -11,7 +11,8 @@ import zipfile
 from reform import runtime_policy
 
 
-TARGETS = {'1.21.1': 65, '26.3': 69}
+TARGET_ROWS = json.loads((Path(__file__).resolve().parents[1] / 'gradle/minecraft-targets.json').read_text())['targets']
+TARGETS = {row['game']: row['java'] + 44 for row in TARGET_ROWS}
 ARTWORK_MANIFEST = 'lootr-styled-artwork.json'
 MODEL_MANIFEST = 'lootr-styled-content.json'
 REFORM_RUNTIME = runtime_policy()
@@ -149,31 +150,31 @@ def verify(path, minecraft, loader, version):
 
 def distribution(root, version):
     found = []
-    for minecraft in TARGETS:
-        for loader in ('fabric', 'neoforge'):
-            prefix = f'lootr-styled-{minecraft}-{loader}-{version}'
-            path = root / f'{prefix}.jar'
-            verify(path, minecraft, loader, version)
-            sources = root / f'{prefix}-sources.jar'
-            with zipfile.ZipFile(sources) as archive:
-                names = archive_inventory(archive, sources.name)
-                if minecraft == '1.21.1' and loader == 'fabric':
-                    manifest = (archive.read('META-INF/MANIFEST.MF').splitlines()
-                                if names.count('META-INF/MANIFEST.MF') == 1 else [])
-                    if (b'Fabric-Jar-Type: sources' not in manifest
-                            or b'Fabric-Mapping-Namespace: intermediary' not in manifest):
-                        raise ValueError(f'{sources.name}: expected remapped Fabric source namespace')
-                retired_settings_inventory(names, sources.name)
-                if any(n.startswith('design/inherent/lootr_styled/verification/') for n in names):
-                    raise ValueError(f'{sources.name}: verification-only sources')
-                if 'design/inherent/lootr_styled/ResourceId.java' not in names:
-                    raise ValueError(f'{sources.name}: missing or corrupt own sources')
-                for name in names:
-                    if name.endswith('.class') or (name.endswith('.java')
-                            and not name.startswith('design/inherent/lootr_styled/')):
-                        raise ValueError(f'{sources.name}: foreign or compiled source member {name}')
-                artwork_inventory(archive, sources.name)
-            found.extend((path.name, sources.name))
+    for target in TARGET_ROWS:
+        minecraft, loader = target['game'], target['loader']
+        prefix = f'lootr-styled-{minecraft}-{loader}-{version}'
+        path = root / f'{prefix}.jar'
+        verify(path, minecraft, loader, version)
+        sources = root / f'{prefix}-sources.jar'
+        with zipfile.ZipFile(sources) as archive:
+            names = archive_inventory(archive, sources.name)
+            if minecraft == '1.21.1' and loader == 'fabric':
+                manifest = (archive.read('META-INF/MANIFEST.MF').splitlines()
+                            if names.count('META-INF/MANIFEST.MF') == 1 else [])
+                if (b'Fabric-Jar-Type: sources' not in manifest
+                        or b'Fabric-Mapping-Namespace: intermediary' not in manifest):
+                    raise ValueError(f'{sources.name}: expected remapped Fabric source namespace')
+            retired_settings_inventory(names, sources.name)
+            if any(n.startswith('design/inherent/lootr_styled/verification/') for n in names):
+                raise ValueError(f'{sources.name}: verification-only sources')
+            if 'design/inherent/lootr_styled/ResourceId.java' not in names:
+                raise ValueError(f'{sources.name}: missing or corrupt own sources')
+            for name in names:
+                if name.endswith('.class') or (name.endswith('.java')
+                        and not name.startswith('design/inherent/lootr_styled/')):
+                    raise ValueError(f'{sources.name}: foreign or compiled source member {name}')
+            artwork_inventory(archive, sources.name)
+        found.extend((path.name, sources.name))
     if sorted(p.name for p in root.glob('*.jar')) != sorted(found):
         raise ValueError('Distribution contains missing or unadmitted JARs')
     return found

@@ -156,7 +156,7 @@ final class SemanticSearchProbe {
         next(6);
       }
       case 6 -> {
-        if (!listNarration().contains("Vanilla (Inherited)")) {
+        if (!listNarration().contains("Inherit resource packs")) {
           listKey("key.keyboard.home");
           return null;
         }

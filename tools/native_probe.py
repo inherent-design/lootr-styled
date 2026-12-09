@@ -18,6 +18,16 @@ from reform import dependency as reform_dependency
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = ('fabric-1_21_1', 'neoforge-1_21_1', 'fabric-26_3', 'neoforge-26_3')
+MOTION_STYLED_WITNESSES = tuple('design/inherent/lootr_styled/client/' + name + '.class' for name in (
+    'NativeChestMotion', 'StyleChestPlayback', 'StyleMotionMaterials', 'StyleChangingChest',
+    'StylePreviewPlayback', 'StylePreviewPlayback$1', 'StyleAnimatedProviders',
+    'StyleAnimatedProviders$Applied', 'StyleAnimatedProviders$Draft', 'StyleProfileViews'))
+MOTION_REFORM_WITNESSES = tuple('design/inherent/reform/' + name + '.class' for name in (
+    'minecraft/client/PreviewController', 'minecraft/client/PreviewController$Composition',
+    'minecraft/client/GraphicFramePort', 'minecraft/client/SubjectPreviewInput',
+    'minecraft/client/ui/SubjectForms', 'minecraft/client/ui/SubjectContext',
+    'presentation/ui/UiScope', 'minecraft/client/MountedUiTree',
+    'presentation/graphics/GraphicFrameQueue'))
 PREVIEW_SUBJECTS = tuple((c, looted, opened) for c in ('CHEST', 'TRAPPED_CHEST', 'BARREL')
                          for looted in (False, True) for opened in ((False, True) if c == 'BARREL' else (False,)))
 COMPLETION_PAIR_CAPTURES = tuple(
@@ -51,6 +61,13 @@ EFFECT_CAPTURES = ('production-effects-failed', 'production-effects-retried',
                    'production-effects-cancel-pending', 'production-effects-cancelled',
                    'production-effects-cancelled-details')
 CAPTURES = (
+    'comparison-layout-wide', 'comparison-layout-narrow', 'comparison-layout-returned',
+    'composition-current', 'composition-invalid', 'composition-selected', 'composition-restored',
+    'chest-motion-closed', 'chest-motion-opening', 'chest-motion-open', 'chest-motion-pair',
+    *(f'chest-motion-live-{i:02d}' for i in range(40)),
+    'status-saved', 'status-applied', 'status-combined',
+    'creator-export', 'creator-artwork-preview', 'creator-artwork-only', 'creator-applied',
+    'comparison-current', 'comparison-subject-fraction', 'comparison-selected', 'comparison-rotated', 'comparison-stacked', 'comparison-returned', 'comparison-navigation-list', 'comparison-restored',
     'semantic-artwork', 'semantic-subject-trapped-open', 'semantic-subject-chest-open', 'semantic-subject-barrel-open', 'semantic-appearance', 'semantic-audition', 'semantic-audition-status', 'semantic-profiles-entry', 'semantic-header-appearance', 'semantic-header-profiles',
     'semantic-completion-invalid', 'semantic-completion-offer', 'semantic-completion-reopen',
     'production-close-ready', 'production-close-decision',
@@ -82,7 +99,7 @@ CAPTURES = (
     'scene-closed', 'scene-ordinary-open', 'scene-looted', 'barrel-closed-again', 'barrel-reopened',
     'barrel-third-person-item', 'barrel-framed-and-dropped-items', 'barrel-inventory-item',
     'barrel-neighbor-cases',
-    *(f'isolated-preview-{i}' for i in range(4)),
+    *(f'isolated-preview-{i}' for i in range(12)),
     *(f'shared-host-{i}' for i in range(4)),
 )
 
@@ -112,7 +129,21 @@ def require_stopped(fixture):
     raise ValueError(f'Fixture process {pid} may still be running; stop it before preparing {fixture}')
 
 
-def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False, semantic_completion_pair=False, semantic_search=False, semantic_list=False, semantic_keyboard=False, semantic_cancellation=False, semantic_journey=False, workflow_cleanup=False, semantic_viewport=False):
+def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False, semantic_completion_pair=False, semantic_search=False, semantic_list=False, semantic_keyboard=False, semantic_cancellation=False, semantic_journey=False, workflow_cleanup=False, semantic_viewport=False, semantic_comparison=False, motion_geometry=False, creator_journey=False, saved_status=False, creator_barrel=False, state_grid=False, motion_comparison=False):
+    if state_grid and (not graphics_only or mode != 'native' or local_profile is not None or motion_geometry):
+        raise ValueError('--state-grid requires native --graphics-only without motion or a local profile')
+    if saved_status and (mode != 'native' or local_profile is not None or workflow_cleanup):
+        raise ValueError('--saved-status requires its independent native fixture')
+    if creator_barrel and not creator_journey:
+        raise ValueError('--creator-barrel requires --creator-journey')
+    if creator_journey and (target not in TARGETS or mode != 'native' or local_profile is not None or workflow_cleanup):
+        raise ValueError('--creator-journey requires its independent native fixture')
+    if motion_geometry and (not graphics_only or local_profile is not None):
+        raise ValueError('--motion-geometry requires --graphics-only without a local profile')
+    if motion_comparison and (not semantic_comparison or mode not in ('native', 'fresh')):
+        raise ValueError('Motion comparison requires its original comparison fixture')
+    if semantic_comparison and ((mode != 'native' and not motion_comparison) or local_profile is not None):
+        raise ValueError('--semantic-comparison requires its native baseline fixture')
     if semantic_viewport and (not semantic_profiles or mode != 'native' or local_profile is not None
                               or semantic_subjects or semantic_layout or semantic_keyboard
                               or semantic_cancellation or semantic_journey or workflow_cleanup):
@@ -139,7 +170,7 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         raise ValueError('--semantic-subjects requires --semantic-profiles')
     if semantic_subjects and (mode != 'native' or local_profile is not None):
         raise ValueError('--semantic-subjects requires the native baseline without a local profile')
-    if sum((graphics_only, preview_host, scene, production_shutdown, production_viewport, production_close, production_effects, production_document, production_input, production_chooser, production_operation, production_locale, production_preparation, production_failure, unavailable_home, semantic_profiles, semantic_completion, semantic_search, semantic_list)) > 1:
+    if sum((graphics_only, preview_host, scene, production_shutdown, production_viewport, production_close, production_effects, production_document, production_input, production_chooser, production_operation, production_locale, production_preparation, production_failure, unavailable_home, semantic_profiles, semantic_completion, semantic_search, semantic_list, semantic_comparison, creator_journey, saved_status)) > 1:
         raise ValueError('Choose one check: --graphics-only, --preview-host, --production-shutdown, --production-viewport, --production-close, --production-effects, --production-document, --production-input, --production-chooser, --production-operation, --production-locale, --production-preparation, --production-failure, --unavailable-home, --semantic-profiles, --semantic-completion, --semantic-search, --semantic-list, or --scene')
     if unavailable_home and (mode != 'native' or local_profile):
         raise ValueError('--unavailable-home requires native mode without a local profile')
@@ -147,7 +178,7 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         raise ValueError('--production-failure requires a local tint profile')
     if expected_private_sprites is not None and (local_profile is None or not 0 <= expected_private_sprites <= 128):
         raise ValueError('An explicit private-sprite count requires a local profile and range 0..128')
-    if workflow_cleanup and (mode != 'native' or local_profile is not None or semantic_profiles):
+    if workflow_cleanup and (mode != 'native' or local_profile is not None or semantic_profiles or semantic_comparison):
         raise ValueError('Workflow cleanup requires its independent native owner fixture')
     library = reform_dependency(target, reform_repository)
     game = '26.3' if target.endswith('26_3') else '1.21.1'
@@ -156,7 +187,7 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
     product = ROOT / f'build/distributions/lootr-styled-{game}-{loader}-{version}.jar'
     if not product.is_file():
         raise ValueError('Build the four product distributions first')
-    fixture = ROOT / f'verification/{target}/runs/{mode}{"-profile" if local_profile else ""}{"-scene" if scene else ""}{"-unavailable" if unavailable_home else ""}{"-completion" if semantic_completion else ""}{"-search2" if semantic_search or semantic_list else ""}{"-list" if semantic_list else ""}{"-keyboard" if semantic_keyboard else ""}{"-cancellation" if semantic_cancellation else ""}{"-journey" if semantic_journey else ""}{"-viewport" if semantic_viewport else ""}{"-locale" if production_locale else ""}{"-cleanup" if workflow_cleanup else ""}'
+    fixture = ROOT / f'verification/{target}/runs/{mode}{"-profile" if local_profile else ""}{"-scene" if scene else ""}{"-unavailable" if unavailable_home else ""}{"-completion" if semantic_completion else ""}{"-search2" if semantic_search or semantic_list else ""}{"-list" if semantic_list else ""}{"-keyboard" if semantic_keyboard else ""}{"-cancellation" if semantic_cancellation else ""}{"-journey" if semantic_journey else ""}{"-viewport" if semantic_viewport else ""}{"-locale" if production_locale else ""}{"-cleanup" if workflow_cleanup else ""}{"-status" if saved_status else ""}{"-creator" if creator_journey else ""}{"-barrel" if creator_barrel else ""}{"-comparison" if semantic_comparison else ""}{"-state-grid" if state_grid else ""}{"-motion" if motion_comparison else ""}'
     require_stopped(fixture)
     if fixture.is_symlink() or any(parent.is_symlink() for parent in fixture.parents if parent != ROOT.parent):
         raise ValueError('Fixture paths must not contain symbolic links')
@@ -218,7 +249,7 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
                      'lootr-styled-cleanup-failure-report.json',
                      'lootr-styled-cleanup-failure-synchronous-report.json',
                      'lootr-styled-cleanup-failure-replaced-report.json',
-                     '.lootr-styled-probe-pid'):
+                     '.lootr-styled-probe-pid', '.lootr-styled-review-shift', '.lootr-styled-review-focus'):
         (fixture / previous).unlink(missing_ok=True)
     for previous in ('lootr-styled-entry-controls.json', 'lootr-styled-ui-observations.json',
                      *(f'{name}.png' for name in CAPTURES)):
@@ -329,6 +360,41 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         search_marker.write_text('Actual consumer search over an owned 63-profile catalogue\n')
     else:
         search_marker.unlink(missing_ok=True)
+    (fixture / '.lootr-styled-creator-world-read').unlink(missing_ok=True)
+    status_marker = fixture / '.lootr-styled-saved-status'
+    if saved_status:
+        status_marker.write_text('Original owner native draft/Save/reload status check\n')
+    else:
+        status_marker.unlink(missing_ok=True)
+    barrel_marker = fixture / '.lootr-styled-creator-barrel'
+    if creator_barrel:
+        barrel_marker.write_text('Owned barrel surface/model-binding edit; explicit Models plus Artwork selection\n')
+    else:
+        barrel_marker.unlink(missing_ok=True)
+    creator_marker = fixture / '.lootr-styled-creator-journey'
+    if creator_journey:
+        creator_marker.write_text('Owned export/edit-copy/discovery/audition, explicit role selection and Save/reload\n')
+    else:
+        creator_marker.unlink(missing_ok=True)
+    state_marker = fixture / '.lootr-styled-state-grid'
+    if state_grid:
+        state_marker.write_text('Twelve static subjects with independent loot and pose axes; not world/shader/color-discrimination acceptance\n')
+    else:
+        state_marker.unlink(missing_ok=True)
+    motion_marker = fixture / '.lootr-styled-motion-geometry'
+    if motion_geometry:
+        motion_marker.write_text('Actual detached expression-driven pose geometry, not continuous playback UI\n')
+    else:
+        motion_marker.unlink(missing_ok=True)
+    (fixture / '.lootr-styled-composed-branches').unlink(missing_ok=True)
+    (fixture / '.lootr-styled-chest-motion').unlink(missing_ok=True)
+    (fixture / '.lootr-styled-motion-media').unlink(missing_ok=True)
+    (fixture / '.lootr-styled-motion-trapped').unlink(missing_ok=True)
+    comparison_marker = fixture / '.lootr-styled-semantic-comparison'
+    if semantic_comparison:
+        comparison_marker.write_text('Automatic current A, conditional B, shared camera and actual retirement\n')
+    else:
+        comparison_marker.unlink(missing_ok=True)
     semantic_marker = fixture / '.lootr-styled-semantic-profiles'
     viewport_marker = fixture / '.lootr-styled-semantic-viewport'
     if semantic_viewport:
@@ -410,6 +476,10 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
     else:
         scene_marker.unlink(missing_ok=True)
     command = [str(ROOT / 'gradlew'), '--no-daemon', '-p', str(ROOT / 'verification'), f':{target}:runClient', f'-PprobeTarget={target}', f'-PstyledVersion={version}', f'-PstyledSha256={digest(product)}', f'-PprobeMode={mode}']
+    if motion_comparison:
+        command.append('-PmotionProbe=true')
+        (fixture / '.lootr-styled-composed-branches').write_text('Original independent A/B and changing chest qualification\n')
+        (fixture / '.lootr-styled-chest-motion').write_text('Original Play/Pause and shared changing phase qualification\n')
     if 'repository' in library:
         command.append(f'-Preform_repository={library["repository"]}')
     if semantic_search or semantic_list:
@@ -436,6 +506,16 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         command.append('-PprofileProbe=true')
     if workflow_cleanup:
         command.append('-PcleanupProbe=true')
+    if semantic_comparison:
+        command.append('-PcomparisonProbe=true')
+    if creator_journey:
+        command.append('-PcreatorJourney=true')
+    if creator_barrel:
+        command.append('-PcreatorBarrel=true')
+    if state_grid:
+        command.append('-PstateGrid=true')
+    if saved_status:
+        command.append('-PsavedStatus=true')
     command.append(f'-PpreparedFixture={fixture.name}')
     return fixture, product, command
 
@@ -551,17 +631,17 @@ def require_unavailable_home(data):
 def require_fresh_captions(data):
     value = data.get('nativeWidgets', {})
     rows = value.get('freshChoiceCaptions')
-    modes = ['AUTO', 'ON', 'OFF']
-    labels = dict(AUTO='Auto', ON='On', OFF='Off')
-    if (not isinstance(rows, list) or len(rows) != 4
+    modes = ['AUTO', 'OFF']
+    labels = dict(AUTO='Auto', OFF='Off')
+    if (not isinstance(rows, list) or len(rows) != 3
             or any(not isinstance(row, dict) for row in rows)
             or rows[0].get('canonical') not in modes):
         raise RuntimeError('Fresh Objects caption evidence is missing')
     start = modes.index(rows[0]['canonical'])
     if (value.get('freshKeyboardCyclePreservesSource') is not True
-            or any(row.get('canonical') != modes[(start + i) % 3]
-                   or row.get('caption') != labels[modes[(start + i) % 3]]
-                   or labels[modes[(start + i) % 3]] not in row.get('narration', '')
+            or any(row.get('canonical') != modes[(start + i) % len(modes)]
+                   or row.get('caption') != labels[modes[(start + i) % len(modes)]]
+                   or labels[modes[(start + i) % len(modes)]] not in row.get('narration', '')
                    for i,row in enumerate(rows))
             or value.get('reviewFreshCanonical') != rows[0]['canonical']
             or value.get('reviewFreshCaption') != labels[rows[0]['canonical']]):
@@ -628,8 +708,8 @@ def require_production_document(data):
                 'before', 'first-choice', 'second-choice', 'first-undo', 'second-undo']):
         raise RuntimeError('Production document choice history is incomplete')
     states = [row.get('rawFreshObjects') for row in rows]
-    if (any(state not in ('AUTO', 'ON', 'OFF') for state in states)
-            or len(set(states[:3])) != 3 or states[3:] != [states[1], states[0]]
+    if (any(state not in ('AUTO', 'OFF') for state in states)
+            or len(set(states[:3])) != 2 or states[2] != states[0] or states[1] == states[0] or states[3:] != [states[1], states[0]]
             or any(row.get('sameEditor') is not True
                    or row.get('savedBytesUnchanged') is not True for row in rows)
             or any(type(row.get('rootDraw')) is not int for row in rows)
@@ -726,7 +806,7 @@ def require_production_operation(data):
 
 
 def require_production_chooser(data, expected_choice=None):
-    choice = expected_choice or dict(id='lootr_styled:vanilla', title='Vanilla (Inherited)', query='Vanilla')
+    choice = expected_choice or dict(id='lootr_styled:vanilla', title='Inherit resource packs', query='Vanilla')
     value = data.get('productionChooser')
     if (not isinstance(value, dict) or any(value.get(k) is not True for k in (
             'searchRemovedDefaultChoice', 'queryAndInspectionSurviveWindowReflow',
@@ -928,7 +1008,7 @@ def require_effect_captures(fixture):
             raise RuntimeError(f'Production effects capture is missing or empty: {path}')
 
 
-def require_runtime_artifacts(data, fixture, semantic_viewport=False):
+def require_runtime_artifacts(data, fixture, semantic_viewport=False, motion_comparison=False):
     expected = {
         'lootr_styled': ('design/inherent/lootr_styled/ResourceId.class',
                          'design/inherent/lootr_styled/client/ClientRuntime.class',
@@ -939,6 +1019,9 @@ def require_runtime_artifacts(data, fixture, semantic_viewport=False):
     }
     if semantic_viewport:
         expected['reform'] += VIEWPORT_REFORM_WITNESSES
+    if motion_comparison:
+        expected['lootr_styled'] += MOTION_STYLED_WITNESSES
+        expected['reform'] += MOTION_REFORM_WITNESSES
     facts = data.get('runtimeArtifacts')
     if not isinstance(facts, dict) or set(facts) != set(expected):
         raise RuntimeError('Loaded runtime artifacts must identify exactly Styled and re:form')
@@ -977,6 +1060,165 @@ def require_runtime_artifacts(data, fixture, semantic_viewport=False):
             raise RuntimeError(f'Loaded runtime archive cannot supply its classes: {mod}') from error
 
 
+def require_composed_branches(data, motion=False):
+    value = data.get('composedBranches')
+    flags = ('automaticAppliedA', 'equalCandidateHidden', 'invalidCandidateKeepsAppliedA',
+             'differentCandidateDrawable', 'repairedEqualityRetiresB', 'sameEditorAndSource',
+             'allFinalLedgersZero', 'complete', 'duplicateTooltipAbsent',
+             'plainWheelUnconsumedAndCameraUnchanged')
+    if (not isinstance(value, dict) or value.get('scope') != 'original-owner-composed-branches13'
+            or any(value.get(key) is not True for key in flags)
+            or not isinstance(value.get('appliedRequest'), str) or not value['appliedRequest']
+            or not isinstance(value.get('appliedGeneration'), str) or not value['appliedGeneration']
+            or not isinstance(value.get('appliedNarration'), str)
+            or not isinstance(value.get('candidateNarration'), str)
+            or 'applied' not in value['appliedNarration'].lower()
+            or 'preview' not in value['candidateNarration'].lower()):
+        raise RuntimeError('Composed branches lost original applied ownership, narration, or retirement')
+    for key, maximum in [('peakNativeBytes', 128 << 20), ('peakNativeResources', 256),
+                         ('peakInputBytes', 16 << 20), ('peakOutputBytes', 32 << 20)]:
+        if type(value.get(key)) is not int or not 0 < value[key] <= maximum:
+            raise RuntimeError('Composed branches exceeded or omitted aggregate accounting')
+    rows = value.get('states')
+    if (not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows)
+            or [row.get('phase') for row in rows] != ['current', 'invalid', 'different', 'restored']):
+        raise RuntimeError('Composed branches lack the complete invalid/repair transition')
+    for row in rows:
+        branches = row.get('branches')
+        if (not isinstance(branches, list) or len(branches) != 2
+                or any(not isinstance(b, dict) for b in branches)):
+            raise RuntimeError('Composed branch ownership differs')
+        by_role = {b.get('role'): b for b in branches}
+        if set(by_role) != {'BASELINE', 'CANDIDATE'}:
+            raise RuntimeError('Composed branch roles differ')
+        a, b = by_role['BASELINE'], by_role['CANDIDATE']
+        if (a.get('key') != 'current' or a.get('kind') != 'LOADED'
+                or a.get('provider') != 'lootr_styled:applied_preview'
+                or a.get('request') != value['appliedRequest']
+                or a.get('resources') != value['appliedGeneration']
+                or a.get('host') != 'READY' or a.get('visibility') != 'DRAWABLE'
+                or b.get('key') != 'selected'):
+            raise RuntimeError('Editing B replaced or withdrew the applied A')
+        if row['phase'] in ('current', 'restored'):
+            if b.get('visibility') != 'EQUAL_HIDDEN':
+                raise RuntimeError('Equivalent B was not hidden and retired')
+        elif row['phase'] == 'invalid':
+            if b.get('host') == 'READY' or b.get('visibility') == 'DRAWABLE':
+                raise RuntimeError('Invalid B remained drawable')
+        elif (b.get('host') != 'READY' or b.get('visibility') != 'DRAWABLE'
+              or not isinstance(b.get('kind'), str) or not b['kind'] or b['kind'] == 'LOADED'
+              or not isinstance(b.get('request'), str) or not b['request']
+              or b.get('resources') != value['appliedGeneration']):
+            raise RuntimeError('Different B lacks its original validated source')
+    names = ('composition-current', 'composition-invalid', 'composition-selected', 'composition-restored')
+    if motion:
+        names += ('chest-motion-closed', 'chest-motion-opening', 'chest-motion-open', 'chest-motion-pair')
+    if 'responsiveLayouts' in value or 'responsiveAppearanceRetained' in value:
+        if not motion:
+            raise RuntimeError('Responsive Appearance requires the original motion journey')
+        require_responsive_appearance(value)
+        names += ('comparison-layout-wide', 'comparison-layout-narrow', 'comparison-layout-returned')
+    require_capture_frames(value.get('frames'), names)
+
+
+def require_responsive_appearance(value):
+    rows = value.get('responsiveLayouts')
+    if (value.get('responsiveAppearanceRetained') is not True
+            or not isinstance(rows, list) or len(rows) != 3
+            or any(not isinstance(row, dict) or row.get('name') != name
+                   for row, name in zip(rows, ('wide', 'narrow', 'returned')))):
+        raise RuntimeError('Responsive Appearance lacks its complete retained-owner journey')
+    for row in rows:
+        if (any(type(row.get(k)) is not int or row[k] <= 0 for k in ('width', 'height'))
+                or any(row.get(k) is not True for k in ('sameRequests', 'sameCamera', 'sameWidgets', 'focused'))
+                or row.get('caret') != 3):
+            raise RuntimeError('Responsive Appearance lost source, camera, widget, or input ownership')
+        for key in ('a', 'b', 'models', 'artwork'):
+            box = row.get(key)
+            if (not isinstance(box, dict) or any(type(box.get(k)) is not int
+                    for k in ('x', 'y', 'width', 'height')) or box['width'] <= 0 or box['height'] <= 0):
+                raise RuntimeError('Responsive Appearance lacks measured control bounds')
+        a, b, models, artwork = (row[k] for k in ('a', 'b', 'models', 'artwork'))
+        if (not 195 <= a['height'] <= 324 or not 195 <= b['height'] <= 324
+                or a['x'] != b['x'] or a['y'] + a['height'] >= b['y']):
+            raise RuntimeError('Responsive Appearance lost its 75-percent-height vertical pair')
+        if (row.get('selectorsStacked') is not True or models['x'] != artwork['x']
+                or models['y'] + models['height'] >= artwork['y']):
+            raise RuntimeError('Models and Artwork were not vertically ordered')
+        if row['name'] == 'wide':
+            selected_width = a['x'] - models['x'] - 12
+            share = selected_width / (selected_width + a['width'])
+            reported = row.get('selectionShare')
+            if (type(reported) not in (int, float) or not math.isfinite(reported)
+                    or abs(share - reported) > .000001 or not .27 <= share <= .33):
+                raise RuntimeError('Appearance lost its measured 30/70 wide preference')
+        if (row['name'] == 'wide' and max(models['x'] + models['width'], artwork['x'] + artwork['width']) > a['x']
+                or row['name'] == 'narrow' and a['y'] < max(models['y'] + models['height'], artwork['y'] + artwork['height'])):
+            raise RuntimeError('Responsive Appearance did not fit columns or restore the compact arrangement')
+
+
+def require_composed_motion(data, quiet_equal=False):
+    require_composed_branches(data, motion=True)
+    value = data['composedBranches']
+    if quiet_equal and (value.get('quietEqualNarration') is not True
+                        or 'same prepared inputs' in value.get('initialNarration', '').lower()):
+        raise RuntimeError('Equal previews retained their redundant explanation')
+    flags = ('pausedPaintDoesNotAdvance', 'nativePlayAndPause', 'originalProjectedScrub', 'scrubOldPortRetired',
+             'animatedPairSharesPhase', 'animatedPairDrawn', 'animatedEqualityRetiresB', 'animationComplete')
+    if any(value.get(key) is not True for key in flags):
+        raise RuntimeError('Chest playback did not complete original controls and retirement')
+    rows = value.get('motion')
+    names = ('initial', 'opening', 'open', 'paused', 'scrub-projected', 'animated-pair', 'animated-equal')
+    if (not isinstance(rows, list) or len(rows) != len(names)
+            or any(not isinstance(row, dict) for row in rows)
+            or [row.get('step') for row in rows] != list(names)):
+        raise RuntimeError('Chest playback lacks the full sampled transition')
+    previous = -1
+    for row in rows:
+        phase = row.get('installedPhase')
+        ports = row.get('ports')
+        expected = {'current', 'selected'} if row['step'] == 'animated-pair' else {'current'}
+        if (type(phase) is not int or phase < previous or row.get('admittedPhase') != phase
+                or row.get('pending') is not False or type(row.get('frame')) is not int
+                or row['frame'] < 0 or type(row.get('playing')) is not bool
+                or any(type(row.get(key)) not in (int, float) or not math.isfinite(row[key])
+                       or not 0 <= row[key] <= 1 for key in ('blend', 'lid'))
+                or not isinstance(ports, list) or len(ports) != len(expected)
+                or any(not isinstance(port, dict) for port in ports)
+                or {port.get('key') for port in ports} != expected
+                or any(port.get('installed') != phase or type(port.get('submitted')) is not int
+                       or not -1 <= port['submitted'] <= phase
+                       or port.get('closed') is not False or not port.get('request') for port in ports)):
+            raise RuntimeError('Chest playback has stale, divergent, or uninstalled frame members')
+        previous = phase
+    by_step = dict(zip(names, rows))
+    # Installation and actual native draw submission are different observations. A newly
+    # installed phase may be newer than the last completed draw, but both visible panes must
+    # have submitted the same nonnegative phase in the captured pair.
+    submitted = [port['submitted'] for port in by_step['animated-pair']['ports']]
+    if submitted[0] < 0 or len(set(submitted)) != 1:
+        raise RuntimeError('The paired chest preparation was not drawn at one shared phase')
+    if (by_step['initial']['playing'] or by_step['initial']['lid'] != 0
+            or not by_step['opening']['playing'] or not 0 < by_step['opening']['lid'] < 1
+            or not by_step['open']['playing'] or by_step['open']['lid'] != 1
+            or by_step['paused']['playing'] or by_step['scrub-projected']['playing']
+            or not by_step['animated-pair']['playing']):
+        raise RuntimeError('Chest playback lost its paused or actual intermediate pose')
+    proposal, released = value.get('scrubSecond', {}), value.get('scrubReleased', {})
+    if (proposal.get('gesture') is not True or released.get('gesture') is not False
+            or any(type(row.get(key)) not in (int, float) or not math.isfinite(row[key])
+                   for row in (proposal, released) for key in ('accepted', 'displayed'))
+            or proposal['accepted'] == proposal['displayed']
+            or abs(proposal['displayed'] - by_step['scrub-projected']['lid']) > .00001
+            or abs(released['displayed'] - released['accepted']) > .00001):
+        raise RuntimeError('Chest scrubbing bypassed original projected-versus-accepted ownership')
+    if data.get('mode') == 'fresh':
+        facts = by_step['initial'].get('facts', [])
+        if not any(f.get('id') == 'lootr_styled:preview/rig_motion'
+                   and f.get('value', '').startswith('Isolated supported expressions') for f in facts):
+            raise RuntimeError('Fresh playback did not identify admitted rig evaluation')
+
+
 def require_production_effects(data):
     value = data.get('productionEffects')
     if (not isinstance(value, dict)
@@ -986,7 +1228,7 @@ def require_production_effects(data):
                 'failedDisclosurePreservesHandleFileAndEffects',
                 'retryDisclosurePreservesHandleFileAndEffects',
                 'routineTraceTechnical', 'resourceInspectionKeepsTraceVisible',
-                'sameOwnerAndRoot', 'closedCleanly'))
+                'sameOwnerAndRoot', 'closedCleanly', 'allFinalLedgersZero'))
             or type(value.get('injectedFailures')) is not int or value['injectedFailures'] != 1):
         raise RuntimeError('Production effects did not retain the save, retry and restored owner')
     failed, retry = value.get('failedSaveReload', {}), value.get('retryReload', {})
@@ -1057,7 +1299,7 @@ def require_production_cancellation(value):
             or 'Wait for pending operations' not in value['pendingCloseNarration']
             or not isinstance(value.get('terminalNarration'), str)
             or 'Wait for pending operations' in value['terminalNarration']
-            or 'Saved; reload not confirmed' not in value['terminalNarration']
+            or 'Settings saved; reload outcome unknown' not in value['terminalNarration']
             or type(value.get('nativeReloads')) is not int or value['nativeReloads'] != 3):
         raise RuntimeError('Production cancellation lost pending work, close guards, or restoration')
     cancelled = value.get('cancelledSaveReload')
@@ -1786,10 +2028,10 @@ def require_semantic_list(data):
     samples = value.get('samples', [])
     gestures = value.get('gestures', [])
     expected = [
-        ['Default', 'Vanilla (Inherited)', 'Local inherited profile', 'Search fixture 000'],
-        ['Vanilla (Inherited)', 'Local inherited profile', 'Search fixture 000', 'Search fixture 001'],
+        ['Default', 'Inherit resource packs', 'Local inherited profile', 'Search fixture 000'],
+        ['Inherit resource packs', 'Local inherited profile', 'Search fixture 000', 'Search fixture 001'],
         [f'Search fixture {i:03d}' for i in range(59, 63)],
-        ['Default', 'Vanilla (Inherited)', 'Local inherited profile', 'Search fixture 000'],
+        ['Default', 'Inherit resource packs', 'Local inherited profile', 'Search fixture 000'],
     ]
     if (value.get('complete') is not True or type(value.get('identityChecks')) is not int
             or value['identityChecks'] < 1 or value.get('providerCount') != 0
@@ -1888,11 +2130,46 @@ def require_semantic_search(data):
             or any(p.get('availability') != 'READY' for p in [*pages, *empty])):
         raise RuntimeError('Search confused resolved-empty with an unavailable source')
     if ('Search fixture 062' not in rows[1].get('listNarration', '')
-            or 'Vanilla (Inherited)' not in rows[2].get('listNarration', '')
+            or 'Inherit resource packs' not in rows[2].get('listNarration', '')
             or 'Available profiles. Default' not in rows[3].get('listNarration', '')
             or 'No choices in this window' not in rows[4].get('listNarration', '')):
         raise RuntimeError('Search did not expose current native list results')
     require_capture_frames(value.get('captures'), SEARCH_CAPTURES)
+
+
+def require_state_grid(data, fixture):
+    value = data.get('isolatedGraphic', {})
+    if (value.get('stateGrid') is not True or value.get('motionGeometry') is not False
+            or value.get('settingsUnchanged') is not True
+            or value.get('remainingKnownNativeBytes') != 0
+            or value.get('remainingNativeObjects') != 0):
+        raise RuntimeError('State grid lacks static scope, preserved source, or completed retirement')
+    rows = value.get('subjects', [])
+    expected = [(container, looted, opened) for container in ('chest', 'trapped_chest', 'barrel')
+                for looted in (False, True) for opened in (False, True)]
+    if len(rows) != len(expected):
+        raise RuntimeError('State grid requires all twelve independent subjects')
+    for index, (row, state) in enumerate(zip(rows, expected)):
+        if ((row.get('container'), row.get('looted'), row.get('requestedOpen')) != state
+                or type(row.get('looted')) is not bool or type(row.get('requestedOpen')) is not bool
+                or row.get('evaluatedMotion') is not False
+                or row.get('nativeUseObserved') is not True or row.get('actualReleaseConfirmed') is not True
+                or type(row.get('triangles')) is not int or row['triangles'] <= 0
+                or type(row.get('textures')) is not int or row['textures'] <= 0):
+            raise RuntimeError(f'State grid subject {index} is missing, conflated, empty, or unretired')
+        for name in ('geometrySha256', 'textureSha256'):
+            digest = row.get(name)
+            if not isinstance(digest, str) or len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest):
+                raise RuntimeError(f'State grid lacks actual {name} for subject {index}')
+        container, looted, opened = state
+        label = {'chest': 'Chest', 'trapped_chest': 'Trapped chest', 'barrel': 'Barrel'}[container]
+        caption = f'{label} / {"Looted" if looted else "Unlooted"} appearance / {"Open" if opened else "Closed"}{" barrel" if container == "barrel" else " lid"}'
+        if row.get('caption') != caption or caption not in row.get('narration', ''):
+            raise RuntimeError(f'State grid lacks exact state text/narration for subject {index}')
+        name = f'isolated-preview-{index}.png'
+        if row.get('capture') != name or not (fixture / name).is_file():
+            raise RuntimeError(f'State grid lacks actual capture {name}')
+    return value
 
 
 def main():
@@ -1912,6 +2189,12 @@ def main():
     parser.add_argument('--semantic-search', action='store_true', help='Check real profile search debounce, Enter, paging and empty results')
     parser.add_argument('--semantic-completion-pair', action='store_true', help='Extend completion checks to Models and Artwork on the same retained editor')
     parser.add_argument('--semantic-completion', action='store_true', help='Check actual ID completion, malformed input and generated-source withdrawal/restoration')
+    parser.add_argument('--saved-status', action='store_true', help='Check native unsaved/saved/applied field status')
+    parser.add_argument('--creator-barrel', action='store_true', help='Use the creator journey for an exported barrel surface/model binding and both roles')
+    parser.add_argument('--creator-journey', action='store_true', help='Export, edit, audition, explicitly select, save and reload an owned artwork copy')
+    parser.add_argument('--motion-geometry', action='store_true', help='Submit actual detached animated pose samples through the isolated shared mesh viewport')
+    parser.add_argument('--semantic-comparison', action='store_true', help='Check automatic current A, conditional selected B, shared camera and retirement')
+    parser.add_argument('--motion-comparison', action='store_true', help='Check original independent A/B, chest Play/Pause, projected lid gestures, and shared frame retirement')
     parser.add_argument('--semantic-profiles', action='store_true', help='Check retained header history, inline selection, read-only auditions, domain draws and retirement')
     parser.add_argument('--semantic-viewport', action='store_true', help='Extend the original owner journey with native viewport navigation; no animation or saved edits')
     parser.add_argument('--semantic-journey', action='store_true', help='Connect actual camera, responsive, Tab, subject and Artwork checks')
@@ -1925,6 +2208,7 @@ def main():
     parser.add_argument('--production-effects', action='store_true', help='Check saved receipts through failed/cancelled reloads, pending close, and no-write retry')
     parser.add_argument('--production-close', action='store_true', help='Only check dirty production preview close, Keep editing, discard, and actual retirement')
     parser.add_argument('--production-viewport', action='store_true', help='Only check production camera controls, real window resizing, and retirement')
+    parser.add_argument('--state-grid', action='store_true', help='With native --graphics-only, capture all twelve ordinary/trapped/barrel loot and pose combinations')
     parser.add_argument('--graphics-only', action='store_true', help='Only draw frozen domain meshes in the shared viewport; excludes editor and world checks')
     parser.add_argument('--scene', action='store_true', help='Create and render a disposable native container world')
     parser.add_argument('--gui-scale', type=int, choices=range(5), default=2, help='Native GUI scale for this disposable fixture (0 is Auto)')
@@ -1932,9 +2216,11 @@ def main():
     parser.add_argument('--expected-private-sprites', type=int, help='Require an exact local-fixture private sprite count (0..128); default retains the existing minimum-six control')
     parser.add_argument('--reform-repository', type=Path, help='Staged Maven repository for the pinned unpublished re:form candidate')
     args = parser.parse_args()
+    if args.motion_comparison:
+        args.semantic_comparison = True
     if args.semantic_journey:
         args.semantic_layout = args.semantic_keyboard = args.semantic_subjects = True
-    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout, args.semantic_completion_pair, args.semantic_search, args.semantic_list, args.semantic_keyboard, args.semantic_cancellation, args.semantic_journey, semantic_viewport=args.semantic_viewport)
+    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout, args.semantic_completion_pair, args.semantic_search, args.semantic_list, args.semantic_keyboard, args.semantic_cancellation, args.semantic_journey, semantic_viewport=args.semantic_viewport, semantic_comparison=args.semantic_comparison, motion_geometry=args.motion_geometry, creator_journey=args.creator_journey, saved_status=args.saved_status, creator_barrel=args.creator_barrel, state_grid=args.state_grid, motion_comparison=args.motion_comparison)
     chooser_choice = None
     if args.production_chooser and args.local_profile:
         title = json.loads((args.local_profile / 'profile.json').read_text())['title']
@@ -1976,6 +2262,10 @@ def main():
             or ('productionEffects' in data) != args.production_effects
             or ('productionDocument' in data) != args.production_document
             or ('productionInput' in data) != args.production_input
+            or ('savedStatus' in data) != args.saved_status
+            or ('creatorJourney' in data) != args.creator_journey
+            or ('semanticComparison' in data) != (args.semantic_comparison and not args.motion_comparison)
+            or ('composedBranches' in data) != args.motion_comparison
             or ('semanticProfiles' in data) != args.semantic_profiles
             or ('semanticList' in data) != args.semantic_list
             or ('semanticSearch' in data) != args.semantic_search
@@ -1985,6 +2275,55 @@ def main():
             or ('productionOperation' in data) != args.production_operation
             or ('productionLocale' in data) != args.production_locale):
         raise RuntimeError(f'Client did not pass; inspect {fixture.relative_to(ROOT)}/launcher.log and report')
+    if args.saved_status:
+        status = data['savedStatus']
+        for key in ('dirtyDoesNotWrite', 'saveDoesNotApply', 'savedReloadNeededVisible', 'matchingAppliedRevisionQuiet', 'combinedDraftDoesNotWriteOrApply', 'combinedActionSavesAndAppliesExactRevision', 'combinedAppliedRevisionQuiet', 'sameOwnerAndClosed', 'allFinalLedgersZero'):
+            if status.get(key) is not True:
+                raise ValueError(f'Saved status did not qualify {key}')
+        for name in ('status-saved.png', 'status-applied.png', 'status-combined.png'):
+            if not (fixture / name).is_file():
+                raise ValueError(f'Missing actual saved-status image: {name}')
+    if args.creator_journey:
+        creator = data['creatorJourney']
+        if creator.get('subject') != ('barrel' if args.creator_barrel else 'chest'):
+            raise ValueError('Creator subject differs from selected fixture')
+        if args.creator_barrel:
+            for key in ('barrelAcceptedByNativeList', 'artworkAloneDoesNotSelectCustomModelBinding', 'explicitSelectOnlyModels', 'explicitSelectBothRoles', 'modelOnlySurfaceChanged', 'modelsAuditionUsesNewSurface', 'appliedUsesNewSurface'):
+                if creator.get(key) is not True:
+                    raise ValueError(f'Barrel creator did not qualify {key}')
+        for key in ('complete', 'originalCopiesRetained', 'auditionSameOriginalDraftAndFile', 'twoPanesForEditedCopy', 'sourceFileStableBeforeSave', 'explicitSelectOnlyArtwork', 'savedAndAppliedExactSource', 'appliedAOnly', 'allFinalLedgersZero'):
+            if creator.get(key) is not True:
+                raise RuntimeError(f'Creator journey did not prove {key}')
+        if creator.get('markerPixels', 0) <= 0 or creator['textureBeforeSha256'] == creator['textureAfterSha256']:
+            raise RuntimeError('Creator marker did not change actual texture content')
+        for name in ('creator-export', 'creator-artwork-preview', 'creator-applied'):
+            if not (fixture / (name + '.png')).is_file():
+                raise RuntimeError(f'Creator capture missing: {name}')
+    if args.state_grid:
+        require_state_grid(data, fixture)
+    if args.motion_geometry:
+        witness = data['isolatedGraphic']
+        if witness.get('motionGeometry') is not True or witness.get('remainingKnownNativeBytes') != 0 or witness.get('remainingNativeObjects') != 0:
+            raise RuntimeError('Motion geometry witness or actual retirement failed')
+        rows = [row for row in witness['subjects'] if row['container'] == 'chest']
+        if len(rows) != 2 or not all(row.get('evaluatedMotion') and row.get('nativeUseObserved') and row.get('actualReleaseConfirmed') for row in rows):
+            raise RuntimeError('Actual detached motion geometry was not rendered and retired')
+    if args.motion_comparison:
+        require_composed_motion(data, quiet_equal=True)
+        for row in data['composedBranches']['frames']:
+            if not (fixture / (row['name'] + '.png')).is_file():
+                raise RuntimeError(f"Motion capture missing: {row['name']}")
+    elif args.semantic_comparison:
+        comparison = data['semanticComparison']
+        for key in ('complete', 'automaticCurrentWithoutPrepare', 'equalSelectedHidden', 'changedSelectionShowsTwoPanes', 'bothRenderedWithSharedEditedCamera', 'stackedAtNarrowWindow', 'sideBySideRestored', 'reflowRetainsDraftCameraAndFrozenInputs', 'originalOwnerUndoHidesB', 'sourceAndAppliedGenerationUnchanged', 'allFinalLedgersZero', 'duplicateNavigationTooltipRemoved', 'ordinaryWheelUnconsumedAndCameraUnchanged', 'nativePlainDragOrbits', 'nativeShiftDragPans', 'nativeShiftWheelZoom', 'ordinaryWheelScrollsPageWithoutZoom', 'cameraInputDoesNotPrepareOrRead'):
+            if comparison.get(key) is not True:
+                raise RuntimeError(f'Comparison did not prove {key}')
+        help_text = comparison.get('navigationHelpList', '')
+        if len(help_text.splitlines()) < 4 or ';' in help_text:
+            raise RuntimeError('Comparison navigation help is not a readable list')
+        for name in ('current', 'subject-fraction', 'selected', 'rotated', 'stacked', 'returned', 'navigation-list', 'restored'):
+            if not (fixture / f'comparison-{name}.png').is_file():
+                raise RuntimeError(f'Comparison capture missing: {name}')
     if args.semantic_profiles and data['semanticProfiles'].get('complete') is not True:
         raise RuntimeError('Semantic profile fixture did not complete')
     if args.semantic_profiles and data['semanticProfiles'].get('header', {}).get('complete') is not True:
@@ -2052,7 +2391,7 @@ def main():
         require_semantic_subjects(data)
     elif args.semantic_profiles and 'subjectMatrix' in data['semanticProfiles']:
         raise RuntimeError('Unexpected semantic subject scope')
-    require_runtime_artifacts(data, fixture, args.semantic_viewport)
+    require_runtime_artifacts(data, fixture, args.semantic_viewport, args.motion_comparison)
     if data.get('nativeWidgetsComplete') is True:
         require_header_offers(data)
         require_unopened_home(data)
@@ -2121,7 +2460,7 @@ def main():
         require_preview_cleanup_modes(data)
         require_preview_review(data)
         require_preview_selection_states(data, fixture)
-    summary = {'target': args.target, 'mode': args.mode, 'scope': 'semantic-viewport' if args.semantic_viewport else 'semantic-journey' if args.semantic_journey else 'semantic-cancellation' if args.semantic_cancellation else 'semantic-keyboard' if args.semantic_keyboard else 'semantic-list' if args.semantic_list else 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}
+    summary = {'target': args.target, 'mode': args.mode, 'scope': 'motion-comparison' if args.motion_comparison else 'saved-status' if args.saved_status else 'creator-journey' if args.creator_journey else 'motion-geometry' if args.motion_geometry else 'semantic-comparison' if args.semantic_comparison else 'semantic-viewport' if args.semantic_viewport else 'semantic-journey' if args.semantic_journey else 'semantic-cancellation' if args.semantic_cancellation else 'semantic-keyboard' if args.semantic_keyboard else 'semantic-list' if args.semantic_list else 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}
     if args.semantic_profiles:
         summary['inspectionFeedback'] = inspection_feedback
         summary['actionHelp'] = action_help

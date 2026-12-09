@@ -58,7 +58,10 @@ class LocalFilesTest {
   void settingsCodecRetainsRequestedIdentity() {
     var request =
         new ClientSettings(
-            true, ResourceId.parse("absent:kept"), ClientSettings.VANILLA, ClientSettings.Fresh.ON);
+            true,
+            ResourceId.parse("absent:kept"),
+            ClientSettings.VANILLA,
+            ClientSettings.Fresh.AUTO);
     assertEquals(
         request,
         ClientSettings.parse(request.toJson().getBytes(java.nio.charset.StandardCharsets.UTF_8)));

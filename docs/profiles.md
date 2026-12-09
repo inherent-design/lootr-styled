@@ -1,6 +1,6 @@
 # Profiles
 
-Use Appearance to edit settings and Profiles to browse or try catalogue entries. A profile can supply model mappings, artwork mappings, or both. Trying an entry does not select or save it.
+Start with the [README](../README.md#choose-and-preview-an-appearance) for first use, [appearance guidance](players/appearance.md) for combinations, and the [first-profile procedure](creators/first-profile.md) for an editable copy. This reference owns formats, limits, precedence, and operations. Use Appearance to edit settings and Profiles to browse or try catalogue entries. A profile can supply model mappings, artwork mappings, or both. Trying an entry does not select or save it.
 
 ## Choose an appearance
 
@@ -11,9 +11,9 @@ Use Appearance to edit settings and Profiles to browse or try catalogue entries.
 | Artwork       | Select textures independently of Models        | Default (`lootr_styled:default`) |
 | Fresh Objects | Attempt supported optional resource adaptation | Auto (`AUTO`)                    |
 
-Default contributes complete Lootr-specific barrel geometry and bundled artwork. Vanilla (Inherited), `lootr_styled:vanilla`, follows installed resources. Artwork alone does not select a model or enable animation adaptation. Missing or invalid Models and Artwork choices fall back independently while retaining the requested IDs; Details explains the fallback.
+Default contributes complete Lootr-specific barrel geometry and bundled artwork. Inherit resource packs, `lootr_styled:vanilla`, follows installed resources. Artwork alone does not select a model or enable animation adaptation. Missing or invalid Models and Artwork choices fall back independently while retaining the requested IDs; Details explains the fallback.
 
-Appearance's native lists stage only the selected field. Profiles has separate Models and Artwork audition roles: inspection tries a read-only candidate, while **Use for Models** or **Use for Artwork** changes the retained draft. Search, keyboard focus, and inspection alone do not stage a choice. Manual IDs remain editable even when the catalogue cannot resolve them.
+Appearance's native lists stage only the selected field. Profiles has separate **Try for Models** and **Try for Artwork** actions for previewing the inspected profile without selecting it. **Select for Models** or **Select for Artwork** changes the corresponding field in the retained draft. Search, keyboard focus, and inspection alone do not stage a choice. Manual IDs remain editable even when the catalogue cannot resolve them.
 
 ## Save, apply, and recover
 
@@ -31,9 +31,11 @@ Saving checks the captured source revision and uses atomic replacement. Invalid 
 
 ### Selection and input ownership
 
-One document, draft, history, and save path serve all views. Revert restores the editor's observed starting values; Defaults uses the declared defaults. Undo and Redo include fields hidden by the current view. Navigation does not save or automatically prepare a preview.
+One document, draft, history, and save path serve all views. Revert restores the editor's observed starting values; Defaults uses the declared defaults. Undo and Redo include fields hidden by the current view. Navigation does not save or apply settings. A visible preview admits its initial preparation automatically when the draft and resources are available.
 
 Quiet facts identify client applicability and Reload resources timing. Document actions → Setting fact labels changes re:form's presentation preference, not Styled settings. Information exposes the same captured observations. Unsaved changes refers to that field's draft; saved, pending reload, and observed running appearance remain distinct. Fact callbacks use cached observations, with no file reads during painting or invented active optional rig.
+
+### Settings imports
 
 Import… in Document actions imports a settings draft, not a profile. Document value JSON reads the four value fields without the native `format` header; Versioned JSON document uses re:form's schema envelope. The saved format 1 file is not inferred as either import format. Preview import inspects the source; Stage draft changes only the draft and can retain invalid input for repair. Undo restores the complete earlier draft.
 
@@ -58,7 +60,7 @@ Reload resources to discover it. Select `lootr_styled_local:my_profile` for the 
 
 **Export barrel model** creates `exported-default/` once, with four complete Default state models, native texture slots, and no artwork. Rename or remove that owned geometry copy before exporting again.
 
-**Export artwork** creates `artwork-copy/`, then numbered copies without replacing edits. It captures twelve active Lootr PNGs, valid image metadata, and extra barrel textures with flattened model bindings. For auxiliary barrel edits, select the copy under Models as well as Artwork. Rigs are not exported. `SOURCES.json` retains pack names and original hashes; licenses still apply.
+**Export editable artwork** creates `artwork-copy/`, then numbered copies without replacing edits. It captures twelve active Lootr PNGs, valid image metadata, and extra barrel textures with flattened model bindings. For auxiliary barrel edits, select the copy under Models as well as Artwork. Rigs are not exported. `SOURCES.json` retains pack names and original hashes; licenses still apply.
 
 Capture and validation complete before export creates files; `profile.json` is published last. An interrupted copy may contain files but remains unadmitted without that descriptor. Inspect it before retrying. Export uses the same input/pixel budgets as compilation and reads the active resource stack, so reload an appearance before exporting it. Open profiles folder locates the copy for editing; exporting never publishes it.
 
@@ -84,7 +86,7 @@ Unknown/duplicate properties or targets, coercion, trailing JSON, invalid UTF-8,
 
 Metadata is limited to 256 KiB, 128 mappings across both maps, readable titles of 160 Unicode code points, and resource IDs of 256 characters. IDs refuse empty/traversing segments. The stream reader consumes at most the metadata limit plus one byte and leaves the caller's stream open; values capture immutable ordered maps. Catalogue counts describe declarations, not valid/applied assets. Missing counts remain unknown rather than zero. Browsing reads cached metadata without compiling a profile.
 
-### Settings file
+## Settings file
 
 `config/lootr_styled/settings.json` is a different format 1 document, limited to 16 KiB. Its complete defaults are:
 
@@ -98,7 +100,7 @@ Metadata is limited to 256 KiB, 128 mappings across both maps, readable titles o
 }
 ```
 
-`format` is required; omitted value fields use declared defaults. Fresh Objects serializes `AUTO`, `ON`, or `OFF`. Use the editor for ordinary changes; this file representation is not the import view's document-value JSON.
+`format` is required; omitted value fields use declared defaults. Fresh Objects offers `AUTO` and `OFF`. Known legacy `ON` values load/import as `AUTO` without an automatic file write. Unknown values remain invalid. Use the editor for ordinary changes; this file representation is not the import view's document-value JSON.
 
 ## Resource precedence and containment
 
@@ -123,7 +125,7 @@ Compilation permits 256 resource lookups, 16 MiB total input, 2 MiB per resource
 | 1.21.1 | `minecraft:emf/cem/lootr_lootr_chest.jem` | `minecraft:emf/cem/lootr_lootr_trapped_chest.jem` |
 | 26.3   | `minecraft:emf/cem/lootr_chest.jem`       | `minecraft:emf/cem/lootr_trapped_chest.jem`       |
 
-These are Lootr-specific EMF identities, not vanilla output overrides. Explicit selected mappings win their slots; effective Lootr-specific pack resources stay above automatic adaptation. Otherwise Auto/On reads effective vanilla `chest.jem` or `trapped_chest.jem` under `emf/cem/`, then `optifine/cem/`. Unknown layouts or unsupported metadata use the declared native fallback; On does not bypass readiness. Off retains native parts and lid motion while leaving explicit Lootr overrides independently owned.
+These are Lootr-specific EMF identities, not vanilla output overrides. Explicit selected mappings win their slots; effective Lootr-specific pack resources stay above automatic adaptation. Otherwise Auto reads effective vanilla `chest.jem` or `trapped_chest.jem` under `emf/cem/`, then `optifine/cem/`. Unknown layouts or unsupported metadata use the declared native fallback; Auto cannot force unavailable support. Off retains native parts and lid motion while leaving explicit Lootr overrides independently owned.
 
 The native 64×64 material contract must qualify. Geometry and UVs remain unchanged; arbitrary texture rebinding or renderer code is not admitted. Native attachment names map `base` to `bottom` and `knob` to `lock`, with matching animation references remapped without renaming arbitrary IDs/text. Relative JPM dependencies become private target-specific resources. Missing files, cycles, oversized expanded graphs, and unsupported geometry report fallback.
 

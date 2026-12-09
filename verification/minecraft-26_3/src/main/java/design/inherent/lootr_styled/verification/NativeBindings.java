@@ -17,6 +17,22 @@ import net.minecraft.resources.Identifier;
 final class NativeBindings {
   private NativeBindings() {}
 
+  static boolean hasTooltip(net.minecraft.client.gui.components.AbstractWidget widget)
+      throws ReflectiveOperationException {
+    var field =
+        net.minecraft.client.gui.components.AbstractWidget.class.getDeclaredField("tooltip");
+    field.setAccessible(true);
+    var holder = (net.minecraft.client.gui.components.WidgetTooltipHolder) field.get(widget);
+    return holder.get() != null;
+  }
+
+  static boolean shiftDown() {
+    return com.mojang.blaze3d.platform.InputConstants.isKeyDown(
+            com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT)
+        || com.mojang.blaze3d.platform.InputConstants.isKeyDown(
+            com.mojang.blaze3d.platform.InputConstants.KEY_RSHIFT);
+  }
+
   static int[] windowSize(Minecraft mc) {
     try (var stack = org.lwjgl.system.MemoryStack.stackPush()) {
       var width = stack.mallocInt(1);
@@ -80,7 +96,8 @@ final class NativeBindings {
         x,
         y,
         new net.minecraft.client.input.MouseButtonInfo(
-            com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
+            com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT,
+            shiftDown() ? com.mojang.blaze3d.platform.InputConstants.MOD_SHIFT : 0));
   }
 
   static boolean pointerDown(net.minecraft.client.gui.screens.Screen screen, double x, double y) {
@@ -99,7 +116,10 @@ final class NativeBindings {
   private static net.minecraft.client.input.MouseButtonEvent pointer(
       double x, double y, int button) {
     return new net.minecraft.client.input.MouseButtonEvent(
-        x, y, new net.minecraft.client.input.MouseButtonInfo(button, 0));
+        x,
+        y,
+        new net.minecraft.client.input.MouseButtonInfo(
+            button, shiftDown() ? com.mojang.blaze3d.platform.InputConstants.MOD_SHIFT : 0));
   }
 
   static boolean pointerDown(

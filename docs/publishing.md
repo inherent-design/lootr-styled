@@ -28,19 +28,23 @@ Review artwork separately from code. Carry sources, permissions, license links, 
 
 ## Main checks and tag promotion
 
-[Main CI](../.github/workflows/build.yml) checks all targets on Linux, Windows, and macOS, alongside docs, formal checks, and configured security. Main push runs retain three artifact sets and the resolved core/test inventory for three days. Download and compare the actual runner files with each other and the retained qualified outputs.
+[The workflow configuration](../mod-workflows.json) pins the shared `mc-mod-workflows` revision, three runners, commands, eight artifact roles, security scope, and draft policy. [The target data](../gradle/minecraft-targets.json) supplies the same four targets to Gradle, distribution verification, and the workflow. Keep actual remapping, artwork/namespace checks, Java/tooling tests, docs, and formal proofs product-owned. A successful shared check does not qualify native behavior.
 
-Create and push an annotated `v<major>.<minor>.<patch>` tag only for the exact successful main commit, with its stable version matching `mod_version`. [The tag workflow](../.github/workflows/release.yml) requires that exact main push run and unexpired artifacts. Manual review artifacts cannot replace it. If checks or retention are missing, finish/rerun main checks, then rerun the tag workflow; do not substitute another commit.
+The generated [build](../.github/workflows/build.yml) and [release](../.github/workflows/release.yml) wrappers must match the configured full tooling SHA. Push checks run for all branches, with PR and manual entry also available. Main push checks retain `check-<runner>` bundles, diagnostic output, the Linux core/test inventory, and the security review for 30 days. PR, local, dirty, maintenance, failed, or incomplete results cannot qualify a release.
 
-The tag scans the retained inventory and source again without rebuilding. [release.py](../tools/release.py) validates a clean tagged source, stable version, all three identical eight-file sets, and archive inventories. It creates a draft containing the eight JARs and SHA256SUMS/SHA512SUMS. A failed/interrupted upload requires inspection of the existing draft/assets before retry, not overwriting an existing release.
+Create and push an annotated `v<major>.<minor>.<patch>` tag only for the exact successful main commit, with its stable version matching `mod_version`. The release workflow selects that exact main push and attempt, checks artifact digests and configuration, compares all three runners, and stages their checked files without rebuilding. Missing or expired evidence requires main checks again; manual review artifacts cannot replace it. Release delivery rescans the retained inventory and source under Styled's own scanner settings and policy. The generated [weekly/manual security check](../.github/workflows/security-scan.yml) calls the shared maintenance workflow using the same configuration and current core/test inventory. The `provided-packages-v1` policy keeps Styled's HIGH/CRITICAL threshold, with no advisory exemptions. Maintenance builds no distributions and cannot qualify a release.
+
+Local Gradle distribution names use `lootr-styled-<game>-<loader>-<version>.jar`. Shared release bundles use `lootr-styled-<version>-mc<game>-<loader>.jar` and the corresponding `-sources.jar`. They also contain a source ZIP, `release-manifest.json`, and both checksum files. Historical releases and URLs keep their original names. Update consumers from the actual published manifest rather than guessing URLs.
+
+The shared [command reference](https://github.com/inherent-design/mc-mod-workflows/blob/main/docs/reference.md) owns staging, exact-source selection, durable receipts, and recovery. [Development](development.md#shared-ci-tooling) describes the local invocation. The replaced project release script is no longer an active publication path.
 
 ## Publish and verify downloads
 
-Inspect the draft's exact tag, source, title, changelog, and ten assets. Keep release notes about actual user-visible changes and requirements; do not paste a private run diary. Verify downloaded draft bytes, sizes, GitHub digests, both manifests, and archive contents against the qualified outputs.
+Inspect the draft's exact tag, source, title, generated or reviewed notes, manifest, and files. Verify downloaded bytes, sizes, GitHub digests, both checksum files, archive inventories, and their agreement with the qualified output. Keep release notes about user-visible changes and requirements rather than a private run diary.
 
-After explicit publication, repeat downloads anonymously. Verify public release state, final URLs, both manifests, all eight archive CRCs/content, and exact first-output hashes. Record that public handoff separately from local/native qualification. Workflows prepare drafts; they never publish automatically.
+`release.mode` remains `draft`; publication requires a separate authorized action. If a write outcome is uncertain, reconcile the existing release and asset IDs through the same tool and inspect its durable receipt before retrying. A conflicting asset is a refusal, not permission to replace it.
 
-[Verification](verification.md) records executed releases. A newly edited description or guide does not retroactively change a published artifact or refresh its tests.
+After publication, repeat downloads anonymously and record public availability separately from local/native qualification. Provider delivery is disabled for Styled; neither a GitHub draft nor a shared-tooling upgrade enables a Modrinth or CurseForge upload. [Verification](verification.md) owns executed release results; documentation changes do not refresh old evidence.
 
 ## Distribution listings
 
@@ -54,4 +58,4 @@ No provider project/account, upload, or publication follows automatically from c
 
 Pack maintainers select one coherent public runtime tuple, preserve existing settings/worlds and independent resource owners, and verify effective resource order in their selected installed context. Remove only duplicate Lootr-specific contributions; do not discard pack-owned vanilla composition, Atlas, or relighting tools as part of this addon release.
 
-Source/lock updates, derived exports, installed files, a running client, and a running server are different states. Follow the pack's own installation/recovery procedure before separately authorized instance changes. The [historical pack procedure](https://github.com/mannie-exe/lootr-styled/blob/d7110475a3e51633ae023ef9d66390cea29d193b/docs/publishing.md) retains the earlier Prism ledger/release-identity checks; it grants no authority to operate a personal instance.
+Source/lock updates, derived exports, installed files, a running client, and a running server are different states. Follow the pack's own installation/recovery procedure before separately authorized instance changes. The [historical pack procedure](https://github.com/inherent-design/lootr-styled/blob/d7110475a3e51633ae023ef9d66390cea29d193b/docs/publishing.md) retains the earlier Prism ledger/release-identity checks; it grants no authority to operate a personal instance.

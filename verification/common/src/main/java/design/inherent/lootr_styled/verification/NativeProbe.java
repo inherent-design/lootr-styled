@@ -16,6 +16,10 @@ import net.minecraft.client.Minecraft;
 public final class NativeProbe {
   private static UiProbe ui;
   private static SemanticProfilesProbe semanticProfiles;
+  private static SemanticComparisonProbe semanticComparison;
+  private static ComposedBranchesProbe composedBranches;
+  private static CreatorJourneyProbe creatorJourney;
+  private static SavedStatusProbe savedStatus;
   private static SemanticCompletionProbe semanticCompletion;
   private static SemanticSearchProbe semanticSearch;
   private static SemanticListProbe semanticList;
@@ -131,6 +135,7 @@ public final class NativeProbe {
         throw new IllegalStateException("Unknown fixture mode");
       if (stage == 0) {
         REPORT.add("publishedProfiles", PreviewProbeAccess.publishedProfiles());
+        REPORT.addProperty("publishedSettingsRevision", PreviewProbeAccess.settingsRevision());
         recordRuntime(mc, mode);
         snapshots.add(NativeBindings.capture(mc, mode));
         stage = 1;
@@ -143,7 +148,23 @@ public final class NativeProbe {
       } else if (stage == 1 && reloaded) {
         snapshots.add(NativeBindings.capture(mc, mode));
         REPORT.add("snapshots", snapshots);
-        if (Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-workflow-cleanup"))) {
+        if (Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-saved-status"))) {
+          savedStatus = new SavedStatusProbe(mc);
+          stage = 39;
+        } else if (Files.exists(
+            mc.gameDirectory.toPath().resolve(".lootr-styled-creator-journey"))) {
+          creatorJourney = new CreatorJourneyProbe(mc);
+          stage = 38;
+        } else if (Files.exists(
+            mc.gameDirectory.toPath().resolve(".lootr-styled-composed-branches"))) {
+          composedBranches = new ComposedBranchesProbe(mc);
+          stage = 40;
+        } else if (Files.exists(
+            mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-comparison"))) {
+          semanticComparison = new SemanticComparisonProbe(mc);
+          stage = 37;
+        } else if (Files.exists(
+            mc.gameDirectory.toPath().resolve(".lootr-styled-workflow-cleanup"))) {
           workflowCleanup = new WorkflowCleanupProbe();
           stage = 36;
         } else if (Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-semantic-list"))) {
@@ -207,6 +228,19 @@ public final class NativeProbe {
         } else if (Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-graphic-probe"))) {
           graphics = new IsolatedGraphicProbe();
           stage = 11;
+        } else if (Files.isRegularFile(
+            mc.gameDirectory.toPath().resolve(".lootr-styled-creator-world-read"))) {
+          var binding = mc.gameDirectory.toPath().resolve(".lootr-styled-creator-world-read");
+          if (!Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-scene")))
+            throw new IllegalStateException("Creator world read requires the owned scene fixture");
+          if (Files.size(binding) > 128
+              || !Files.readString(binding).strip().equals(PreviewProbeAccess.settingsRevision()))
+            throw new IllegalStateException(
+                "Creator world read did not load the bound closed-writer revision");
+          REPORT.addProperty("creatorWorldReadOnly", true);
+          REPORT.addProperty("nativeSettingsUiExcluded", true);
+          stage = 2;
+          SceneProbe.begin(mc);
         } else {
           ui = new UiProbe();
           stage = 10;
@@ -227,6 +261,35 @@ public final class NativeProbe {
         var observed = semanticCompletion.tick(mc);
         if (observed == null) return;
         REPORT.add("semanticCompletion", observed);
+        REPORT.addProperty("passed", true);
+        finish(mc, null);
+      } else if (stage == 39) {
+        var observed = savedStatus.tick(mc);
+        if (observed == null) return;
+        REPORT.add("savedStatus", observed);
+        REPORT.addProperty("passed", true);
+        finish(mc, null);
+      } else if (stage == 38) {
+        var observed = creatorJourney.tick(mc);
+        if (observed == null) return;
+        REPORT.add("creatorJourney", observed);
+        REPORT.addProperty("passed", true);
+        finish(mc, null);
+      } else if (stage == 40) {
+        var observed = composedBranches.tick(mc);
+        if (observed == null) return;
+        REPORT.add("composedBranches", observed);
+        if (Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-world-motion"))) {
+          stage = 2;
+          SceneProbe.begin(mc);
+          return;
+        }
+        REPORT.addProperty("passed", true);
+        finish(mc, null);
+      } else if (stage == 37) {
+        var observed = semanticComparison.tick(mc);
+        if (observed == null) return;
+        REPORT.add("semanticComparison", observed);
         REPORT.addProperty("passed", true);
         finish(mc, null);
       } else if (stage == 32) {
@@ -401,6 +464,9 @@ public final class NativeProbe {
       }
     } catch (Throwable error) {
       if (semanticProfiles != null) REPORT.add("semanticProfiles", semanticProfiles.report());
+      if (creatorJourney != null) REPORT.add("creatorJourney", creatorJourney.observations());
+      if (semanticComparison != null) REPORT.add("semanticComparison", semanticComparison.report());
+      if (composedBranches != null) REPORT.add("composedBranches", composedBranches.report());
       if (semanticList != null) REPORT.add("semanticList", semanticList.report());
       if (semanticSearch != null) REPORT.add("semanticSearch", semanticSearch.report());
       if (semanticCompletion != null) REPORT.add("semanticCompletion", semanticCompletion.report());
@@ -464,6 +530,7 @@ public final class NativeProbe {
     terminal = true;
     try {
       if (error != null) {
+        if (savedStatus != null) REPORT.add("savedStatus", savedStatus.observations());
         if (unavailableHome != null) REPORT.add("unavailableHome", unavailableHome.observations());
         if (productionLocale != null)
           REPORT.add("productionLocale", productionLocale.observations(mc));

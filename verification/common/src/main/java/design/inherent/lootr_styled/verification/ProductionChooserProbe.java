@@ -142,7 +142,7 @@ final class ProductionChooserProbe {
               inspectedTitle.offsetByCodePoints(
                   0, Math.min(32, inspectedTitle.codePointCount(0, inspectedTitle.length()))));
     } else {
-      inspectedTitle = "Vanilla (Inherited)";
+      inspectedTitle = "Inherit resource packs";
       inspectedId = ClientSettings.VANILLA.toString();
       queryText = "Vanilla";
     }

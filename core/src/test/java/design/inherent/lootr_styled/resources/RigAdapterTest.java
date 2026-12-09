@@ -99,7 +99,7 @@ class RigAdapterTest {
       var result =
           ChestPresentation.compile(
               ContainerTargets.LEGACY,
-              ClientSettings.Fresh.ON,
+              ClientSettings.Fresh.AUTO,
               capability,
               inherited(inputs),
               new ResourceInputs(inputs),
@@ -154,7 +154,7 @@ class RigAdapterTest {
     var result =
         ChestPresentation.compile(
             ContainerTargets.LEGACY,
-            ClientSettings.Fresh.ON,
+            ClientSettings.Fresh.AUTO,
             PRESENT,
             inherited(inputs),
             new ResourceInputs(inputs),
@@ -306,7 +306,7 @@ class RigAdapterTest {
     var without =
         ChestPresentation.compile(
             ContainerTargets.MODERN,
-            ClientSettings.Fresh.ON,
+            ClientSettings.Fresh.AUTO,
             PRESENT,
             inherited(inputs),
             new ResourceInputs(inputs),
@@ -321,7 +321,7 @@ class RigAdapterTest {
     var with =
         ChestPresentation.compile(
             ContainerTargets.MODERN,
-            ClientSettings.Fresh.ON,
+            ClientSettings.Fresh.AUTO,
             PRESENT,
             inherited(inputs),
             new ResourceInputs(inputs),

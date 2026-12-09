@@ -25,7 +25,7 @@ def document_result():
             'undoRestoresCompleteDraft', 'originalSavedValuesRestored',
             'resourceGenerationUnchanged', 'closedCleanly', 'nativeChoiceUndoStepsPreserved')
     result = dict.fromkeys(keys, True)
-    values = ('AUTO', 'ON', 'OFF', 'ON', 'AUTO')
+    values = ('AUTO', 'OFF', 'AUTO', 'OFF', 'AUTO')
     events = ('before', 'first-choice', 'second-choice', 'first-undo', 'second-undo')
     result['nativeChoiceHistory'] = [
         dict(event=event, rawFreshObjects=value, sameEditor=True, savedBytesUnchanged=True,
@@ -39,6 +39,81 @@ def document_result():
 
 
 class NativeFixtureTest(unittest.TestCase):
+    def test_new_comparison_and_motion_scopes_refuse_conflicting_fixtures_before_preparation(self):
+        with patch.object(native_probe, 'reform_dependency', side_effect=AssertionError('Input work began before scope validation')):
+            for options in (
+                dict(mode='native', creator_barrel=True),
+                dict(mode='fresh', saved_status=True),
+                dict(mode='native', saved_status=True, creator_journey=True),
+                dict(mode='native', saved_status=True, workflow_cleanup=True),
+                dict(mode='fresh', creator_journey=True),
+                dict(mode='native', creator_journey=True, workflow_cleanup=True),
+                dict(mode='native', creator_journey=True, graphics_only=True),
+                dict(mode='fresh', semantic_comparison=True),
+                dict(mode='native', semantic_comparison=True, preview_host=True),
+                dict(mode='native', semantic_comparison=True, workflow_cleanup=True),
+                dict(mode='fresh', motion_geometry=True),
+                dict(mode='native', graphics_only=True, motion_geometry=True, local_profile=Path('local')),
+                dict(mode='native', state_grid=True),
+                dict(mode='fresh', graphics_only=True, state_grid=True),
+                dict(mode='native', graphics_only=True, state_grid=True, motion_geometry=True),
+                dict(mode='native', graphics_only=True, state_grid=True, local_profile=Path('local')),
+            ):
+                with self.subTest(options=options), self.assertRaises(ValueError):
+                    native_probe.prepare('neoforge-1_21_1', **options)
+            with self.assertRaises(ValueError):
+                native_probe.prepare('fabric-unknown', 'native', creator_journey=True)
+
+    def test_state_grid_has_its_own_fixture_without_rewriting_the_existing_native_input(self):
+        before = self.settings.read_bytes()
+        fixture, _, command = native_probe.prepare(
+            'neoforge-1_21_1', 'native', graphics_only=True, state_grid=True)
+        self.assertEqual('native-state-grid', fixture.name)
+        self.assertTrue((fixture / '.lootr-styled-state-grid').is_file())
+        self.assertTrue((fixture / '.lootr-styled-graphic-probe').is_file())
+        self.assertFalse((fixture / '.lootr-styled-motion-geometry').exists())
+        self.assertIn('-PstateGrid=true', command)
+        self.assertIn('-PpreparedFixture=native-state-grid', command)
+        self.assertEqual(before, self.settings.read_bytes())
+
+    def test_state_grid_checker_refuses_missing_conflated_unretired_and_unlabelled_subjects(self):
+        subjects = []
+        for container in ('chest', 'trapped_chest', 'barrel'):
+            for looted in (False, True):
+                for opened in (False, True):
+                    label = {'chest': 'Chest', 'trapped_chest': 'Trapped chest', 'barrel': 'Barrel'}[container]
+                    caption = f'{label} / {"Looted" if looted else "Unlooted"} appearance / {"Open" if opened else "Closed"}{" barrel" if container == "barrel" else " lid"}'
+                    name = f'isolated-preview-{len(subjects)}.png'
+                    (self.fixture / name).write_bytes(b'Checker fixture only, not a rendered image')
+                    subjects.append(dict(container=container, looted=looted, requestedOpen=opened,
+                        evaluatedMotion=False, nativeUseObserved=True, actualReleaseConfirmed=True,
+                        triangles=12, textures=1, geometrySha256='a'*64, textureSha256='b'*64,
+                        caption=caption, narration=caption, capture=name))
+        data = dict(isolatedGraphic=dict(stateGrid=True, motionGeometry=False, settingsUnchanged=True,
+                    remainingKnownNativeBytes=0, remainingNativeObjects=0, subjects=subjects))
+        native_probe.require_state_grid(data, self.fixture)
+        for key, value in (('looted', True), ('requestedOpen', 0), ('container', 'barrel'),
+                           ('actualReleaseConfirmed', False), ('nativeUseObserved', False),
+                           ('geometrySha256', 'unknown'), ('textureSha256', 'g'*64),
+                           ('caption', 'Open'), ('narration', 'Another state'), ('capture', '../other.png')):
+            bad = copy.deepcopy(data)
+            bad['isolatedGraphic']['subjects'][0][key] = value
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                native_probe.require_state_grid(bad, self.fixture)
+        for key, value in (('settingsUnchanged', False), ('motionGeometry', True),
+                           ('remainingNativeObjects', 1), ('stateGrid', False)):
+            bad = copy.deepcopy(data)
+            bad['isolatedGraphic'][key] = value
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                native_probe.require_state_grid(bad, self.fixture)
+        bad = copy.deepcopy(data)
+        bad['isolatedGraphic']['subjects'].pop()
+        with self.assertRaises(RuntimeError):
+            native_probe.require_state_grid(bad, self.fixture)
+        (self.fixture / 'isolated-preview-11.png').unlink()
+        with self.assertRaises(RuntimeError):
+            native_probe.require_state_grid(data, self.fixture)
+
     def test_parent_reflow_requires_explicit_geometry_and_same_capture_continuation(self):
         camera = dict(yaw=120, pitch=30, zoom=0.8, panX=0, panY=0)
         geometry = dict(x=242, y=293, width=570, height=96, rasterWidth=570, rasterHeight=96,
@@ -265,7 +340,7 @@ class NativeFixtureTest(unittest.TestCase):
 
     def test_search_evidence_refuses_early_debounce_unpaged_and_stale_results(self):
         kinds = ('debounced-latest', 'paged-final', 'enter-flush', 'latest-explicit', 'resolved-empty', 'reset')
-        titles = ('', 'Search fixture 062', 'Vanilla (Inherited)', 'Available profiles. Default', 'No choices in this window', '')
+        titles = ('', 'Search fixture 062', 'Inherit resource packs', 'Available profiles. Default', 'No choices in this window', '')
         rows = [dict(kind=k, elapsedNanos=250_000_000 if i == 0 else 10_000_000,
                      sameEditor=True, providerCount=0, listNarration=title)
                 for i, (k, title) in enumerate(zip(kinds, titles))]
@@ -335,10 +410,10 @@ class NativeFixtureTest(unittest.TestCase):
 
     def test_pointer_list_refuses_stale_rows_wrong_routes_and_duplicate_search(self):
         texts = [
-            ['Default', 'Vanilla (Inherited)', 'Local inherited profile', 'Search fixture 000'],
-            ['Vanilla (Inherited)', 'Local inherited profile', 'Search fixture 000', 'Search fixture 001'],
+            ['Default', 'Inherit resource packs', 'Local inherited profile', 'Search fixture 000'],
+            ['Inherit resource packs', 'Local inherited profile', 'Search fixture 000', 'Search fixture 001'],
             [f'Search fixture {i:03d}' for i in range(59, 63)],
-            ['Default', 'Vanilla (Inherited)', 'Local inherited profile', 'Search fixture 000'],
+            ['Default', 'Inherit resource packs', 'Local inherited profile', 'Search fixture 000'],
         ]
         samples = [dict(name=name, sequence=i+1, x=10, y=10, width=100, height=80,
                         sameList=True, sameQuery=True, sameEditor=True,
@@ -814,7 +889,7 @@ class NativeFixtureTest(unittest.TestCase):
             lambda v: v['choicePointerDispatches'][0].update(downHandled=False),
             lambda v: v['choicePointerDispatches'][0].update(upHandled=None),
             lambda v: v['choicePointerDispatches'][0].update(event='wrong'),
-            lambda v: v['choicePointerDispatches'][1].update(rawBefore='OFF'),
+            lambda v: v['choicePointerDispatches'][1].update(rawBefore='AUTO'),
             lambda v: v['choicePointerDispatches'][1].update(root=2),
             lambda v: v['choicePointerDispatches'][1].update(x=float('nan')),
             lambda v: v['choicePointerDispatches'][1].update(y=10**500),
@@ -826,7 +901,7 @@ class NativeFixtureTest(unittest.TestCase):
                 native_probe.require_production_document({'productionDocument': bad})
         # The initial saved enum is independent of the direction/history invariant.
         other = document_result()
-        for row, value in zip(other['nativeChoiceHistory'], ('OFF', 'AUTO', 'ON', 'AUTO', 'OFF')):
+        for row, value in zip(other['nativeChoiceHistory'], ('OFF', 'AUTO', 'OFF', 'AUTO', 'OFF')):
             row['rawFreshObjects'] = value
         for row, value in zip(other['choicePointerDispatches'], ('OFF', 'AUTO')):
             row['rawBefore'] = value
@@ -1365,8 +1440,8 @@ class NativeFixtureTest(unittest.TestCase):
                 native_probe.require_unavailable_home(dict(unavailableHome={**value,'paint':{**paint,key:replacement}}))
 
     def test_fresh_captions_require_native_cycle_and_canonical_review(self):
-        modes = ['AUTO', 'ON', 'OFF', 'AUTO']
-        labels = dict(AUTO='Auto', ON='On', OFF='Off')
+        modes = ['AUTO', 'OFF', 'AUTO']
+        labels = dict(AUTO='Auto', OFF='Off')
         value = dict(freshKeyboardCyclePreservesSource=True, reviewFreshCanonical='AUTO',
                      reviewFreshCaption='Auto', freshChoiceCaptions=[
                          dict(canonical=mode,caption=labels[mode],narration='Fresh Objects: '+labels[mode])
@@ -1514,6 +1589,7 @@ class NativeFixtureTest(unittest.TestCase):
         value = dict(saveOnlyDoesNotReload=True, confirmedSaveSurvivesFailedReload=True,
                      retryUsesSavedRevisionWithoutPersistence=True, retryPreservesSavedFileIdentity=True,
                      originalSavedValuesRestored=True, sameOwnerAndRoot=True, closedCleanly=True,
+                     allFinalLedgersZero=True,
                      failedDisclosurePreservesHandleFileAndEffects=True,
                      retryDisclosurePreservesHandleFileAndEffects=True,
                      routineTraceTechnical=True, resourceInspectionKeepsTraceVisible=True,
@@ -1522,6 +1598,7 @@ class NativeFixtureTest(unittest.TestCase):
         value['cancellation'] = self.cancellation_facts()
         native_probe.require_production_effects({'productionEffects': value})
         for key, bad in [('saveOnlyDoesNotReload', False), ('injectedFailures', True),
+                         ('allFinalLedgersZero', False),
                          ('originalSavedValuesRestored', False),
                          ('failedDisclosurePreservesHandleFileAndEffects', False),
                          ('retryDisclosurePreservesHandleFileAndEffects', False),
@@ -1556,7 +1633,7 @@ class NativeFixtureTest(unittest.TestCase):
                     cancellationRequested=True, terminalPendingNoticeCleared=True, pendingReloadActionsBlocked=True, retryPreservesSavedFileIdentity=True,
                     originalSavedValuesRestored=True, nativeReloads=3,
                     pendingCloseNarration='Wait for pending operations before closing.',
-                    terminalNarration='Saved; reload not confirmed',
+                    terminalNarration='Settings saved; reload outcome unknown',
                     publishedGenerationAfterCancellation='unconfirmed', cancelledSaveReload=cancelled,
                     retryAfterCancellation=retry, restoredSaveReload=restored,
                     detailsRetainSameOutcome=True, captureFrames=[
@@ -1623,8 +1700,9 @@ class NativeFixtureTest(unittest.TestCase):
             with self.subTest(key=key), self.assertRaisesRegex(RuntimeError, 'Production cancellation'):
                 native_probe.require_production_cancellation({**value, key: False})
         for key, bad in [('nativeReloads', True), ('nativeReloads', 2), ('pendingCloseNarration', ''),
-                         ('terminalNarration', 'Wait for pending operations. Saved; reload not confirmed'),
+                         ('terminalNarration', 'Wait for pending operations. Settings saved; reload outcome unknown'),
                          ('terminalNarration', ''),
+                         ('terminalNarration', 'Saved; reload not confirmed'),
                          ('cancelledSaveReload', {**value['cancelledSaveReload'], 'hasPersistenceReceipt': False}),
                          ('cancelledSaveReload', {**value['cancelledSaveReload'], 'application': 'APPLIED'}),
                          ('cancelledSaveReload', {**value['cancelledSaveReload'], 'savedRevision': 'other'}),
@@ -2021,3 +2099,86 @@ class NativeFixtureTest(unittest.TestCase):
             native_probe.prepare('neoforge-1_21_1', 'native', local_profile=profile)
         self.assertEqual('Preserve running client input', self.settings.read_text())
         self.assertFalse((self.root / 'verification/neoforge-1_21_1/runs/native-profile').exists())
+
+    def test_composed_branches_reject_changed_applied_request_and_invalid_drawable(self):
+        import copy
+        a = dict(key='current', role='BASELINE', host='READY', visibility='DRAWABLE',
+                 kind='LOADED', provider='lootr_styled:applied_preview', request='original-a', resources='generation')
+        states = []
+        for phase in ('current', 'invalid', 'different', 'restored'):
+            b = dict(key='selected', role='CANDIDATE', host='CLOSED', visibility='EQUAL_HIDDEN')
+            if phase == 'invalid': b.update(host='REFUSED', visibility='NO_CURRENT_RESULT')
+            if phase == 'different': b.update(host='READY', visibility='DRAWABLE', kind='DRAFT', request='original-b', resources='generation')
+            states.append(dict(phase=phase, branches=[dict(a), b]))
+        frames = [dict(name=name, expectedRootDrawn=True,
+                       expectedScreen='design.inherent.reform.minecraft.client.ClientEditingWorkflow$Overview',
+                       baselineRootDraw=1, requestedRootDraw=5, requestedLoop=10, completedLoop=10)
+                  for name in ('composition-current', 'composition-invalid', 'composition-selected', 'composition-restored')]
+        value = dict(scope='original-owner-composed-branches13', automaticAppliedA=True,
+                     equalCandidateHidden=True, invalidCandidateKeepsAppliedA=True,
+                     differentCandidateDrawable=True, repairedEqualityRetiresB=True, sameEditorAndSource=True,
+                     allFinalLedgersZero=True, complete=True, duplicateTooltipAbsent=True,
+                     plainWheelUnconsumedAndCameraUnchanged=True, appliedRequest='original-a', appliedGeneration='generation',
+                     appliedNarration='Applied baseline', candidateNarration='Preview only',
+                     peakNativeBytes=1024, peakNativeResources=4, peakInputBytes=512, peakOutputBytes=1024,
+                     states=states, frames=frames)
+        native_probe.require_composed_branches({'composedBranches': value})
+        for phase, branch, key, bad in [(1, 0, 'request', 'replacement-a'), (1, 1, 'host', 'READY'),
+                                       (2, 1, 'resources', 'old'), (2, 1, 'kind', 'LOADED'),
+                                       (3, 1, 'visibility', 'DRAWABLE')]:
+            changed = copy.deepcopy(value); changed['states'][phase]['branches'][branch][key] = bad
+            with self.assertRaises(RuntimeError): native_probe.require_composed_branches({'composedBranches': changed})
+        for key, bad in [('allFinalLedgersZero', False), ('peakNativeResources', 257),
+                         ('appliedNarration', ''), ('frames', frames[:-1]), ('states', [None])]:
+            changed = dict(value); changed[key] = bad
+            with self.assertRaises(RuntimeError): native_probe.require_composed_branches({'composedBranches': changed})
+
+
+    @staticmethod
+    def responsive_appearance_rows():
+        # Authored geometry vectors; native checks validate their own captured bounds separately.
+        rows = []
+        for name, width, height, ax, ay, by, ah, aw in (
+                ('wide', 2800, 1800, 1010, 600, 1014, 324, 1732),
+                ('narrow', 720, 1400, 224, 1300, 1640, 252, 446),
+                ('returned', 1708, 960, 250, 900, 1195, 195, 1408)):
+            row = dict(name=name, width=width, height=height,
+                a=dict(x=ax, y=ay, width=aw, height=ah),
+                b=dict(x=ax, y=by, width=aw, height=ah),
+                models=dict(x=212, y=310, width=160, height=20),
+                artwork=dict(x=212, y=710, width=160, height=20),
+                sameRequests=True, sameCamera=True, sameWidgets=True, focused=True, caret=3,
+                selectorsStacked=True)
+            if name == 'wide': row['selectionShare'] = (ax - 212 - 12) / (ax - 212 - 12 + aw)
+            rows.append(row)
+        return dict(responsiveAppearanceRetained=True, responsiveLayouts=rows)
+
+    def test_responsive_appearance_requires_original_ownership_and_complete_reflow(self):
+        value = self.responsive_appearance_rows()
+        native_probe.require_responsive_appearance(value)
+        for key in ('sameRequests', 'sameCamera', 'sameWidgets', 'focused', 'caret'):
+            bad = copy.deepcopy(value); bad['responsiveLayouts'][1][key] = False
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                native_probe.require_responsive_appearance(bad)
+        for bad in (dict(value, responsiveAppearanceRetained=False),
+                    dict(value, responsiveLayouts=value['responsiveLayouts'][:-1])):
+            with self.assertRaises(RuntimeError): native_probe.require_responsive_appearance(bad)
+
+    def test_responsive_appearance_rejects_wrong_height_order_and_column_geometry(self):
+        value = self.responsive_appearance_rows()
+        for index, target, key, changed in (
+                (0, 'a', 'height', 325), (0, 'b', 'height', 194),
+                (0, 'b', 'y', 600), (0, 'models', 'x', 1500),
+                (1, 'a', 'y', 100), (1, 'b', 'x', 225),
+                (2, 'a', 'width', False)):
+            bad = copy.deepcopy(value); bad['responsiveLayouts'][index][target][key] = changed
+            with self.subTest(index=index, target=target, key=key), self.assertRaises(RuntimeError):
+                native_probe.require_responsive_appearance(bad)
+
+
+    def test_responsive_appearance_rejects_side_by_side_selectors_and_equal_outer_columns(self):
+        value = self.responsive_appearance_rows()
+        for target, key, changed in (('artwork', 'x', 400), ('artwork', 'y', 300), ('a', 'width', 786)):
+            bad = copy.deepcopy(value); bad['responsiveLayouts'][0][target][key] = changed
+            with self.subTest(target=target, key=key), self.assertRaises(RuntimeError):
+                native_probe.require_responsive_appearance(bad)

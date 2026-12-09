@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import design.inherent.lootr_styled.client.NativeUi;
 import design.inherent.lootr_styled.profile.ClientSettings;
 import design.inherent.reform.minecraft.client.*;
+import design.inherent.reform.minecraft.client.PreviewPresentation;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -147,7 +148,10 @@ final class ProviderLifetimeProbe {
         if (!ready()) return null;
         if (!lease.stamp().resources().equals(provider.provider().resourceStamp()))
           throw new IllegalStateException("Recovered preview retained the old resource generation");
-        widget = view.widget(Component.literal("Current-generation lifetime control"));
+        widget =
+            view.widget(
+                Component.literal("Current-generation lifetime control"),
+                PreviewPresentation.standard());
         widget.setPosition(12, 12);
         widget.setWidth(220);
         widget.setHeight(180);

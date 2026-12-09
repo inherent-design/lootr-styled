@@ -81,9 +81,8 @@ final class StyleWorkflow implements AutoCloseable {
                                       .thenApply(
                                           applied ->
                                               StyleOperations.Outcome.application(
-                                                  applied.state() == StyleApplication.State.APPLIED
-                                                      ? "Saved and reloaded"
-                                                      : "Saved; reload not confirmed",
+                                                  StyleSaveSummary.describe(
+                                                      saved.persistence(), applied.state()),
                                                   Optional.of(saved),
                                                   applied));
                                 })
@@ -130,7 +129,7 @@ final class StyleWorkflow implements AutoCloseable {
             List.of(form),
             layout,
             StyleWorkspace.presentation(
-                form.route(), () -> workflow.graphics(StyleWorkspace.PREVIEW_LIMITS, 1)));
+                form.route(), () -> workflow.graphics(StyleWorkspace.PREVIEW_LIMITS, 2)));
   }
 
   private void requireSubmission(ClientEditor<?> editor) {

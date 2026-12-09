@@ -27,10 +27,10 @@ import net.minecraft.client.gui.screens.Screen;
  */
 final class SemanticListProbe {
   private static final List<String> FIRST =
-      List.of("Default", "Vanilla (Inherited)", "Local inherited profile", "Search fixture 000");
+      List.of("Default", "Inherit resource packs", "Local inherited profile", "Search fixture 000");
   private static final List<String> WHEEL =
       List.of(
-          "Vanilla (Inherited)",
+          "Inherit resource packs",
           "Local inherited profile",
           "Search fixture 000",
           "Search fixture 001");

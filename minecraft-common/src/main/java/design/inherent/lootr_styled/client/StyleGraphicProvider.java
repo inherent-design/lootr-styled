@@ -2,6 +2,7 @@ package design.inherent.lootr_styled.client;
 
 import design.inherent.lootr_styled.profile.ClientSettings;
 import design.inherent.lootr_styled.profile.LocalFiles;
+import design.inherent.lootr_styled.resources.AppliedAppearance;
 import design.inherent.lootr_styled.resources.BarrelPreviewInputs;
 import design.inherent.lootr_styled.resources.BarrelPreviewMesh;
 import design.inherent.lootr_styled.resources.ChestPreviewInputs;
@@ -89,6 +90,45 @@ final class StyleGraphicProvider
 
   public CompletionStage<GraphicScenePreparation> prepareCaptured(
       CapturedGraphicRequest<ClientSettings, StyleGraphicSubject> request, ClientGraphicWork work) {
+    return prepareCaptured(request, work, null).thenApply(Candidate::preparation);
+  }
+
+  CompletionStage<ChestPreviewInputs> captureChest(
+      CapturedGraphicRequest<ClientSettings, StyleGraphicSubject> request, ClientGraphicWork work) {
+    return work.onClient(() -> captureSource(request))
+        .thenCompose(
+            source ->
+                work.onWorker(
+                    () -> {
+                      Runnable checkpoint = work::checkpoint;
+                      try (var local = LocalFiles.open(source.configuration())) {
+                        var input =
+                            ChestPreviewInputs.capture(
+                                source.targets(),
+                                new ChestPreviewInputs.Subject(
+                                    request.input().candidate().value(),
+                                    request.subject().container()
+                                        == StyleGraphicSubject.Container.TRAPPED_CHEST,
+                                    request.subject().looted(),
+                                    request.subject().lid()),
+                                source.access().guarded(checkpoint),
+                                local,
+                                NativeUi::validateModel,
+                                source.emf(),
+                                source.ordinaryChestIsolated(),
+                                checkpoint);
+                        local.validateCurrent();
+                        return input;
+                      }
+                    }));
+  }
+
+  record Candidate(GraphicScenePreparation preparation, boolean matchesAppliedInputs) {}
+
+  CompletionStage<Candidate> prepareCaptured(
+      CapturedGraphicRequest<ClientSettings, StyleGraphicSubject> request,
+      ClientGraphicWork work,
+      AppliedAppearance applied) {
     return work.onClient(() -> captureSource(request))
         .thenCompose(
             source ->
@@ -100,6 +140,7 @@ final class StyleGraphicProvider
                       var settings = request.input().candidate().value();
                       var subject = request.subject();
                       StylePreviewMesh mesh;
+                      boolean matchesAppliedInputs = false;
                       List<String> diagnostics;
                       // Read-only local scope. Never use ClientRuntime's reload wrapper: it seeds
                       // files and
@@ -117,6 +158,8 @@ final class StyleGraphicProvider
                                   source.emf(),
                                   source.ordinaryChestIsolated(),
                                   checkpoint);
+                          matchesAppliedInputs =
+                              applied != null && applied.matches(input, checkpoint);
                           var baked = NativeBarrelPreview.bake(input, work.ledger(), checkpoint);
                           facts.add(
                               fact(
@@ -158,6 +201,8 @@ final class StyleGraphicProvider
                                   source.emf(),
                                   source.ordinaryChestIsolated(),
                                   checkpoint);
+                          matchesAppliedInputs =
+                              applied != null && applied.matches(input, checkpoint);
                           var baked =
                               NativeChestPreview.prepare(input, request.limits(), checkpoint);
                           mesh =
@@ -194,6 +239,7 @@ final class StyleGraphicProvider
                               checkpoint);
                       var reference =
                           StyleReferenceLighting.prepare(scene, request.limits(), checkpoint);
+                      facts.add(StyleSceneComparison.identity(reference.scene(), checkpoint));
                       facts.add(
                           fact(
                               "native_ambient_occlusion",
@@ -210,20 +256,21 @@ final class StyleGraphicProvider
                               "Model shading and emission; world ambient occlusion is not simulated"));
                       resourceFacts(facts, diagnostics);
                       checkpoint.run();
-                      return (GraphicScenePreparation)
+                      return new Candidate(
                           new GraphicScenePreparation.Ready(
                               new GraphicSceneData(
                                   request.stamp(),
                                   reference.scene(),
                                   GraphicCamera.STANDARD,
-                                  facts));
+                                  facts)),
+                          matchesAppliedInputs);
                     }));
   }
 
   private Source captureSource(
       CapturedGraphicRequest<ClientSettings, StyleGraphicSubject> request) {
     StylePreferences.requireClient();
-    if (request.input().candidate().definition() != StyleSettingsStore.DEFINITION)
+    if (request.input().candidate().schema() != StyleSettingsStore.DEFINITION)
       throw new PolicyRefusal(
           "lootr_styled.preview.wrong_document",
           "Choose Lootr: Styled settings before preparing a preview");
@@ -257,7 +304,7 @@ final class StyleGraphicProvider
       EmfSupport emf,
       boolean ordinaryChestIsolated) {}
 
-  private static void selectionFacts(
+  static void selectionFacts(
       List<GraphicSceneData.Fact> facts,
       design.inherent.lootr_styled.resources.PresentationCompiler.Selections selections) {
     selectionFacts(facts, "models", "model", selections.models());

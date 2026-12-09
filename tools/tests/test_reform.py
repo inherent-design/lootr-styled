@@ -64,8 +64,17 @@ class RuntimeAdmissionPolicyTest(unittest.TestCase):
         policy = reform.runtime_policy(self.pins(version='0.5.1-dev.7', runtimeDevelopmentVersions=['0.5.1-dev.7']))
         self.assertEqual('[0.5.0,0.6.0)', policy['neoforge'])
 
+    def test_reviewed_floor_rc_has_disjoint_exact_maven_alternative(self):
+        policy = reform.runtime_policy(self.pins(version='0.5.0-rc.1', runtimeDevelopmentVersions=['0.5.0-rc.1']))
+        self.assertEqual(['>=0.5.0 <0.6.0', '=0.5.0-rc.1'], policy['fabric'])
+        self.assertEqual('[0.5.0-rc.1],[0.5.0,0.6.0)', policy['neoforge'])
+        later = reform.runtime_policy(self.pins(version='0.5.1-rc.1', runtimeDevelopmentVersions=['0.5.1-rc.1']))
+        self.assertEqual('[0.5.0,0.6.0)', later['neoforge'])
+        with self.assertRaises(ValueError):
+            reform.runtime_policy(self.pins(version='0.5.0-rc.1+build.1', runtimeDevelopmentVersions=['0.5.0-rc.1+build.1']))
+
     def test_unknown_candidate_and_qualifier_schemes_are_not_exceptions(self):
-        for changes in ({'version': '0.5.1-dev.7'}, {'runtimeDevelopmentVersions': ['0.5.1-rc.1']},
+        for changes in ({'version': '0.5.1-dev.7'}, {'runtimeDevelopmentVersions': ['0.5.1-beta.1']},
                         {'runtimeDevelopmentVersions': ['0.6.0-dev.1']}, {'apiMinimum': '0.5.0-rc.1'},
                         {'runtimeDevelopmentVersions': ['0.5.1-dev.1', '0.5.1-dev.1']},
                         {'apiMaximumExclusive': '0.4.0'}):

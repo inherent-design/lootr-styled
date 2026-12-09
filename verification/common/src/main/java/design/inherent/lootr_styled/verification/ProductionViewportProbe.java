@@ -227,8 +227,8 @@ final class ProductionViewportProbe {
         next(Phase.SEARCH);
       }
       case SEARCH -> {
-        if (UiProbe.hasButton(root, "Default") || !UiProbe.hasButton(root, "Vanilla (Inherited)"))
-          return null;
+        if (UiProbe.hasButton(root, "Default")
+            || !UiProbe.hasButton(root, "Inherit resource packs")) return null;
         cost.addProperty("searchToFilteredChoiceObservedNanos", System.nanoTime() - searchAt);
         next(Phase.SEARCH_PAINT);
       }

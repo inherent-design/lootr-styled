@@ -61,7 +61,7 @@ public final class ProfileCatalogue {
     entries.put(
         ClientSettings.VANILLA,
         new Entry(
-            new StyleProfile(ClientSettings.VANILLA, "Vanilla (Inherited)", Map.of(), Map.of()),
+            new StyleProfile(ClientSettings.VANILLA, "Inherit resource packs", Map.of(), Map.of()),
             nativeSources,
             "Built-in"));
     var metadata = new ResourceInputs(nativeSources, budget);

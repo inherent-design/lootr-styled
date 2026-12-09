@@ -10,6 +10,7 @@ import design.inherent.lootr_styled.profile.ClientSettings;
 import design.inherent.reform.definition.FieldPath;
 import design.inherent.reform.edit.DraftEdit;
 import design.inherent.reform.minecraft.client.*;
+import design.inherent.reform.minecraft.client.PreviewPresentation;
 import design.inherent.reform.operation.DocumentActions;
 import design.inherent.reform.operation.OperationDescriptor.EntryPoint;
 import design.inherent.reform.presentation.graphics.GraphicLimits;
@@ -147,7 +148,9 @@ final class SharedGraphicHostProbe {
                       && f.value().equals(ClientSettings.VANILLA.toString())))
         throw new IllegalStateException(
             "The worker did not consume the complete unsaved candidate");
-      widget = view.widget(Component.literal("Shared host container preview"));
+      widget =
+          view.widget(
+              Component.literal("Shared host container preview"), PreviewPresentation.standard());
       widget.setPosition(12, 12);
       widget.setWidth(220);
       widget.setHeight(180);
@@ -269,7 +272,10 @@ final class SharedGraphicHostProbe {
         throw new IllegalStateException(
             "A repaired draft could not prepare a new preview: " + future.join());
       lease = ((GraphicPreparation.Ready) view.preparation().orElseThrow()).graphic();
-      widget = view.widget(Component.literal("Draft-revision retirement control"));
+      widget =
+          view.widget(
+              Component.literal("Draft-revision retirement control"),
+              PreviewPresentation.standard());
       widget.setPosition(12, 12);
       widget.setWidth(220);
       widget.setHeight(180);

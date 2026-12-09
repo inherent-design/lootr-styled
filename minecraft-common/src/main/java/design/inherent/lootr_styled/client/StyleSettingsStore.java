@@ -4,11 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import design.inherent.lootr_styled.ResourceId;
 import design.inherent.lootr_styled.profile.ClientSettings;
-import design.inherent.reform.definition.DocumentDefinition;
 import design.inherent.reform.definition.DocumentId;
 import design.inherent.reform.definition.FieldKey;
 import design.inherent.reform.definition.FieldPath;
 import design.inherent.reform.definition.RecordType;
+import design.inherent.reform.definition.Schema;
 import design.inherent.reform.edit.Candidate;
 import design.inherent.reform.edit.DraftLimits;
 import design.inherent.reform.edit.DraftTree;
@@ -22,12 +22,19 @@ import design.inherent.reform.validation.ValidationReport;
 import design.inherent.reform.value.SnapshotPolicy;
 import design.inherent.reform.value.ValueType;
 import design.inherent.reform.value.ValueTypes;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** The existing format over re:form's single bounded, revision-aware file binding. */
 public final class StyleSettingsStore extends TextStore<ClientSettings> {
+  private record SourceObservation(Optional<String> revision) {}
+
+  private final AtomicReference<SourceObservation> sourceObservation =
+      new AtomicReference<>(new SourceObservation(Optional.empty()));
   public static final DocumentId PROFILES = DocumentId.parse("lootr_styled:profiles");
   public static final int MAXIMUM_BYTES = 16384;
   public static final JsonLimits LIMITS = new JsonLimits(MAXIMUM_BYTES, 16, 64, 512, 32, 512);
@@ -49,11 +56,10 @@ public final class StyleSettingsStore extends TextStore<ClientSettings> {
               new ChoiceDisplay(
                   List.of(
                       new ChoiceDisplay.Caption("AUTO", "lootr_styled.settings.fresh.auto", "Auto"),
-                      new ChoiceDisplay.Caption("ON", "lootr_styled.settings.fresh.on", "On"),
                       new ChoiceDisplay.Caption(
                           "OFF", "lootr_styled.settings.fresh.off", "Off")))));
-  public static final DocumentDefinition<ClientSettings> DEFINITION =
-      new DocumentDefinition<>(
+  public static final Schema<ClientSettings> DEFINITION =
+      Schema.of(
           DocumentId.parse("lootr_styled:settings"),
           1,
           RecordType.<ClientSettings>builder(
@@ -81,6 +87,38 @@ public final class StyleSettingsStore extends TextStore<ClientSettings> {
         DraftLimits.CONFIGURATION,
         "lootr-styled-settings",
         "Local appearance settings");
+  }
+
+  /** Last completed valid source observation, not a file watcher or a new persistence path. */
+  Optional<String> observedSavedRevision() {
+    return sourceObservation.get().revision();
+  }
+
+  @Override
+  public Read<ClientSettings> read() throws IOException {
+    var pending = new SourceObservation(Optional.empty());
+    sourceObservation.set(pending);
+    var read = super.read();
+    sourceObservation.compareAndSet(pending, new SourceObservation(savedRevision(read)));
+    return read;
+  }
+
+  @Override
+  public Write<ClientSettings> write(
+      PreparedWrite<ClientSettings> prepared, Runnable currentLifetime) {
+    var pending = new SourceObservation(Optional.empty());
+    sourceObservation.set(pending);
+    var write = super.write(prepared, currentLifetime);
+    sourceObservation.compareAndSet(
+        pending,
+        new SourceObservation(write.observation().flatMap(StyleSettingsStore::savedRevision)));
+    return write;
+  }
+
+  private static Optional<String> savedRevision(Read<ClientSettings> read) {
+    return read.state() == State.READY && read.candidate().isPresent()
+        ? Optional.of(read.revision())
+        : Optional.empty();
   }
 
   private static DataResult<ResourceId> profile(String value) {
@@ -111,6 +149,18 @@ public final class StyleSettingsStore extends TextStore<ClientSettings> {
   @Override
   protected String encode(Read<ClientSettings> baseline, Candidate<ClientSettings> candidate) {
     return candidate.value().toJson();
+  }
+
+  @Override
+  protected boolean preserveUnchangedSource(
+      Read<ClientSettings> baseline, Candidate<ClientSettings> candidate) {
+    // The owner already validated and retained this exact source. Only an explicit Save of the
+    // known legacy spelling opts into the normal encoder and conditional writer.
+    var source =
+        design.inherent.lootr_styled.resources.JsonDocuments.object(
+            baseline.source().text().orElseThrow().getBytes(StandardCharsets.UTF_8));
+    var fresh = source.get("freshObjects");
+    return fresh == null || !fresh.getAsString().equals("ON");
   }
 
   @Override

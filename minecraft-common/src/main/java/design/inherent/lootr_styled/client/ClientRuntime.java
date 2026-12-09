@@ -33,7 +33,18 @@ public final class ClientRuntime {
       boolean qualified,
       List<String> status,
       List<PresentationCompiler.Choice> choices,
-      Optional<PresentationCompiler.Selections> selections) {
+      Optional<PresentationCompiler.Selections> selections,
+      Optional<design.inherent.lootr_styled.resources.AppliedAppearance> appliedPreview) {
+    public Preparation(
+        FrozenResources resources,
+        Optional<String> settingsRevision,
+        boolean qualified,
+        List<String> status,
+        List<PresentationCompiler.Choice> choices,
+        Optional<PresentationCompiler.Selections> selections) {
+      this(resources, settingsRevision, qualified, status, choices, selections, Optional.empty());
+    }
+
     public Preparation(
         FrozenResources resources,
         Optional<String> settingsRevision,
@@ -51,6 +62,7 @@ public final class ClientRuntime {
       status = List.copyOf(status);
       choices = List.copyOf(choices);
       java.util.Objects.requireNonNull(selections);
+      java.util.Objects.requireNonNull(appliedPreview);
     }
   }
 
@@ -132,7 +144,7 @@ public final class ClientRuntime {
     return CompletableFuture.supplyAsync(
         () -> {
           checkpoint.run();
-          var result = prepareResult(scoped);
+          var result = prepareResult(scoped, checkpoint);
           checkpoint.run();
           return result;
         },
@@ -140,10 +152,10 @@ public final class ClientRuntime {
   }
 
   static FrozenResources prepare(ResourceAccess access) {
-    return prepareResult(access).resources();
+    return prepareResult(access, () -> {}).resources();
   }
 
-  private static Preparation prepareResult(ResourceAccess access) {
+  private static Preparation prepareResult(ResourceAccess access, Runnable checkpoint) {
     var notes = new ArrayList<String>();
     LocalFiles local = null;
     Optional<String> revision = Optional.empty();
@@ -171,6 +183,23 @@ public final class ClientRuntime {
               NativeUi::validateModel,
               selected.enabled() ? EmfSupport.inspect(emfVersion.get()) : EmfSupport.ABSENT,
               NativeUi.ordinaryChestIsolated());
+      Optional<design.inherent.lootr_styled.resources.AppliedAppearance> appliedPreview;
+      try {
+        appliedPreview =
+            Optional.of(
+                design.inherent.lootr_styled.resources.AppliedAppearance.capture(
+                    targets(),
+                    selected,
+                    result,
+                    access,
+                    NativeUi::validateModel,
+                    selected.enabled() ? EmfSupport.inspect(emfVersion.get()) : EmfSupport.ABSENT,
+                    checkpoint));
+      } catch (IOException | IllegalArgumentException unavailable) {
+        // An unsupported preview must not discard an otherwise valid runtime appearance.
+        appliedPreview = Optional.empty();
+        notes.add("Current appearance preview unavailable: " + unavailable.getMessage());
+      }
       if (local != null) local.validateCurrent();
       if (!source.revision().equals(store.read().revision()))
         throw new IOException("Settings changed during resource preparation");
@@ -178,7 +207,13 @@ public final class ClientRuntime {
       LOGGER.info("Lootr: Styled loaded {} resources", result.resources().ids().size());
       LOGGER.debug("Lootr: Styled details: {}", notes);
       return new Preparation(
-          result.resources(), revision, true, notes, result.choices(), result.selections());
+          result.resources(),
+          revision,
+          true,
+          notes,
+          result.choices(),
+          result.selections(),
+          appliedPreview);
     } catch (IOException | IllegalArgumentException refused) {
       var reason = "Native fallback: " + refused.getMessage();
       LOGGER.warn("Lootr: Styled uses native resources: {}", reason, refused);

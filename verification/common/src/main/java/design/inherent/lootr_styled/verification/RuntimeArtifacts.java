@@ -51,6 +51,36 @@ final class RuntimeArtifacts {
               "design.inherent.reform.minecraft.client.MountedUiTree"))
         result.add(Class.forName(name, false, ClientGraphicHost.class.getClassLoader()));
     }
+    if (Files.isRegularFile(fixture.resolve(".lootr-styled-chest-motion"))) {
+      var names =
+          mod.equals("lootr_styled")
+              ? List.of(
+                  "design.inherent.lootr_styled.client.NativeChestMotion",
+                  "design.inherent.lootr_styled.client.StyleChestPlayback",
+                  "design.inherent.lootr_styled.client.StyleMotionMaterials",
+                  "design.inherent.lootr_styled.client.StyleChangingChest",
+                  "design.inherent.lootr_styled.client.StylePreviewPlayback",
+                  "design.inherent.lootr_styled.client.StylePreviewPlayback$1",
+                  "design.inherent.lootr_styled.client.StyleAnimatedProviders",
+                  "design.inherent.lootr_styled.client.StyleAnimatedProviders$Applied",
+                  "design.inherent.lootr_styled.client.StyleAnimatedProviders$Draft",
+                  "design.inherent.lootr_styled.client.StyleProfileViews")
+              : List.of(
+                  "design.inherent.reform.minecraft.client.PreviewController",
+                  "design.inherent.reform.minecraft.client.PreviewController$Composition",
+                  "design.inherent.reform.minecraft.client.GraphicFramePort",
+                  "design.inherent.reform.minecraft.client.SubjectPreviewInput",
+                  "design.inherent.reform.minecraft.client.ui.SubjectForms",
+                  "design.inherent.reform.minecraft.client.ui.SubjectContext",
+                  "design.inherent.reform.presentation.ui.UiScope",
+                  "design.inherent.reform.minecraft.client.MountedUiTree",
+                  "design.inherent.reform.presentation.graphics.GraphicFrameQueue");
+      var loader =
+          mod.equals("lootr_styled")
+              ? ClientRuntime.class.getClassLoader()
+              : ClientGraphicHost.class.getClassLoader();
+      for (var name : names) result.add(Class.forName(name, false, loader));
+    }
     return List.copyOf(result);
   }
 

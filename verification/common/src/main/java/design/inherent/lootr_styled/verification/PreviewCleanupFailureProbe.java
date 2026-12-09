@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import design.inherent.lootr_styled.client.*;
 import design.inherent.lootr_styled.profile.ClientSettings;
 import design.inherent.reform.minecraft.client.*;
+import design.inherent.reform.minecraft.client.PreviewPresentation;
 import design.inherent.reform.presentation.graphics.*;
 import java.nio.file.*;
 import java.util.concurrent.CompletableFuture;
@@ -108,7 +109,10 @@ final class PreviewCleanupFailureProbe {
       if (outcome.state() != ClientGraphicHost.State.READY)
         throw new IllegalStateException("Actual cleanup-failure source was not ready: " + outcome);
       lease = ((GraphicPreparation.Ready) view.preparation().orElseThrow()).graphic();
-      widget = view.widget(Component.literal("Deferred cleanup failure control"));
+      widget =
+          view.widget(
+              Component.literal("Deferred cleanup failure control"),
+              PreviewPresentation.standard());
       widget.setPosition(12, 12);
       widget.setWidth(220);
       widget.setHeight(180);

@@ -91,7 +91,23 @@ public final class BarrelPreviewInputs {
             nativeModelValidator,
             emf,
             ordinaryChestIsolated);
+    var captured =
+        captureCompiled(targets, subject, compiled, sources, nativeModelValidator, checkpoint);
+    if (local != null) local.validateCurrent();
+    return captured;
+  }
+
+  /** Freeze already compiled applied resources without re-reading settings or profile files. */
+  public static BarrelPreviewInputs captureCompiled(
+      ContainerTargets targets,
+      Subject subject,
+      PresentationCompiler.Result compiled,
+      ResourceAccess lower,
+      Consumer<byte[]> nativeModelValidator,
+      Runnable checkpoint)
+      throws IOException {
     checkpoint.run();
+    var sources = lower.guarded(checkpoint);
     var barrel =
         targets.barrels().stream()
             .filter(
@@ -134,7 +150,6 @@ public final class BarrelPreviewInputs {
                 });
       }
     }
-    if (local != null) local.validateCurrent();
     checkpoint.run();
     return new BarrelPreviewInputs(
         subject,

@@ -25,7 +25,10 @@
     "ActionHelpMixin",
     "WorkflowCloseFaultMixin",
     "DeveloperInspectionMixin",
-    "ScrollInputMixin"
+    "ScrollInputMixin",
+    "CompositionProbeMixin",
+    "PlaybackMembershipProbeMixin",
+    "PreviewEntryDemandProbeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

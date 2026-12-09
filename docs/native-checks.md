@@ -19,7 +19,7 @@ python3 tools/native_probe.py --target neoforge-1_21_1 --mode native --semantic-
 
 Available target names are `fabric-1_21_1`, `neoforge-1_21_1`, `fabric-26_3`, and `neoforge-26_3`. The helper's `--help` lists switches. `prepare()` in [native_probe.py](../tools/native_probe.py) owns accepted combinations and refuses incompatible modifiers before launch.
 
-`--mode native` omits the optional renderer. Historical `fresh` and `off` cases use the pinned optional inputs in [verification/inputs.json](../verification/inputs.json); `--fetch` downloads only missing verification inputs. `--scene` creates a disposable flat container world. These dependencies and worlds are never product contents.
+`--mode native` omits the optional renderer. `fresh` and `off` cases use the pinned optional inputs in [verification/inputs.json](../verification/inputs.json); `--fetch` downloads only missing verification inputs. `--scene` creates a disposable flat container world. These dependencies and worlds are never product contents.
 
 An unpublished library additionally needs `--reform-repository /absolute/path/to/repository` and a coherent exact build pin. `--gui-scale` accepts 0 through 4; 0 is Auto. `--local-profile` copies a bounded, test-owned profile, not a personal profile tree. `--expected-private-sprites` selects an exact count from 0 through 128 where that case supports it.
 
@@ -50,6 +50,30 @@ The viewport case preserves the original owner, complete draft, and preparation 
 
 Navigation observers await the actual `REVEALED` attempt before inspecting or driving a mounted view. Actor admission alone does not establish view readiness. Reacquire controls after a rebuild; retired controls are refusal tests. Await Undo and other asynchronous readiness before the next action, and never use a direct actor edit to bypass mounted widget input.
 
+## Focused rewrite checks
+
+The unreleased rewrite has focused cases that keep the original product owner and shared renderer. Use the same prepare/access/run procedure above. Their scopes differ from the older combined settings test.
+
+| Selection                            | Scope                                                                                                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--semantic-comparison`              | Retained coupled-scene comparison; use `--motion-comparison` for the current independent branch implementation                                         |
+| `--motion-comparison`                | Original loaded A and validated B, Play/Pause, projected lid edits, stale-port retirement, synchronized drawn phases, and final aggregate retirement   |
+| `--saved-status`                     | Native draft change, Save settings without reload, Saved; reload needed, then explicit reload of that saved revision                                   |
+| `--creator-journey`                  | Actual export, an automated PNG edit in the owned copy, discovery, audition, explicit Artwork selection, Save/reload, and refreshed A                  |
+| `--creator-journey --creator-barrel` | An exported barrel model with a new surface PNG, separate role auditions/selections, and Save/reload into A                                            |
+| `--graphics-only --motion-geometry`  | Isolated evaluated chest pose meshes through the public renderer; endpoint samples do not establish continuous playback                                |
+| `--graphics-only --state-grid`       | Twelve static ordinary/trapped/barrel subjects with independent loot and pose axes, visible fixture labels, narration, resource hashes, and retirement |
+
+For the changing-preview path, prepare `--mode native --motion-comparison` without optional rigs, or `--mode fresh --motion-comparison` for the pinned optional stack. The latter still requires its supported resources to be admitted; a native hinge fallback does not count as Fresh rig evaluation. Keep the test window in the foreground: the slider checks actual native focus. Programmatic pointer callbacks are not physical mouse evidence.
+
+A verification-only `.lootr-styled-layout-review` marker extends the original motion fixture with wide, narrow, and returned window captures. It checks actual 75%-height viewports, settings/preview placement, vertical A/B order, unchanged requests and camera, and retained input focus/caret and widget ownership. This is an owned fixture extension, not a player setting or a separate renderer. Its explicit result and captures remain separate from the base motion validator.
+
+Installation and drawing are separate checks. A shared installed phase does not establish that both panes were visible or submitted a native draw. Retain the paired image, actual submitted phases, all root-draw receipts, and runtime class witnesses. Changing an original subject proposal can legitimately replace its stamped request; the old capability must retire rather than be relabeled for the new proposal.
+
+The creator case uses a separate `-creator` fixture and the actual target-version chest texture path. Its barrel variant adds `-barrel` and changes only the copied model's surface binding and its new PNG. These edits simulate an artist's file changes; they do not automate an external painting application. World checks require separate cases. Never count a scoped pass as acceptance of an unrun combined test.
+
+The state grid requires native mode and its own `-state-grid` fixture. It cannot combine with a local profile or the motion witness. Its labels describe the supplied subject, not observed inventory contents. Retain all twelve images before judging artwork; successful compilation, different resource hashes, and labels do not establish visible state distinctions, color-discrimination access, low-light or shader behavior, or the production editor's narration.
+
 ## Specialized retained cases
 
 These switches retain earlier UI contracts. Compilation alone does not establish that they run on the current interface; consult their historical inputs before selecting them. Select only one production/host/world mode per preparation.
@@ -78,7 +102,9 @@ The helper stages runs under `verification/<target>/runs/`. Preparing a case res
 
 Retain `lootr-styled-probe-report.json`, `launcher.log`, images used for review, original input hashes, and actual `runtime-artifacts/` copies. Fabric 1.21.1 may load a Loom-remapped copy. Original archive identity, retained runtime bytes, selected class-resource witnesses, and transformed JVM code are distinct observations.
 
-Inspect typed completion and operation results as well as the overall pass flag. A handled mouse event does not prove the action entered. Pending feedback may be unobserved when a fast case completes; keep that absence distinct from a positive observation. Native controls and key/window events are invoked programmatically, not through physical OS typing or IME input.
+Inspect typed completion and operation results as well as the overall pass flag. A handled mouse event does not prove the action entered. Pending feedback may be unobserved when a fast case completes; keep that absence distinct from a positive observation. Native controls and key/window events are invoked programmatically unless a case explicitly records OS input. These checks do not qualify physical typing or IME input.
+
+Modified-wheel checks must observe the modifier through the game's native key poll. Supplying a modifier bit to an unrelated callback, or receiving a successful OS command exit, does not establish that state. Any task-only OS input driver must target the admitted owned client, retain its actual modifier observations, and release held keys on success, failure, or interrupted access. Keep an input-driver failure separate from a product failure.
 
 Captures that require stability bind the expected root, completed render/extraction callbacks, native-loop completion, and image-write completion. A visible image is separate evidence from a JSON reading or widget rectangle. Scrolled or offscreen rectangles do not prove optical alignment, and modern extraction does not prove GPU completion or display presentation. Preserve each capture's own timing contract instead of assigning it another observer's guarantee.
 

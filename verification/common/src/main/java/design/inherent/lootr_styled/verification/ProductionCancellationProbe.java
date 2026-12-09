@@ -213,11 +213,22 @@ final class ProductionCancellationProbe {
         if (!capture(mc, "production-effects-cancelled")) return null;
         var observed = operation();
         String terminalNarration = root.getNarrationMessage().getString();
+        var terminal = new JsonObject();
+        terminal.addProperty("observed", observed != null);
+        terminal.addProperty("sameHandle", observed != null && observed.id().equals(handle));
+        terminal.addProperty("terminal", observed != null && observed.terminal());
+        terminal.addProperty(
+            "pendingNotice", terminalNarration.contains("Wait for pending operations"));
+        terminal.addProperty(
+            "legacyCopy", terminalNarration.contains("Saved; reload not confirmed"));
+        terminal.addProperty(
+            "currentCopy", terminalNarration.contains("Settings saved; reload outcome unknown"));
+        result.add("terminalObservation", terminal);
         if (observed == null
             || !observed.id().equals(handle)
             || !observed.terminal()
             || terminalNarration.contains("Wait for pending operations")
-            || !terminalNarration.contains("Saved; reload not confirmed"))
+            || !terminalNarration.contains("Settings saved; reload outcome unknown"))
           throw new IllegalStateException(
               "Terminal cancellation lost its result or retained the close wait: "
                   + terminalNarration);

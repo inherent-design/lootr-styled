@@ -337,7 +337,7 @@ final class SemanticProfilesProbe {
         }
         if (subjectMatrix) {
           drawBaseline = GraphicDrawAudit.state().rendered();
-          mouseAction("Preview current draft");
+          mouseAction("Preview my selections");
           next(20);
         } else {
           if (developerInspection != null && !developerInspection.profiles(mc)) return null;
@@ -745,7 +745,7 @@ final class SemanticProfilesProbe {
     row.addProperty("canSubmit", editor.canSubmit());
     var controls = new JsonArray();
     for (var label :
-        List.of("Prepare preview", "Cancel preparation", "Rotate right", "Use for Models")) {
+        List.of("Prepare preview", "Cancel preparation", "Rotate right", "Select for Models")) {
       var button = UiProbe.button(root, label);
       var control = new JsonObject();
       control.addProperty("label", label);

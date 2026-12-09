@@ -279,7 +279,7 @@ final class ProductionInputProbe {
       case PARTIAL_QUERY -> {
         if (busy()
             || UiProbe.hasButton(root, "Default")
-            || !UiProbe.hasButton(root, "Vanilla (Inherited)")) return null;
+            || !UiProbe.hasButton(root, "Inherit resource packs")) return null;
         filteredActions.addProperty("searchRemovedDefaultChoice", true);
         partial();
         if (!stagedActions.equals(draft()))

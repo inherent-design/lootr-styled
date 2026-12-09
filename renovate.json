@@ -1,8 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended",
-    "helpers:pinGitHubActionDigests"
+    "github>inherent-design/mc-mod-workflows#v0.2.1"
   ],
   "configMigration": true,
   "automerge": false,
@@ -18,16 +17,6 @@
       ],
       "datasourceTemplate": "maven",
       "depNameTemplate": "com.google.googlejavaformat:google-java-format"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/.github/workflows/.*\\.yml$/"
-      ],
-      "matchStrings": [
-        "version: (?<currentValue>v[0-9.]+) # renovate: depName=(?<depName>[^\\s]+)"
-      ],
-      "datasourceTemplate": "github-releases"
     }
   ],
   "packageRules": [

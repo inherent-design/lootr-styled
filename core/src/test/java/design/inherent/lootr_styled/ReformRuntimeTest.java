@@ -11,6 +11,19 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 final class ReformRuntimeTest {
+  @Test
+  void reviewedReleaseCandidateIsAnExactExceptionWithinTheStableFamily() {
+    var policy = new ReformRuntime.Policy("0.8.0-rc.1", "0.8.0", "0.9.0", Set.of("0.8.0-rc.1"));
+    assertTrue(policy.admits("0.8.0-rc.1"));
+    assertTrue(policy.admits("0.8.0"));
+    for (String version :
+        new String[] {"0.8.0-rc.2", "0.8.0-rc.1+build.1", "0.8.0-dev.5", "0.8.0-beta.1", "0.9.0"})
+      assertFalse(policy.admits(version));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new ReformRuntime.Policy("0.8.0", "0.8.0", "0.9.0", Set.of("0.9.0-rc.1")));
+  }
+
   private final ReformRuntime.Policy policy =
       new ReformRuntime.Policy("0.5.0", "0.5.0", "0.6.0", Set.of());
 

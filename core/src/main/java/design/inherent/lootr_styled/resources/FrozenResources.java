@@ -59,6 +59,21 @@ public final class FrozenResources {
     return byteSize;
   }
 
+  /** Exact effective inputs; neither resource IDs alone nor caller-owned mutable arrays suffice. */
+  public boolean sameContents(FrozenResources other, Runnable checkpoint) {
+    Objects.requireNonNull(other);
+    Objects.requireNonNull(checkpoint);
+    checkpoint.run();
+    if (byteSize != other.byteSize || !entries.keySet().equals(other.entries.keySet()))
+      return false;
+    for (var entry : entries.entrySet()) {
+      checkpoint.run();
+      if (!java.util.Arrays.equals(entry.getValue(), other.entries.get(entry.getKey())))
+        return false;
+    }
+    return true;
+  }
+
   public record Limits(int maxFiles, long maxBytes) {
     public Limits {
       if (maxFiles < 0 || maxBytes < 0) {

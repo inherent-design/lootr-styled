@@ -220,7 +220,11 @@ public final class StylePreferences {
 
   private static ClientFormOptions<ClientSettings> options() {
     return new ClientFormOptions<ClientSettings>(
-            presentation(), Map.of(StyleSettingsStore.PROFILES, profileReferences()))
+            presentation(),
+            Map.of(StyleSettingsStore.PROFILES, profileReferences()),
+            definition ->
+                design.inherent.reform.minecraft.client.FieldEditors.builder(definition).build(),
+            definition -> Optional.of(StyleSettingsImports.catalog()))
         .withDefaults(
             Component.literal("Defaults"),
             Component.literal("Load default appearance settings into this draft."))
@@ -254,7 +258,13 @@ public final class StylePreferences {
                                         path,
                                         view,
                                         operations.application().last(),
-                                        operations.application().reloading())))));
+                                        operations.application().reloading(),
+                                        ClientRuntime.settingsStore().observedSavedRevision(),
+                                        NativeUi.activePack()
+                                            .flatMap(GeneratedPack::preparation)
+                                            .filter(ClientRuntime.Preparation::qualified)
+                                            .flatMap(
+                                                ClientRuntime.Preparation::settingsRevision))))));
   }
 
   /** Borrow the same generation-bound catalogue used by the two settings fields. */
@@ -323,7 +333,7 @@ public final class StylePreferences {
     if (path.equals(root.field("artwork")))
       return "Choose textures independently of models. Explicit Lootr resource-pack overrides keep precedence over Default artwork.";
     if (path.equals(root.field("freshObjects")))
-      return "Auto uses supported Fresh Objects rigs when available. On reports missing support; Off keeps native lid motion.";
+      return "Auto uses supported Fresh Objects rigs when available. Off disables automatic adaptation. Explicit Lootr models stay in effect.";
     return "Save settings, then reload resources to update appearance.";
   }
 

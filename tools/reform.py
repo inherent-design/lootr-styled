@@ -42,7 +42,7 @@ def runtime_policy(pins=None):
     if not isinstance(development, list) or not all(isinstance(v, str) for v in development) or len(set(development)) != len(development):
         raise ValueError('Invalid re:form development exceptions')
     for candidate in development:
-        if not re.fullmatch(stable + r'-dev\.(?:0|[1-9][0-9]*)', candidate) or not numeric(minimum) <= numeric(candidate.split('-dev.')[0]) < numeric(maximum):
+        if not re.fullmatch(stable + r'-(?:dev|rc)\.(?:0|[1-9][0-9]*)', candidate) or not numeric(minimum) <= numeric(candidate.split('-', 1)[0]) < numeric(maximum):
             raise ValueError('An exact development exception must belong to the re:form API family')
     if not re.fullmatch(stable, pins['version']) and pins['version'] not in development:
         raise ValueError('An engineering development input needs an explicit exception')
@@ -50,6 +50,6 @@ def runtime_policy(pins=None):
         raise ValueError('Engineering baseline must belong to the API family')
     fabric = f'>={minimum} <{maximum}'
     return {'fabric': fabric if not development else [fabric] + [f'={v}' for v in development],
-            'neoforge': f'[{minimum},{maximum})',
+            'neoforge': ','.join([f'[{v}]' for v in development if v.startswith(minimum + '-rc.')] + [f'[{minimum},{maximum})']),
             'properties': {'baseline': pins['version'], 'minimum': minimum, 'maximumExclusive': maximum,
                            'development': ','.join(development)}}

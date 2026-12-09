@@ -30,6 +30,9 @@ final class SceneProbe {
   private static final BlockPos ORDINARY = new BlockPos(2, 101, 6);
   private static final BlockPos TRAPPED = new BlockPos(2, 101, 10);
   private static final BlockPos BARREL = new BlockPos(14, 101, 2);
+  private static final JsonArray motion = new JsonArray();
+  private static final java.util.Set<String> motionCaptures = new java.util.HashSet<>();
+  private static boolean motionCapturePending;
 
   private SceneProbe() {}
 
@@ -38,10 +41,15 @@ final class SceneProbe {
   }
 
   static void begin(Minecraft mc) {
+    if (java.nio.file.Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-world-motion")))
+      REPORT.add("worldMotion", motion);
     NativeWorld.create(mc);
   }
 
   static JsonObject tick(Minecraft mc) throws Exception {
+    boolean motionReview =
+        java.nio.file.Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-world-motion"));
+    if (motionReview && mc.level != null) observeMotion(mc);
     if (stage == 0 && NativeUi.current() instanceof CreateWorldScreen screen) {
       var settings = screen.getUiState();
       settings.setName("Lootr Styled Scene");
@@ -89,9 +97,10 @@ final class SceneProbe {
       assertOpen(mc, ORDINARY);
       REPORT.add("ordinaryOpened", observe(mc));
       NativeUi.open(null);
+      if (motionReview) close(mc);
       ticks = 0;
       stage = 5;
-    } else if (stage == 5 && ++ticks > 2) {
+    } else if (stage == 5 && ++ticks > (motionReview ? 18 : 2)) {
       captured = false;
       NativeWorld.screenshot(mc, "scene-ordinary-open", () -> captured = true);
       stage = 6;
@@ -104,6 +113,15 @@ final class SceneProbe {
       REPORT.add("trappedOpened", observe(mc));
       assertOpen(mc, TRAPPED);
       close(mc);
+      if (motionReview) {
+        ticks = 0;
+        stage = 40;
+        return null;
+      }
+      open(mc, BARREL);
+      ticks = 0;
+      stage = 8;
+    } else if (stage == 40 && readyOperation() && ++ticks > 18) {
       open(mc, BARREL);
       ticks = 0;
       stage = 8;
@@ -197,6 +215,7 @@ final class SceneProbe {
         ticks = 0;
         stage = 22;
       } else {
+        if (motionReview) finishMotion();
         REPORT.addProperty("passed", true);
         return REPORT;
       }
@@ -210,6 +229,66 @@ final class SceneProbe {
       return REPORT;
     }
     return null;
+  }
+
+  /** Observe real client block entities after normal server interactions; never set their pose. */
+  private static void observeMotion(Minecraft mc) throws Exception {
+    boolean ordinary = stage == 4 || stage == 5;
+    boolean trapped = stage == 7 || stage == 40;
+    if (!ordinary && !trapped) return;
+    var position = ordinary ? ORDINARY : TRAPPED;
+    if (!(mc.level.getBlockEntity(position)
+        instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest))
+      throw new IllegalStateException("The world motion subject is not a native chest");
+    if (motion.size() >= 160)
+      throw new IllegalStateException("World motion observation exceeded its bound");
+    float lid = chest.getOpenNess(1);
+    var row = new JsonObject();
+    String kind = ordinary ? "chest" : "trapped";
+    String direction = stage == 4 || stage == 7 ? "opening" : "closing";
+    row.addProperty("container", kind);
+    row.addProperty("direction", direction);
+    row.addProperty("clientGameTime", mc.level.getGameTime());
+    row.addProperty("lidPrevious", chest.getOpenNess(0));
+    row.addProperty("lid", lid);
+    row.addProperty(
+        "renderer", mc.getBlockEntityRenderDispatcher().getRenderer(chest).getClass().getName());
+    row.addProperty(
+        "clientLooted", (Boolean) chest.getClass().getMethod("isClientOpened").invoke(chest));
+    motion.add(row);
+    if (!direction.equals("closing") || motionCapturePending) return;
+    int band = lid >= .55f && lid <= .85f ? 0 : lid > .05f && lid < .4f ? 1 : lid == 0 ? 2 : -1;
+    String name = "world-" + kind + "-closing-" + band;
+    if (band < 0 || !motionCaptures.add(name)) return;
+    motionCapturePending = true;
+    NativeWorld.screenshot(mc, name, () -> motionCapturePending = false);
+  }
+
+  private static void finishMotion() {
+    for (String kind : List.of("chest", "trapped")) {
+      for (String direction : List.of("opening", "closing")) {
+        boolean intermediate = false, endpoint = false;
+        for (var item : motion) {
+          var row = item.getAsJsonObject();
+          if (!row.get("container").getAsString().equals(kind)
+              || !row.get("direction").getAsString().equals(direction)) continue;
+          float lid = row.get("lid").getAsFloat();
+          intermediate |= lid > .05f && lid < .95f;
+          endpoint |= direction.equals("opening") ? lid >= .99f : lid <= .01f;
+        }
+        if (!intermediate || !endpoint)
+          throw new IllegalStateException(
+              "World motion missed actual intermediate/endpoint: " + kind + "/" + direction);
+      }
+      if (motionCaptures.stream().filter(n -> n.startsWith("world-" + kind)).count() < 3)
+        throw new IllegalStateException(
+            "World motion did not retain three actual closing captures: " + kind);
+    }
+    REPORT.add("worldMotion", motion);
+    REPORT.addProperty("worldMotionVerified", true);
+    REPORT.addProperty(
+        "motionScope",
+        "Real client lid progress and renderer under normal Lootr interactions; screenshots request the preceding completed world frame. Compare with the separately captured preview reference cycle; no identical world timing, lighting, or arbitrary rig claim.");
   }
 
   private static boolean readyOperation() {

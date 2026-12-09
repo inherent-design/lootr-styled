@@ -64,6 +64,15 @@ final class PreviewProbeAccess {
     return result;
   }
 
+  static String settingsRevision() {
+    var pack = activePack();
+    var preparation =
+        ((Optional<?>) invoke(pack.getClass(), "preparation", new Class<?>[0], pack))
+            .map(design.inherent.lootr_styled.client.ClientRuntime.Preparation.class::cast)
+            .orElseThrow();
+    return preparation.settingsRevision().orElseThrow();
+  }
+
   static ResourceAccess lower(Object pack) {
     return (ResourceAccess) invoke(pack.getClass(), "lowerSources", new Class<?>[0], pack);
   }
@@ -106,6 +115,47 @@ final class PreviewProbeAccess {
             input,
             limits,
             (Runnable) () -> {});
+    return chestScene(input, limits, ledger, prepared);
+  }
+
+  static GraphicInput animatedChestScene(
+      ChestPreviewInputs input,
+      GraphicLimits limits,
+      design.inherent.reform.presentation.graphics.GraphicLedger ledger,
+      boolean opened)
+      throws Exception {
+    var constructor =
+        type("NativeChestMotion")
+            .getDeclaredConstructor(ChestPreviewInputs.class, GraphicLimits.class, Runnable.class);
+    constructor.setAccessible(true);
+    var motion = constructor.newInstance(input, limits, (Runnable) () -> {});
+    Object prepared = null;
+    try {
+      for (int frame = 0; frame <= (opened ? 20 : 0); frame++)
+        prepared =
+            invoke(
+                motion.getClass(),
+                "sample",
+                new Class<?>[] {float.class, double.class},
+                motion,
+                Math.min(1f, frame / 10f),
+                frame == 0 ? 0d : .05d);
+      var pose =
+          (ChestPreviewInputs.PoseFacts)
+              invoke(prepared.getClass(), "pose", new Class<?>[0], prepared);
+      if (pose.evaluatesRigAnimations() != input.rig().isPresent() || pose.usesWorldState())
+        throw new IllegalStateException("Motion capability does not match the captured rig");
+      return chestScene(input, limits, ledger, prepared);
+    } finally {
+      invoke(motion.getClass(), "close", new Class<?>[0], motion);
+    }
+  }
+
+  private static GraphicInput chestScene(
+      ChestPreviewInputs input,
+      GraphicLimits limits,
+      design.inherent.reform.presentation.graphics.GraphicLedger ledger,
+      Object prepared) {
     var mesh = (GraphicMesh) invoke(prepared.getClass(), "mesh", new Class<?>[0], prepared);
     var bundle =
         invoke(

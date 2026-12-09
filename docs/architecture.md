@@ -27,7 +27,7 @@ Namespace discovery prepares the immutable generation once before native listene
 
 re:form owns the workspace, retained editing, conflicts, references, commands, and operation views. Home declares stable identity and navigation without opening a document. Appearance and Profiles share one document and save path; category presentation identities do not create another owner or alter serialized fields.
 
-The profile task borrows the same generation-bound catalogue used by Models/Artwork, with separate guarded actions for each field. Inspection never stages a value. Explicit preparation captures the complete draft or attributed read-only audition; an inspected profile cannot silently replace a draft selection. The twelve subject presets keep looted material independent of physical-open state and lid endpoints.
+The profile task borrows the same generation-bound catalogue used by Models/Artwork, with separate guarded actions for each field. Inspection never stages a value. Explicit preparation captures the complete draft or attributed read-only audition; an inspected profile cannot silently replace a draft selection. The original subject controls keep looted material independent of physical-open state and the continuous lid position.
 
 Known-owner review/results and Document actions compose inside the original workflow window. One staged file owner reads/writes format 1 settings. Discovery, profile compilation, and export remain Styled operations. Profile initialization never writes settings. Ordinary rendering/search reads cached immutable metadata, not files or resource analysis.
 
@@ -37,26 +37,34 @@ Reload captures the same store on a bounded worker. Publication binds the consum
 
 Appearance and Profiles share one aggregate workflow allowance:
 
-| Resource                    | Limit      |
-| --------------------------- | ---------- |
-| Concurrent preview interest | 1          |
-| Encoded input               | 16 MiB     |
-| Retained output             | 32 MiB     |
-| Decoded pixels              | 16,777,216 |
-| Resources                   | 256        |
-| Native accounting           | 128 MiB    |
+| Resource                     | Limit      |
+| ---------------------------- | ---------- |
+| Concurrent preview interests | 2          |
+| Encoded input                | 16 MiB     |
+| Retained output              | 32 MiB     |
+| Decoded pixels               | 16,777,216 |
+| Resources                    | 256        |
+| Native accounting            | 128 MiB    |
 
 These are admission limits, not measured physical memory. A format-valid resource can exceed preview admission. Refusal remains explicit; geometry is never silently simplified to fit.
+
+The applied generation also retains a bounded CPU snapshot for current-appearance inspection: four chest material subjects and four barrel material/pose subjects, captured from the already compiled result during reload. Together those retained inputs admit at most 256 files and 16 MiB, counting repeated retained copies conservatively. They contain no settings-file reader, live renderer, or borrowed stream. Closing the generation releases its preparation reference. If capture is unsupported, runtime application can still succeed and the current-preview limitation is retained explicitly.
+
+A and B have separate source/request ownership inside one host and aggregate allowance. A borrows the applied generation; B requires a validated complete draft or attributed audition. An invalid B cannot withdraw an otherwise current A. Both use one subject and camera. Complete effective resource identities and captured bytes establish equivalence; requested profile names alone do not. Equal content hides B after preparation. The current changing-scene implementation does not promise preparation reuse or measured memory savings.
+
+Chest playback retains a charged detached CPU evaluator per admitted branch. Frozen textures and material classifications are prepared once; each sampled mesh has its own reservation. The caller captures each exact frame port before sampling and submits all members as one stamped group. A stale sample cannot be relabeled for a replacement request. Closing an evaluator does not release a sample that is still in use; actual sample/native retirement releases its own accounting.
+
+One preview-only four-second clock drives both branches. Reference sampling resets local rig variables, replays bounded 20 Hz steps, and evaluates a fractional final step. Painting does not advance expression history. Preparation retains a bounded framing envelope rather than every phase mesh; out-of-envelope geometry refuses explicitly. Two charged, unreferenced vertices extend the displayed bounds without adding faces. These policies describe isolated reference playback, not live world time or shader parity. [Verification](verification.md#development-settings-interface) records current native coverage and unresolved input behavior.
 
 ## Isolated preview preparation
 
 Draft and audition preparation begins with the actual READ capture and binds input/reference stamps to the current resource generation. Guarded lower sources exclude the installed generated layer. Reload and preview use the same complete-settings compiler. Captured inputs own selected bytes rather than borrowed packs or streams; audition retains its base, role, source, and transformed complete candidate without relabeling it as a draft capture.
 
-The client captures active resource identity; the operation worker compiles frozen inputs and prepares CPU geometry/still frames. The shared host owns authorization, request freshness, visibility, upload, and retirement. Results contain copied scene data and capability facts. Local listing/identity/content checks are read-scoped and cannot outlive closure. Preparation never seeds profiles, saves, installs resources, or reloads the game.
+The client captures active resource identity; the operation worker compiles frozen inputs and prepares CPU geometry, immutable pixels, and bounded motion data. The shared host owns authorization, request freshness, visibility, upload, and retirement. Results contain copied scene data and capability facts. Local listing/identity/content checks are read-scoped and cannot outlive closure. Preparation never seeds profiles, saves, installs resources, or reloads the game.
 
 Barrel baking preserves material, tint, shading, emission, and native alpha facts. Modern material bindings can differ while sharing a texture. Temporary images reserve the shared ledger before decoding and release it only after close; retiring viewport allocations can refuse another bake. Chest preparation uses detached parts and preserves UVs, normals, and winding.
 
-Optional rigs resolve bounded frozen JPM dependencies before using admitted cuboid/data factories, without EMF root registration, renderer, or animation evaluation. Pose facts retain static lid progress, visible attachments, and absent world/animation input. An empty native lid attachment cannot imply an animated lid when a rig places geometry elsewhere. Unsupported behavior is reported, not replaced by an unlabeled native model.
+Optional rigs resolve bounded frozen JPM dependencies before using admitted cuboid/data factories, without EMF root registration or a live renderer. The isolated evaluator accepts only its supported expressions and preview inputs; world/entity-dependent behavior refuses explicitly. Game-version lid and lock transforms, rig-expression capability, and static-first-frame textures are reported separately. Native lid transforms alone do not establish that arbitrary rig geometry moves. Unsupported behavior is never replaced by an unlabeled native model.
 
 The shared batch decoder turns captured textures into still frames under the same workflow ledger. Domain code has no second decoder, GPU path, or viewport. The still uses nearest sampling, clamp wrapping, and back-face culling. Each face's UV footprint classifies opaque, binary cutout, or translucent pixels while retaining native world-layer facts separately.
 

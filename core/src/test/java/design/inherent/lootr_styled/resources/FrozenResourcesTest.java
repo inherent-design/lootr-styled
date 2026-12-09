@@ -61,4 +61,32 @@ class FrozenResourcesTest {
         new FrozenResources(Map.of(A, new byte[3]), new FrozenResources.Limits(1, Long.MAX_VALUE))
             .byteSize());
   }
+
+  @Test
+  void matchingRequiresEveryIdentityAndByteAndRemainsCancellable() {
+    var before =
+        new FrozenResources(
+            Map.of(A, new byte[] {1, 2}, B, new byte[] {3}), FrozenResources.DEFAULT_LIMITS);
+    var same =
+        new FrozenResources(
+            Map.of(B, new byte[] {3}, A, new byte[] {1, 2}), FrozenResources.DEFAULT_LIMITS);
+    assertTrue(before.sameContents(same, () -> {}));
+    assertFalse(
+        before.sameContents(
+            new FrozenResources(
+                Map.of(A, new byte[] {1, 9}, B, new byte[] {3}), FrozenResources.DEFAULT_LIMITS),
+            () -> {}));
+    assertFalse(
+        before.sameContents(
+            new FrozenResources(Map.of(A, new byte[] {1, 2, 3}), FrozenResources.DEFAULT_LIMITS),
+            () -> {}));
+    assertThrows(
+        java.util.concurrent.CancellationException.class,
+        () ->
+            before.sameContents(
+                same,
+                () -> {
+                  throw new java.util.concurrent.CancellationException("retired");
+                }));
+  }
 }

@@ -44,6 +44,21 @@ For an unpublished candidate, append `-Preform_repository=/absolute/path/to/repo
 
 [Dependencies](dependencies.md) covers native ABI, loader prerequisites, coupled assets, and patch retirement. Record original library inputs separately from any loader-remapped runtime copy.
 
+## Shared CI tooling
+
+[mod-workflows.json](../mod-workflows.json) owns the full tooling SHA and configured checks. Check out that exact revision of [mc-mod-workflows](https://github.com/inherent-design/mc-mod-workflows), then put its checkout on `PYTHONPATH`. These commands run from the Styled root:
+
+```sh
+export PYTHONPATH=/absolute/path/to/mc-mod-workflows
+python3 -m mc_mod_workflows --root . validate
+python3 -m mc_mod_workflows --root . wrappers --check
+python3 -m mc_mod_workflows --root . check --runner macos-15-intel
+```
+
+Choose the configured runner appropriate to the environment. The result also records the actual observed host and tools. A local or dirty result is not release evidence; current source changes must be reviewed and qualified on hosted main before tag promotion. For private dependency checks, the local `ORG_GRADLE_PROJECT_reform_repository` environment variable supplies the already-verified repository without embedding a machine path in CI configuration. Hosted release checks require a publicly available tooling pin and public dependency inputs. The pinned tooling is published; this source checkout's hosted validation remains separate.
+
+After changing the pin or configuration, run `wrappers` without `--check`, review the generated wrappers, and run the relevant checks. [The shared guide](https://github.com/inherent-design/mc-mod-workflows/blob/main/docs/reference.md) owns result schemas, fresh output directories, and failures. Keep progress off JSON stdout. [Publishing](publishing.md#main-checks-and-tag-promotion) owns Styled's release requirements and filename transition.
+
 ## Developer inspection
 
 `/lootrstyled inspect` opens the ordinary workspace with a read-only inspector beside it. Normal entry keeps that inspector closed. **Capture** reads the currently mounted Appearance or Profiles metadata; Home creates no inspection target. **Clear capture** releases that observation, and **Close developer inspection** restores the workspace's space.

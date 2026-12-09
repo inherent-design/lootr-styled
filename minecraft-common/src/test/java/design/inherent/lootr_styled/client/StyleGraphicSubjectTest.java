@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 class StyleGraphicSubjectTest {
   @Test
-  void openAndLootedControlsKeepTheirMeaningWhenChangingContainer() {
+  void separatePoseControlsKeepTheirValuesWhenChangingContainer() {
     var subject = new StyleGraphicSubject(StyleGraphicSubject.Container.BARREL, false, false, 0);
     var seen = new java.util.HashSet<String>();
     for (var container : StyleGraphicSubject.Container.values()) {
@@ -29,8 +29,11 @@ class StyleGraphicSubjectTest {
           container == StyleGraphicSubject.Container.BARREL
               ? StyleGraphicSubject.Container.CHEST
               : StyleGraphicSubject.Container.BARREL;
-      assertTrue(subject.withContainer(next).opened());
-      assertTrue(subject.withContainer(next).looted());
+      var changed = subject.withContainer(next);
+      assertEquals(subject.open(), changed.open());
+      assertEquals(subject.lid(), changed.lid());
+      assertEquals(subject.looted(), changed.looted());
+      assertEquals(subject, changed.withContainer(container));
     }
     assertEquals(12, seen.size());
   }
@@ -52,7 +55,10 @@ class StyleGraphicSubjectTest {
     var barrel = original.withContainer(StyleGraphicSubject.Container.BARREL);
     assertTrue(barrel.open());
     assertEquals(0.5f, barrel.withOpened(false).lid());
-    assertFalse(barrel.withOpened(false).withContainer(original.container()).opened());
+    var restored = barrel.withBarrelOpen(false).withContainer(original.container());
+    assertFalse(restored.open());
+    assertEquals(0.5f, restored.lid());
+    assertTrue(restored.opened());
   }
 
   @Test

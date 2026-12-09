@@ -20,7 +20,7 @@ public final class StylePreviewCapture {
     public Snapshot {
       Objects.requireNonNull(input);
       Objects.requireNonNull(resourceGeneration);
-      if (input.candidate().definition() != StyleSettingsStore.DEFINITION
+      if (input.candidate().schema() != StyleSettingsStore.DEFINITION
           || !(input.candidate().value() instanceof ClientSettings))
         throw new IllegalArgumentException(
             "Preview input is not the Lootr: Styled settings definition");
@@ -41,7 +41,7 @@ public final class StylePreviewCapture {
 
   public static Capture capture(ClientEditor<?> editor, EntryPoint entry, DraftRevision expected) {
     StylePreferences.requireClient();
-    if (editor.actions().definition() != StyleSettingsStore.DEFINITION)
+    if (editor.actions().schema() != StyleSettingsStore.DEFINITION)
       throw new PolicyRefusal(
           "lootr_styled.preview.wrong_document",
           "Choose Lootr: Styled appearance settings before preparing a preview");

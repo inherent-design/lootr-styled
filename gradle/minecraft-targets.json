@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "targets": [
+    {
+      "key": "fabric-1_21_1",
+      "game": "1.21.1",
+      "loader": "fabric",
+      "java": 21
+    },
+    {
+      "key": "neoforge-1_21_1",
+      "game": "1.21.1",
+      "loader": "neoforge",
+      "java": 21
+    },
+    {
+      "key": "fabric-26_3",
+      "game": "26.3",
+      "loader": "fabric",
+      "java": 25
+    },
+    {
+      "key": "neoforge-26_3",
+      "game": "26.3",
+      "loader": "neoforge",
+      "java": 25
+    }
+  ]
+}

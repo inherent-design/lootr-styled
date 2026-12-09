@@ -1,46 +1,84 @@
-![Lootr: Styled in-game showcase of opened and unopened chests and barrels; no shulkers are present](docs/images/lootr-artwork-showcase.png)
+[![Styled containers beside a vanilla chest in a shader-lit Minecraft build](docs/images/lootr-artwork-showcase-web.png)](docs/images/lootr-artwork-showcase.png)
+
+Default artwork in a staged, shader-lit scene. Open the image for the full-resolution screenshot.
 
 # Lootr: Styled
 
-Client-side model and artwork styling for [Lootr](https://modrinth.com/mod/lootr) chests and barrels, developed under inherent.design.
+Choose shapes and textures for [Lootr](https://modrinth.com/mod/lootr) chests and barrels, or make your own artwork profile. Styled is a client-side addon developed under inherent.design. Lootr continues to own the loot and each player's looted state.
 
-- Inherit supported resource-pack models or choose custom profiles.
-- Select Models and Artwork independently, including the bundled Default barrel geometry and artwork.
-- Try profiles in interactive previews before changing the draft.
-- Adapt supported Fresh Objects resources, or retain native models and lid motion.
-- Export artwork or Default barrel geometry for local editing.
+**Models** and **Artwork** are independent. Bundled Default supplies barrel geometry and chest/barrel artwork; it does not replace chest geometry. You can also inherit supported resources from installed packs, including supported Fresh Objects rigs.
 
-## Installation
+## Install
 
-Supports Minecraft **1.21.1** and **26.3**, on **Fabric** and **NeoForge**. Install the matching game/loader builds of Lootr, [re:form](https://github.com/mannie-exe/reform/releases), and [Lootr: Styled](https://github.com/mannie-exe/lootr-styled/releases) on the client. Follow Lootr's own dependency requirements as well.
+Install matching **game and loader** builds of Lootr, [re:form](https://github.com/inherent-design/reform/releases), and [Lootr: Styled](https://github.com/inherent-design/lootr-styled/releases). Choose the installable JAR, not a `-sources.jar`. Follow Lootr's own dependency instructions.
 
-Stable re:form versions `>=0.6.0 <0.7.0` are admitted. Development and prerelease versions require an explicitly qualified build; this release admits none. An admitted future patch is not automatically a tested combination. See [runtime compatibility and recovery](docs/runtime-admission.md).
+| Minecraft | Loader               | Java | Additional client requirements                                                |
+| --------- | -------------------- | ---- | ----------------------------------------------------------------------------- |
+| 1.21.1    | Fabric 0.20.1+       | 21   | Matching Fabric API; Lootr's selected Fabric build also requires Cloth Config |
+| 1.21.1    | NeoForge 21.1.265+   | 21   | Matching NeoForge mods                                                        |
+| 26.3      | Fabric 0.20.1+       | 25   | Matching Fabric API                                                           |
+| 26.3      | NeoForge 26.3.0.115+ | 25   | Matching NeoForge mods                                                        |
 
-## Settings and previews
+Styled belongs on the **client**, including when you join a server. It supplies no server gameplay changes. It requires stable re:form `>=0.8.0 <0.9.0`; development builds and release candidates are refused. Admission permits a compatible update to be attempted, not a claim that every later patch was tested. See [runtime compatibility](docs/runtime-admission.md) for diagnosis and exact policy ownership.
 
-Open `/lootrstyled`, or the NeoForge Mods configuration button. Choose Models and Artwork, then **Save and reload resources** to apply them. **Save settings** persists the draft without applying it. Local profiles live under `config/lootr_styled/`.
+EMF, ETF, and Fresh Objects are optional. Use compatible releases and enable the resource pack when using that integration; installing a pack file alone does not enable it. [Appearance options](docs/players/appearance.md) explains adaptation and fallback.
 
-Appearance edits the draft. Profiles browses the same catalogue and lets you try a profile without changing either saved selection. **Use for Models** and **Use for Artwork** explicitly stage a choice. Undo and Redo operate on that retained draft.
+## Choose and preview an appearance
 
-Drag a preview to orbit, right-drag to pan, and use the wheel to zoom. Visible help provides modifier and keyboard alternatives, Frame, Reset, and Escape cancellation. Container, Looted, and Open select static preview poses; the preview does not play Fresh animations or reproduce world lighting.
+1. Enter a world and run **`/lootrstyled`**, or use Styled's configuration button in the NeoForge Mods menu.
+2. Open **Appearance**. Choose **Models** for shapes/rigs and **Artwork** for textures.
+3. For Default artwork over your installed geometry, choose **Inherit resource packs** for Models and **Default** for Artwork. Default Models is the other option when you want Styled's barrel shape too. Existing installations can already have your desired choices.
+4. Open **Profiles** and choose a row to inspect it. **Try for Models** and **Try for Artwork** preview that profile without selecting it. **Select for Models** and **Select for Artwork** change that field in the same draft. **Preview my selections** returns to the edited settings.
 
-The editor adapts to smaller windows. Layered trim, emission, and recoloring are not implemented. [Verification](docs/verification.md) records actual coverage and remaining limits.
+When applied resources are available, **A: Current appearance** prepares automatically, even if the draft is invalid. **B: Selected appearance** needs a valid complete draft and appears when its preview differs from A; matching results show A alone. Previewing does not save or reload resources. In wide windows, Models and Artwork sit beside vertically stacked previews. Smaller windows put the selections above the previews.
+
+![Current Default barrel beside an inherited barrel shape, using the same artwork](docs/images/appearance-comparison.png)
+
+NeoForge 1.21.1, with Default Artwork on both panes. B previews Inherit resource packs for Models; the selection has not been saved. This is a static preview without world lighting or shaders.
+
+Use these controls over the preview:
+
+- Drag to orbit.
+- Hold Shift and drag to pan.
+- Hold Shift and scroll to zoom.
+
+Ordinary scrolling scrolls the surrounding page without zooming the preview. The list below the preview includes keyboard alternatives, Frame subject, Reset view, and Escape cancellation. Container, Looted appearance, Barrel open, and Lid position are preview parameters, not observations of a live inventory. For chests, Play runs an opening and closing cycle; Pause holds the pose. Supported rig expressions use isolated preview inputs, and animated textures use their first frame. Preview lighting differs from the world. [Appearance choices](docs/players/appearance.md#loot-appearance-and-physical-pose) explains the state controls and playback limits.
+
+## Apply and check the result
+
+Use **Save and reload resources** to persist your choices and apply them. Check the retained result, then inspect an ordinary Lootr chest or barrel in the world. Changing Artwork can change its textures without changing its shape. Default's model selection changes barrels; chest geometry follows the supported installed model/rig.
+
+**Save settings** only writes settings. Trying a profile does not select it, and selecting a profile does not apply it. Undo and Redo affect the draft. If the desired appearance is already applied, there is no need to toggle a setting just to force a difference.
+
+## If it looks unchanged
+
+| What happened                                | What to do                                                                                                                                          |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Only the preview changed                     | Select the profile for the intended role, then Save and reload resources.                                                                           |
+| Settings saved, but the world did not change | Check the reload result. Reload resources applies saved choices; it does not save a dirty draft.                                                    |
+| The shape stayed the same                    | Artwork changes textures. Default supplies barrel geometry, not a replacement chest shape.                                                          |
+| A profile or Fresh rig is unavailable        | Read its retained reason. Check the selected ID, enabled packs, and compatible optional dependencies. Explicit Lootr resources can take precedence. |
+| Save or reload failed                        | Keep the draft and inspect the result. If a write outcome is unknown, check the saved file before retrying.                                         |
+
+An unsaved change can be undone. Applying another appearance requires explicit selection and application again. [Troubleshooting](docs/players/troubleshooting.md) covers malformed files, conflicts, unsupported rigs, and uncertain outcomes.
+
+## Make your own artwork
+
+**Export editable artwork** creates a numbered local copy of the applied textures and relevant barrel bindings. It neither selects the copy nor grants redistribution permission. Follow the [first-profile procedure](docs/creators/first-profile.md) to edit a visible chest detail, discover the copy, preview it, and apply it. [Installing and sharing profiles](docs/creators/install-and-share.md) explains why a local editing copy is not a ready-made resource pack.
 
 ## Further reading and participation
 
-| Guide                                              | Purpose                                                                |
-| -------------------------------------------------- | ---------------------------------------------------------------------- |
-| [Profiles](docs/profiles.md)                       | Use settings, create profiles, resolve fallbacks, and export resources |
-| [Runtime compatibility](docs/runtime-admission.md) | Required dependencies, admitted versions, and recovery                 |
-| [Development](docs/development.md)                 | Set up a checkout, build, inspect, and choose checks                   |
-| [Architecture](docs/architecture.md)               | Module boundaries, resource publication, and preview lifetimes         |
-| [Barrel rendering](docs/barrels.md)                | Geometry, lighting, state, and asset costs                             |
-| [Interface writing](docs/interface.md)             | Action names, navigation, feedback, and retained results               |
-| [Dependencies](docs/dependencies.md)               | Update build inputs and native adapters                                |
-| [Verification](docs/verification.md)               | Current checks, historical evidence, and limits                        |
-| [Publishing](docs/publishing.md)                   | Prepare and verify a release                                           |
+| Guide                                                                         | Purpose                                                     |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [Appearance](docs/players/appearance.md)                                      | Models/Artwork combinations, adaptation, and state meanings |
+| [Profiles reference](docs/profiles.md)                                        | Formats, precedence, resource limits, and export contracts  |
+| [Development](docs/development.md)                                            | Setup, builds, checks, and disposable fixtures              |
+| [Architecture](docs/architecture.md) and [barrel rendering](docs/barrels.md)  | Resource ownership, geometry, lighting, and budgets         |
+| [Interface writing](docs/interface.md)                                        | Consistent actions, feedback, and retained drafts           |
+| [Dependencies](docs/dependencies.md) and [verification](docs/verification.md) | Engineering inputs, tested combinations, and limits         |
+| [Publishing](docs/publishing.md)                                              | Release preparation and verification                        |
 
-Use [GitHub issues](https://github.com/mannie-exe/lootr-styled/issues) for bugs and feature requests. Follow [Contributing](CONTRIBUTING.md) for changes and [Security](SECURITY.md) for private vulnerability reports.
+Report bugs and feature requests through [GitHub issues](https://github.com/inherent-design/lootr-styled/issues). See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) for changes and private vulnerability reports.
 
 ## Licensing and attribution
 

@@ -16,12 +16,27 @@ final class EntityPreviewGeometry {
 
   static GraphicMesh capture(
       ModelPart owned, DocumentId material, GraphicLimits limits, Runnable checkpoint) {
+    return capture(owned, material, limits, checkpoint, false);
+  }
+
+  /** Frozen UV/material preparation includes cuboids an admitted expression may reveal later. */
+  static GraphicMesh captureAll(
+      ModelPart owned, DocumentId material, GraphicLimits limits, Runnable checkpoint) {
+    return capture(owned, material, limits, checkpoint, true);
+  }
+
+  private static GraphicMesh capture(
+      ModelPart owned,
+      DocumentId material,
+      GraphicLimits limits,
+      Runnable checkpoint,
+      boolean includeHidden) {
     var sink = new Sink(material, limits, checkpoint);
     owned.visit(
         new PoseStack(),
         (pose, path, index, cube) -> {
           checkpoint.run();
-          if (!draws(owned, path)) return;
+          if (!includeHidden && !draws(owned, path)) return;
           int before = sink.vertices.size();
           cube.compile(pose, sink, 0, 0, 0xffffffff);
           if ((sink.vertices.size() - before) % 4 != 0)

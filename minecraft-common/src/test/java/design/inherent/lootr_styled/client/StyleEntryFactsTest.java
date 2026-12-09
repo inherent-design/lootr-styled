@@ -27,11 +27,12 @@ final class StyleEntryFactsTest {
         new OwnerContext(Runnable::run, Runnable::run, () -> {}, OwnerContext.Limits.STANDARD);
     final Path file = config.resolve("lootr_styled/settings.json");
     final EditorActor<ClientSettings> editor;
+    final StyleSettingsStore store;
 
     Fixture() throws Exception {
       Files.createDirectories(file.getParent());
       Files.writeString(file, ClientSettings.STARTER);
-      var store = new StyleSettingsStore(config);
+      store = new StyleSettingsStore(config);
       var owner =
           new FileOwner<>(
               context,
@@ -62,7 +63,13 @@ final class StyleEntryFactsTest {
     }
 
     ClientEntryFacts facts(FieldPath path, StyleApplication.Result application) {
-      return StyleEntryFacts.describe(path, editor.view(), application, false);
+      return StyleEntryFacts.describe(
+          path,
+          editor.view(),
+          application,
+          false,
+          store.observedSavedRevision(),
+          application.sourceRevision());
     }
 
     @Override
@@ -92,8 +99,57 @@ final class StyleEntryFactsTest {
       assertFalse(ClientSettings.parse(Files.readAllBytes(f.file)).enabled());
       assertFalse(f.editor.view().dirty());
       assertEquals(
-          "Reload required", f.facts(ENABLED, applied).status().orElseThrow().text().getString());
+          "Saved; reload needed",
+          f.facts(ENABLED, applied).status().orElseThrow().text().getString());
       assertTrue(f.facts(ENABLED, f.applied()).status().isEmpty());
+    }
+  }
+
+  @Test
+  void aNewlyObservedSavedSourceCannotReuseAnOldAppliedSuccess() throws Exception {
+    try (var f = new Fixture()) {
+      var applied = f.applied();
+      assertTrue(f.facts(ENABLED, applied).status().isEmpty());
+      Files.writeString(f.file, ClientSettings.STARTER.replace("true", "false"));
+      f.store.read();
+      assertEquals(
+          "Saved source changed",
+          f.facts(ENABLED, applied).status().orElseThrow().text().getString());
+      f.editor.load().toCompletableFuture().join();
+      assertEquals(
+          "Saved; reload needed",
+          f.facts(ENABLED, applied).status().orElseThrow().text().getString());
+    }
+  }
+
+  @Test
+  void missingInvalidAndUnobservedSourcesAreNotPresentedAsSavedOrApplied() throws Exception {
+    try (var f = new Fixture()) {
+      var applied = f.applied();
+      Files.writeString(f.file, "not JSON");
+      f.store.read();
+      assertTrue(f.store.observedSavedRevision().isEmpty());
+      assertEquals(
+          "Saved state not confirmed",
+          f.facts(ENABLED, applied).status().orElseThrow().text().getString());
+      Files.delete(f.file);
+      f.store.read();
+      assertTrue(f.store.observedSavedRevision().isEmpty());
+      assertEquals(
+          "Saved state not confirmed",
+          f.facts(ENABLED, applied).status().orElseThrow().text().getString());
+      Files.writeString(f.file, ClientSettings.STARTER);
+      f.store.read();
+      var unconfirmed =
+          StyleEntryFacts.describe(
+              ENABLED,
+              f.editor.view(),
+              applied,
+              false,
+              f.store.observedSavedRevision(),
+              Optional.empty());
+      assertEquals("Reload not confirmed", unconfirmed.status().orElseThrow().text().getString());
+      assertFalse(f.editor.view().dirty());
     }
   }
 
@@ -105,7 +161,14 @@ final class StyleEntryFactsTest {
       var view = f.editor.view();
       Files.delete(f.file);
       for (var path : StyleEntryFacts.PATHS) {
-        var facts = StyleEntryFacts.describe(path, view, applied, false);
+        var facts =
+            StyleEntryFacts.describe(
+                path,
+                view,
+                applied,
+                false,
+                f.store.observedSavedRevision(),
+                applied.sourceRevision());
         assertEquals(
             List.of("Client", "Reload resources"),
             facts.facts().stream().map(x -> x.text().getString()).toList());
@@ -118,7 +181,14 @@ final class StyleEntryFactsTest {
       assertFalse(Files.exists(f.file));
       assertThrows(
           IllegalArgumentException.class,
-          () -> StyleEntryFacts.describe(FieldPath.ROOT.field("invented"), view, applied, false));
+          () ->
+              StyleEntryFacts.describe(
+                  FieldPath.ROOT.field("invented"),
+                  view,
+                  applied,
+                  false,
+                  f.store.observedSavedRevision(),
+                  applied.sourceRevision()));
     }
   }
 
@@ -154,7 +224,14 @@ final class StyleEntryFactsTest {
                   .getString()
                   .contains("does not confirm rollback"));
       }
-      var pending = StyleEntryFacts.describe(ENABLED, f.editor.view(), f.applied(), true);
+      var pending =
+          StyleEntryFacts.describe(
+              ENABLED,
+              f.editor.view(),
+              f.applied(),
+              true,
+              f.store.observedSavedRevision(),
+              f.applied().sourceRevision());
       assertEquals("Reloading resources", pending.status().orElseThrow().text().getString());
       assertEquals(original, Files.readString(f.file));
       assertFalse(f.editor.view().dirty());

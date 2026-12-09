@@ -17,6 +17,10 @@ final class NativeChestPreview {
     return ChestModel.createSingleBodyLayer().bakeRoot();
   }
 
+  static Iterable<ModelPart> parts(ModelPart root) {
+    return root.getAllParts();
+  }
+
   static void pose(ModelPart owned, float progress) {
     float remaining = 1 - progress;
     float eased = 1 - remaining * remaining * remaining;

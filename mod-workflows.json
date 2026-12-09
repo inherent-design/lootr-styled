@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "repository": "inherent-design/lootr-styled",
+    "displayName": "Lootr: Styled",
+    "modId": "lootr_styled",
+    "artifactPrefix": "lootr-styled"
+  },
+  "tooling": {
+    "repository": "inherent-design/mc-mod-workflows",
+    "sha": "7b2c5ef1aad695d3b81b7bb13a196ef157a274ef"
+  },
+  "version": {
+    "file": "gradle.properties",
+    "format": "properties",
+    "key": "mod_version"
+  },
+  "targets": {
+    "format": "resolved-v1",
+    "file": "gradle/minecraft-targets.json"
+  },
+  "checks": {
+    "runners": [
+      "ubuntu-24.04",
+      "windows-2025",
+      "macos-15-intel"
+    ],
+    "java": [
+      "21",
+      "25"
+    ],
+    "python": "3.13",
+    "node": "24",
+    "mise": [
+      "dprint",
+      "actionlint"
+    ],
+    "steps": [
+      {
+        "id": "required",
+        "argv": [
+          "bash",
+          "./gradlew",
+          "--no-daemon",
+          "--max-workers=2",
+          "check",
+          "build"
+        ],
+        "runners": [
+          "ubuntu-24.04",
+          "macos-15-intel"
+        ]
+      },
+      {
+        "id": "required-windows",
+        "argv": [
+          "cmd",
+          "/d",
+          "/c",
+          "gradlew.bat",
+          "--no-daemon",
+          "--max-workers=2",
+          "check",
+          "build"
+        ],
+        "runners": [
+          "windows-2025"
+        ]
+      },
+      {
+        "id": "dependency-inventory",
+        "argv": [
+          "bash",
+          "./gradlew",
+          "--no-daemon",
+          "--max-workers=2",
+          "-I",
+          "tools/security.init.gradle",
+          ":core:securityDependencies",
+          "--write-locks"
+        ],
+        "runners": [
+          "ubuntu-24.04"
+        ]
+      },
+      {
+        "id": "docs",
+        "argv": [
+          "mise",
+          "run",
+          "check:docs"
+        ],
+        "runners": [
+          "ubuntu-24.04"
+        ]
+      },
+      {
+        "id": "workflow-syntax",
+        "argv": [
+          "mise",
+          "run",
+          "check:ci"
+        ],
+        "runners": [
+          "ubuntu-24.04"
+        ]
+      },
+      {
+        "id": "formal-setup",
+        "argv": [
+          "python3",
+          "tools/setup_proofs.py"
+        ],
+        "runners": [
+          "ubuntu-24.04"
+        ]
+      },
+      {
+        "id": "formal-check",
+        "argv": [
+          "python3",
+          "tools/check_proofs.py"
+        ],
+        "runners": [
+          "ubuntu-24.04"
+        ]
+      },
+      {
+        "id": "formal-vectors",
+        "argv": [
+          "node",
+          "tools/proof_vectors.mjs"
+        ],
+        "runners": [
+          "ubuntu-24.04"
+        ]
+      }
+    ],
+    "artifacts": {
+      "binary": "build/distributions/{prefix}-{game}-{loader}-{version}.jar",
+      "sources": "build/distributions/{prefix}-{game}-{loader}-{version}-sources.jar"
+    },
+    "retentionDays": 30,
+    "diagnostics": [
+      "*/build/test-results/test/TEST-*.xml",
+      "*/build/reports/tests/test/**/*",
+      "build/reports/problems/**/*"
+    ],
+    "pushBranches": [
+      "**"
+    ]
+  },
+  "security": {
+    "enabled": true,
+    "policy": "security-policy.json",
+    "scannerConfig": "trivy.yaml",
+    "inventoryRoot": "build/security",
+    "inventories": [
+      "gradle.lockfile"
+    ],
+    "policyFormat": "provided-packages-v1",
+    "maintenance": {
+      "schedule": "0 8 * * 3",
+      "steps": [
+        {
+          "id": "dependency-inventory",
+          "argv": [
+            "bash",
+            "./gradlew",
+            "--no-daemon",
+            "--max-workers=2",
+            "-I",
+            "tools/security.init.gradle",
+            ":core:securityDependencies",
+            "--write-locks"
+          ]
+        }
+      ]
+    }
+  },
+  "release": {
+    "branch": "main",
+    "workflow": "build.yml",
+    "mode": "draft",
+    "channel": "release",
+    "notesConfig": "cliff.toml"
+  },
+  "providers": {
+    "enabled": false
+  }
+}

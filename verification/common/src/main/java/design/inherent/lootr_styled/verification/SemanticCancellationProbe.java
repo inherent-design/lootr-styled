@@ -198,7 +198,7 @@ final class SemanticCancellationProbe {
         if (basis == 0) {
           basis = 1;
           drawBaseline = GraphicDrawAudit.state().rendered();
-          press("Preview current draft");
+          press("Preview my selections");
           phase = 14;
         } else {
           ProductionPreparationAudit.stop();

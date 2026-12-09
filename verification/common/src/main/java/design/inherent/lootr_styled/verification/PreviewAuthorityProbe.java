@@ -7,6 +7,7 @@ import design.inherent.lootr_styled.client.StyleSettingsStore;
 import design.inherent.lootr_styled.profile.ClientSettings;
 import design.inherent.reform.definition.DocumentId;
 import design.inherent.reform.minecraft.client.*;
+import design.inherent.reform.minecraft.client.PreviewPresentation;
 import design.inherent.reform.operation.DocumentActions;
 import design.inherent.reform.operation.OperationDescriptor.EntryPoint;
 import design.inherent.reform.owner.*;
@@ -332,7 +333,10 @@ final class PreviewAuthorityProbe {
     }
     if (stage == 1 || stage == 7) {
       if (!ready()) return null;
-      widget = view.widget(Component.literal("Actual provider authority control"));
+      widget =
+          view.widget(
+              Component.literal("Actual provider authority control"),
+              PreviewPresentation.standard());
       widget.setPosition(12, 12);
       widget.setWidth(220);
       widget.setHeight(180);

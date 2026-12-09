@@ -40,7 +40,7 @@ The [catalogue](../gradle/libs.versions.toml), [wrapper](../gradle/wrapper/gradl
 
 Bend/Lean are build-only. [Proof setup](../tools/setup_proofs.py) verifies downloaded archives independently of sibling checkouts. [Proof checks](../tools/check_proofs.py) require separate kernel and bounds verdicts; broken precedence must fail. Java vectors and native execution have separate evidence. No JVM bridge or proof runtime is shipped.
 
-[Build CI](../.github/workflows/build.yml) defines the three-OS/four-target matrix. [Verification](verification.md) records actual runs. Renovate configuration does not establish that the external bot has repository access. Review artifacts and successful builds do not publish automatically.
+[The workflow configuration](../mod-workflows.json) pins the shared checks; [target data](../gradle/minecraft-targets.json) defines the four game/loader targets used by Gradle and distribution verification. [Verification](verification.md) records actual runs. Renovate configuration does not establish that the external bot has repository access. Review artifacts and successful builds do not publish automatically.
 
 Trivy covers resolved core/test libraries and source secrets, not the complete game/loader/resource installation. Review actual applicability before adding a narrow, expiring exception; do not copy another repository's exclusions. [Security](../SECURITY.md) owns private reporting.
 
