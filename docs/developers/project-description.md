@@ -8,17 +8,17 @@ Give [Lootr](https://modrinth.com/mod/lootr) containers new artwork and barrel m
 
 **Models** and **Artwork** are independent. Default supplies barrel geometry and chest/barrel artwork. Chest geometry comes from the supported native or installed rig, including supported Fresh Objects rigs. Fresh Animations and FA+Objects are optional; Styled also works without them.
 
-## Install
+## Requirements
 
-Install matching **Minecraft and loader** builds of Lootr, [re:form](https://github.com/inherent-design/reform/releases), and [Lootr: Styled](https://github.com/inherent-design/lootr-styled/releases). Choose the installable mod JAR rather than a `-sources.jar`, and follow Lootr's own dependency instructions.
+Choose the Styled file for your **Minecraft version and loader** on this page. Add the required dependencies from their project pages, using matching game and loader builds. Follow Lootr's own dependency requirements as well.
 
-| Component                                                     | Required? | Purpose and setup                                                                                                         |
-| ------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Lootr                                                         | Yes       | Supplies the containers and loot behavior. Follow its own dependency requirements.                                        |
-| re:form                                                       | Yes       | Supplies the settings interface; use stable `>=0.8.0 <0.9.0`.                                                             |
-| Fresh Animations                                              | Optional  | Part of the intended companion setup. Use compatible EMF/ETF versions and enable the pack.                                |
-| FA+Objects                                                    | Optional  | Adds the supported object rigs. Install and enable it alongside Fresh Animations, following the extension's requirements. |
-| Entity Model Features (EMF) and Entity Texture Features (ETF) | Optional  | Required for the Fresh Animations + FA+Objects integration; use matching game/loader builds supported by the packs.       |
+| Component                                                     | Required? | Purpose and setup                                                                                                                                                                                  |
+| ------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lootr                                                         | Yes       | Supplies the containers and loot behavior. Follow its own dependency requirements.                                                                                                                 |
+| re:form                                                       | Yes       | Supplies the settings interface; use stable `>=0.8.0 <0.9.0`. Available on [Modrinth](https://modrinth.com/project/reform) and [CurseForge](https://www.curseforge.com/minecraft/mc-mods/re-form). |
+| Fresh Animations                                              | Optional  | Part of the intended companion setup. Use compatible EMF/ETF versions and enable the pack.                                                                                                         |
+| FA+Objects                                                    | Optional  | Adds the supported object rigs. Install and enable it alongside Fresh Animations, following the extension's requirements.                                                                          |
+| Entity Model Features (EMF) and Entity Texture Features (ETF) | Optional  | Required for the Fresh Animations + FA+Objects integration; use matching game/loader builds supported by the packs.                                                                                |
 
 | Minecraft | Loader               | Java | Additional client requirements                                                |
 | --------- | -------------------- | ---- | ----------------------------------------------------------------------------- |
@@ -27,7 +27,7 @@ Install matching **Minecraft and loader** builds of Lootr, [re:form](https://git
 | 26.3      | Fabric 0.20.1+       | 25   | Matching Fabric API                                                           |
 | 26.3      | NeoForge 26.3.0.115+ | 25   | Matching NeoForge mods                                                        |
 
-Install Styled on your **client**, including when joining a server. It supplies no server gameplay changes. Stable re:form `>=0.8.0 <0.9.0` is required; development builds and release candidates are refused. [Runtime compatibility](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/runtime-admission.md) explains admission and diagnosis; an admitted future patch is not automatically a tested version.
+Styled and its visual integrations belong on your **client**, including when joining a server. Styled supplies no server gameplay changes. re:form development builds and release candidates are refused. [Runtime compatibility](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/runtime-admission.md) explains admission and diagnosis; an admitted future patch is not automatically a tested version.
 
 For Fresh Animations + FA+Objects, follow the packs' EMF/ETF requirements, use compatible releases, and enable the resource packs. Installing a pack file alone does not enable it. Styled's **Auto** setting adapts supported effective Fresh Objects chest rigs; **Off** disables that automatic adaptation. Missing or unsupported rigs cannot be forced into working by choosing Auto. [Appearance options](https://github.com/inherent-design/lootr-styled/blob/main/docs/appearance.md#fresh-objects) covers setup and fallback.
 
@@ -68,7 +68,7 @@ If a shape stays the same, check Models rather than Artwork. If a profile or Fre
 
 ## Support and credits
 
-Report bugs and feature requests through [GitHub issues](https://github.com/inherent-design/lootr-styled/issues). The [README](https://github.com/inherent-design/lootr-styled/blob/main/README.md) links to player, artist, and developer guides. [Contributing](https://github.com/inherent-design/lootr-styled/blob/main/CONTRIBUTING.md) and [Security](https://github.com/inherent-design/lootr-styled/blob/main/SECURITY.md) explain contributions and private vulnerability reports.
+Report bugs and feature requests through the [issue tracker](https://github.com/inherent-design/lootr-styled/issues). The [documentation index](https://github.com/inherent-design/lootr-styled/blob/main/README.md#further-reading-and-participation) links to player, artist, and developer guides. [Contributing](https://github.com/inherent-design/lootr-styled/blob/main/CONTRIBUTING.md) and [Security](https://github.com/inherent-design/lootr-styled/blob/main/SECURITY.md) explain contributions and private vulnerability reports.
 
 Code is [Apache-2.0](https://github.com/inherent-design/lootr-styled/blob/main/LICENSE). Artwork and rigs retain separate terms recorded in [NOTICE](https://github.com/inherent-design/lootr-styled/blob/main/NOTICE).
 
