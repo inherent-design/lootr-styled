@@ -1,6 +1,6 @@
-[![Styled containers beside a vanilla chest in a shader-lit Minecraft build](docs/images/lootr-artwork-showcase-web.png)](docs/images/lootr-artwork-showcase.png)
+[![Styled containers beside a vanilla chest in a shader-lit Minecraft build](docs/images/lootr-artwork-showcase.webp)](docs/images/lootr-artwork-showcase.webp)
 
-Default artwork in a staged, shader-lit scene. Open the image for the full-resolution screenshot.
+Default artwork in a staged, shader-lit scene.
 
 # Lootr: Styled
 
