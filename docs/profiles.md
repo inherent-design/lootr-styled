@@ -1,6 +1,6 @@
 # Profiles
 
-Start with the [README](../README.md#choose-and-preview-an-appearance) for first use, [appearance guidance](appearance.md) for combinations, and the [first-profile procedure](creators/first-profile.md) for an editable copy. This reference owns formats, limits, precedence, and operations. Use Appearance to edit settings and Profiles to browse or try catalogue entries. A profile can supply model mappings, artwork mappings, or both. Trying an entry does not select or save it.
+Start with the [README](../README.md#choose-and-preview-an-appearance) for first use, [appearance guidance](appearance.md) for combinations, and the [first-profile procedure](creators/first-profile.md) for an editable copy. This reference describes formats, limits, precedence, and operations. Use Appearance to edit settings and Profiles to browse or try catalogue entries. A profile can supply model mappings, artwork mappings, or both. Trying an entry does not select or save it.
 
 ## Choose an appearance
 
@@ -62,7 +62,7 @@ Reload resources to discover it. Select `lootr_styled_local:my_profile` for the 
 
 **Export editable artwork** creates `artwork-copy/`, then numbered copies without replacing edits. It captures twelve active Lootr PNGs, valid image metadata, and extra barrel textures with flattened model bindings. For auxiliary barrel edits, select the copy under Models as well as Artwork. Rigs are not exported. `SOURCES.json` retains pack names and original hashes; licenses still apply.
 
-Capture and validation complete before export creates files; `profile.json` is published last. An interrupted copy may contain files but remains unadmitted without that descriptor. Inspect it before retrying. Export uses the same input/pixel budgets as compilation and reads the active resource stack, so reload an appearance before exporting it. Open profiles folder locates the copy for editing; exporting never publishes it.
+Capture and validation complete before export creates files; `profile.json` is published last. An interrupted copy may contain files but cannot be used as a profile without that descriptor. Inspect it before retrying. Export uses the same input/pixel budgets as compilation and reads the active resource stack, so reload an appearance before exporting it. Open profiles folder locates the copy for editing; exporting does not distribute it.
 
 ## Metadata format 1
 
@@ -106,13 +106,13 @@ Metadata is limited to 256 KiB, 128 mappings across both maps, readable titles o
 
 Explicit selected mappings win their slots. During automatic inheritance and built-in Default, effective Lootr-specific resources outside the native Lootr pack take precedence over generated defaults. Native ownership comes from loader metadata, not filenames or byte equality. Partial profiles retain lower-resource fallback; aggregate input exhaustion refuses the complete generated layer.
 
-Matching Default barrel artwork uses packed maps. An explicit image override, even with equal bytes, selects native side/top/bottom UVs on the same shape. Missing/refused packed artwork must not reveal a hidden Default skin. [Barrel rendering](developers/barrels.md) owns state and UV details.
+Matching Default barrel artwork uses packed maps. An explicit image override, even with equal bytes, selects native side/top/bottom UVs on the same shape. Missing/refused packed artwork must not reveal a hidden Default skin. [Barrel rendering](developers/barrels.md) describes state and UV behavior.
 
 Plain barrel JSON supports bounded parent chains and cuboids. Parents resolve before child texture-variable validation. Executable model loaders are not admitted. Referenced local textures receive private generated IDs; no vanilla output override is published. PNG bounds and animation metadata must validate before publication.
 
 Local reads reject observed links, traversal, containment changes, and edited input. Anchored directory reads are used where available; the portable path checks compare components and identity before/after capture. Referenced bytes are rehashed before publication. These checks are not a sandbox against a hostile same-user filesystem mutator. The game-owned config directory is trusted.
 
-Server datapack style associations and synchronization, emission, and remote/executable profile metadata are not implemented. Schema validity grants no artwork redistribution permission. [NOTICE](../NOTICE) and the source manifests own bundled provenance; permission-pending local previews must remain out of public artifacts.
+Server datapack style associations and synchronization, emission, and remote/executable profile metadata are not implemented. Valid metadata does not grant permission to redistribute artwork. [NOTICE](../NOTICE) and the source manifests record bundled sources and terms; local previews awaiting permission must remain out of public artifacts.
 
 ## Resource limits
 
@@ -129,4 +129,4 @@ These are Lootr-specific EMF identities, not vanilla output overrides. Explicit 
 
 The native 64×64 material contract must qualify. Geometry and UVs remain unchanged; arbitrary texture rebinding or renderer code is not admitted. Native attachment names map `base` to `bottom` and `knob` to `lock`, with matching animation references remapped without renaming arbitrary IDs/text. Relative JPM dependencies become private target-specific resources. Missing files, cycles, oversized expanded graphs, and unsupported geometry report fallback.
 
-Rig input permits 64 distinct references, depth 32, 2,048 cuboids, and expanded graph cost 4,096. Repeated edges consume expanded cost even when bytes are memoized. [Dependencies](developers/dependencies.md#optional-resources-and-coupled-updates) owns optional version and update checks.
+Rig input permits 64 distinct references, depth 32, 2,048 cuboids, and expanded graph cost 4,096. Repeated edges consume expanded cost even when bytes are memoized. [Dependencies](developers/dependencies.md#optional-resources-and-coupled-updates) lists optional version requirements and update checks.

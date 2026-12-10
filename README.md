@@ -4,7 +4,7 @@ Default artwork in a staged, shader-lit scene.
 
 # Lootr: Styled
 
-Choose shapes and textures for [Lootr](https://modrinth.com/mod/lootr) chests and barrels, or make your own artwork profile. Styled is a client-side addon developed under inherent.design. Lootr continues to own the loot and each player's looted state.
+Choose shapes and textures for [Lootr](https://modrinth.com/mod/lootr) chests and barrels, or make your own artwork profile. Styled is a client-side addon; Lootr continues to handle the loot and each player's looted state.
 
 Styled's intended companion setup is **Fresh Animations + FA+Objects**. Both are optional; Styled also works without them.
 
@@ -29,7 +29,7 @@ Install matching **game and loader** builds of Lootr, [re:form](https://github.c
 | 26.3      | Fabric 0.20.1+       | 25   | Matching Fabric API                                                           |
 | 26.3      | NeoForge 26.3.0.115+ | 25   | Matching NeoForge mods                                                        |
 
-Styled belongs on the **client**, including when you join a server. It supplies no server gameplay changes. It requires stable re:form `>=0.8.0 <0.9.0`; development builds and release candidates are refused. Admission permits a compatible update to be attempted, not a claim that every later patch was tested. See [runtime compatibility](docs/developers/runtime-admission.md) for diagnosis and exact policy ownership.
+Styled belongs on the **client**, including when you join a server. It supplies no server gameplay changes. It requires stable re:form `>=0.8.0 <0.9.0`; development builds and release candidates are refused. Compatible updates within that range can be tried, but not every later patch has been tested. See [runtime compatibility](docs/developers/runtime-admission.md) for the version rules and startup diagnosis.
 
 For Fresh Animations + FA+Objects, follow the packs' EMF/ETF requirements, use compatible releases, and enable the resource packs; installing a pack file alone does not enable it. These integrations are optional. [Appearance options](docs/appearance.md) explains adaptation and fallback.
 
@@ -56,7 +56,7 @@ Ordinary scrolling scrolls the surrounding page without zooming the preview. The
 
 ## Apply and check the result
 
-Use **Save and reload resources** to persist your choices and apply them. Check the retained result, then inspect an ordinary Lootr chest or barrel in the world. Changing Artwork can change its textures without changing its shape. Default's model selection changes barrels; chest geometry follows the supported installed model/rig.
+Use **Save and reload resources** to save your choices and apply them. Check the result, then inspect an ordinary Lootr chest or barrel in the world. Changing Artwork can change its textures without changing its shape. Default's model selection changes barrels; chest geometry follows the supported installed model/rig.
 
 **Save settings** only writes settings. Trying a profile does not select it, and selecting a profile does not apply it. Undo and Redo affect the draft. If the desired appearance is already applied, there is no need to toggle a setting just to force a difference.
 
@@ -74,7 +74,7 @@ An unsaved change can be undone. Applying another appearance requires explicit s
 
 ## Make your own artwork
 
-**Export editable artwork** creates a numbered local copy of the applied textures and relevant barrel bindings. It neither selects the copy nor grants redistribution permission. Follow the [first-profile procedure](docs/creators/first-profile.md) to edit a visible chest detail, discover the copy, preview it, and apply it. [Installing and sharing profiles](docs/creators/install-and-share.md) explains why a local editing copy is not a ready-made resource pack.
+**Export editable artwork** creates a numbered local copy of the applied textures and relevant barrel bindings. Exporting does not select the copy or grant permission to redistribute it. Follow the [first-profile procedure](docs/creators/first-profile.md) to edit a visible chest detail, discover the copy, preview it, and apply it. [Installing and sharing profiles](docs/creators/install-and-share.md) explains why a local editing copy is not a ready-made resource pack.
 
 ## Further reading and participation
 

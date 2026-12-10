@@ -1,6 +1,6 @@
 # Development
 
-Build from the repository root. Use this guide for setup and common checks; [native checks](native-checks.md) describes the disposable client fixtures. [Architecture](architecture.md), [profile contracts](../profiles.md), and [dependency maintenance](dependencies.md) own implementation details.
+Build from the repository root. Use this guide for setup and common checks; [native checks](native-checks.md) describes the disposable client fixtures. [Architecture](architecture.md), [profile contracts](../profiles.md), and [dependency maintenance](dependencies.md) explain the implementation.
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ mise run check:ci
 
 The build stages four installable JARs and four source JARs in `build/distributions/`, one pair per game/loader target. It checks the resolved re:form inputs against [gradle/reform.json](../../gradle/reform.json). A four-target build establishes compilation and configured checks, not native rendering.
 
-Format only the selected surface:
+Run the formatter for the files you changed:
 
 ```sh
 ./gradlew --no-daemon --max-workers=2 spotlessApply
@@ -46,7 +46,7 @@ For an unpublished candidate, append `-Preform_repository=/absolute/path/to/repo
 
 ## Shared CI tooling
 
-[mod-workflows.json](../../mod-workflows.json) owns the full tooling SHA and configured checks. Check out that exact revision of [mc-mod-workflows](https://github.com/inherent-design/mc-mod-workflows), then put its checkout on `PYTHONPATH`. These commands run from the Styled root:
+[mod-workflows.json](../../mod-workflows.json) records the full tooling SHA and configured checks. Check out that exact revision of [mc-mod-workflows](https://github.com/inherent-design/mc-mod-workflows), then put its checkout on `PYTHONPATH`. These commands run from the Styled root:
 
 ```sh
 export PYTHONPATH=/absolute/path/to/mc-mod-workflows
@@ -57,13 +57,13 @@ python3 -m mc_mod_workflows --root . check --runner macos-15-intel
 
 Choose the configured runner appropriate to the environment. The result also records the actual observed host and tools. A local or dirty result is not release evidence; current source changes must be reviewed and qualified on hosted main before tag promotion. For private dependency checks, the local `ORG_GRADLE_PROJECT_reform_repository` environment variable supplies the already-verified repository without embedding a machine path in CI configuration. Hosted release checks require a publicly available tooling pin and public dependency inputs. The pinned tooling is published; this source checkout's hosted validation remains separate.
 
-After changing the pin or configuration, run `wrappers` without `--check`, review the generated wrappers, and run the relevant checks. [The shared guide](https://github.com/inherent-design/mc-mod-workflows/blob/main/docs/reference.md) owns result schemas, fresh output directories, and failures. Keep progress off JSON stdout. [Publishing](publishing.md#main-checks-and-tag-promotion) owns Styled's release requirements and filename transition.
+After changing the pin or configuration, run `wrappers` without `--check`, review the generated wrappers, and run the relevant checks. [The shared guide](https://github.com/inherent-design/mc-mod-workflows/blob/main/docs/reference.md) describes result schemas, fresh output directories, and failures. Keep progress off JSON stdout. [Publishing](publishing.md#main-checks-and-tag-promotion) explains Styled's release requirements and filename transition.
 
 ## Developer inspection
 
 `/lootrstyled inspect` opens the ordinary workspace with a read-only inspector beside it. Normal entry keeps that inspector closed. **Capture** reads the currently mounted Appearance or Profiles metadata; Home creates no inspection target. **Clear capture** releases that observation, and **Close developer inspection** restores the workspace's space.
 
-Opening or paging the inspector does not capture, edit, save, apply, or reload. Changing the target or retiring its editor invalidates the capture. Metadata inspection is a historical observation, not proof of physical display or unobserved resource totals.
+Opening or paging the inspector does not capture, edit, save, apply, or reload. Changing the target or retiring its editor invalidates the capture. A capture records metadata at one point in time; it does not confirm what was displayed or measure resources it did not observe.
 
 ## Native client fixtures
 
@@ -95,11 +95,11 @@ A failed tool download remains available for inspection. Verify its file and pin
 
 Keep private reports, accounts, copied inputs, and worlds out of tracked docs. Before preparing a fixture again, retain the exact product/library inputs, report, useful images, logs, command, and outcome. Inspect its PID and working directory; a timeout or a stale-looking marker does not prove that its process stopped.
 
-Interrupted preparation or export is not rollback. Inspect the marked output before retrying, and keep an earlier failure distinct from a corrected run. Retain useful evidence before removing only owned disposable output. No generic cleanup command grants authority over shared fixtures, Git metadata, or player data.
+Interrupted preparation or export does not undo completed work. Inspect the marked output before retrying, and keep an earlier failure distinct from a corrected run. Retain useful evidence before removing owned disposable output. Cleanup must not remove shared fixtures, Git metadata, or player data without separate authorization.
 
 ## Artwork handoffs
 
-[NOTICE](../../NOTICE) owns source credits and terms. A handoff supplies the twelve native chest/barrel PNGs, any auxiliary maps and geometry, profile mappings, source hashes, modification notes, and a comparison preview. Keep editable body, trim, and mask layers where available. Donor archives and private authoring inputs remain outside the product.
+[NOTICE](../../NOTICE) records source credits and terms. An artwork handoff includes the twelve native chest/barrel PNGs, any auxiliary maps and geometry, profile mappings, source hashes, modification notes, and a comparison preview. Keep editable body, trim, and mask layers where available. Donor archives and private authoring inputs remain outside the product.
 
 Native-slot inputs live under `resources/assets/lootr_styled/textures/default/`; two packed barrel maps live under `resources/assets/lootr_styled/textures/block/default/barrel/`. [The artwork manifest](../../resources/lootr-styled-artwork.json) binds fourteen images; [the content manifest](../../resources/lootr-styled-content.json) binds eight state/UV model inputs. Packed and native-slot variants must retain the same geometry. Explicit overrides and refused artwork must not reveal a hidden Default skin.
 

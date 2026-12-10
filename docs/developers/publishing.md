@@ -1,6 +1,6 @@
 # Publishing
 
-Release artifacts, hosted availability, installed packs, and native behavior need separate evidence. This guide describes an authorized release; it does not grant publication or instance-operation authority.
+Check release files, hosted downloads, installed packs, and native behavior separately. This guide describes the release procedure; publishing and personal-instance changes still need authorization.
 
 ## Prepare the source
 
@@ -8,7 +8,7 @@ Run the following checks from the repository root.
 
 1. Select a stable product version in `mod_version` in [gradle.properties](../../gradle.properties).
 2. Resolve the selected public re:form release for every game/loader target and verify the original hashes in [the manifest](../../gradle/reform.json). A staged repository or public predecessor cannot stand in for public availability.
-3. Integrate/reconcile the selected source into main with other writers. Preserve unrelated changes; qualify the resulting source/artifacts, not only a feature branch. Never force-reset work or rewrite published history to obtain a clean source.
+3. Integrate the selected source into main, coordinating with other writers. Preserve unrelated changes and check the resulting source/artifacts, not only a feature branch. Never force-reset work or rewrite published history to obtain a clean source.
 4. Complete affected native acceptance and review retained coverage/limits. A bootstrap or four-target build is not renderer acceptance. Verify changed inheritance, precedence, profiles/reload, optional absence, and target-specific behavior where affected.
 5. Run the required build, formatter, docs/workflow checks, relevant Java/tooling/resource tests, configured security, and clean-source reproduction.
 
@@ -18,7 +18,7 @@ mise run check:docs
 mise run check:ci
 ```
 
-Retain exact source, dependency and output identities, commands, outcomes, and omissions. Compare eight artifacts with a clean source checkout using the same tools/dependencies. Archive ordering, timestamps, line endings, and empty-directory handling must reproduce across hosts.
+Record the exact source, dependencies, outputs, commands, results, and checks not run. Compare eight artifacts with a clean source checkout using the same tools/dependencies. Archive ordering, timestamps, line endings, and empty-directory handling must reproduce across hosts.
 
 ## Review distributions and attribution
 
@@ -36,7 +36,7 @@ Create and push an annotated `v<major>.<minor>.<patch>` tag only for the exact s
 
 Local Gradle distribution names use `lootr-styled-<game>-<loader>-<version>.jar`. Shared release bundles use `lootr-styled-<version>-mc<game>-<loader>.jar` and the corresponding `-sources.jar`. They also contain a source ZIP, `release-manifest.json`, and both checksum files. Historical releases and URLs keep their original names. Update consumers from the actual published manifest rather than guessing URLs.
 
-The shared [command reference](https://github.com/inherent-design/mc-mod-workflows/blob/main/docs/reference.md) owns staging, exact-source selection, durable receipts, and recovery. [Development](development.md#shared-ci-tooling) describes the local invocation. The replaced project release script is no longer an active publication path.
+The shared [command reference](https://github.com/inherent-design/mc-mod-workflows/blob/main/docs/reference.md) describes staging, exact-source selection, durable receipts, and recovery. [Development](development.md#shared-ci-tooling) gives the local commands. The shared tooling replaces the old project release script.
 
 ## Publish and verify downloads
 
@@ -44,19 +44,19 @@ Inspect the draft's exact tag, source, title, generated or reviewed notes, manif
 
 `release.mode` remains `draft`; publication requires a separate authorized action. If a write outcome is uncertain, reconcile the existing release and asset IDs through the same tool and inspect its durable receipt before retrying. A conflicting asset is a refusal, not permission to replace it.
 
-After publication, repeat downloads anonymously and record public availability separately from local/native qualification. The provider workflow promotes the existing published files through the configured delivery policy below. [Verification](verification.md) owns executed release results; documentation changes do not refresh old evidence.
+After publication, repeat downloads anonymously and record public availability separately from local/native checks. The provider workflow promotes the existing published files through the configured delivery policy below. [Verification](verification.md) records release results; a documentation edit does not turn earlier checks into new results.
 
 ### Deliver files to Modrinth and CurseForge
 
-[mod-workflows.json](../../mod-workflows.json) selects the shared `mod-v1` profile, client-only delivery, Modrinth project `DUkSyyuO`, and CurseForge project `1865599`. It also owns required Lootr/re:form relationships, Fabric API on Fabric, Cloth Config for the legacy Fabric target, and optional EMF/ETF relationships. CurseForge has separate Lootr projects for Fabric and NeoForge; preserve the target-specific mappings. Resource-pack setup remains in the player guides.
+[mod-workflows.json](../../mod-workflows.json) selects the shared `mod-v1` profile, client-only delivery, Modrinth project `DUkSyyuO`, and CurseForge project `1865599`. It declares required Lootr/re:form relationships, Fabric API on Fabric, Cloth Config for the legacy Fabric target, and optional EMF/ETF relationships. CurseForge has separate Lootr projects for Fabric and NeoForge; preserve the target-specific mappings. Resource-pack setup is described in the player guides.
 
 The generated [provider workflow](../../.github/workflows/providers.yml) runs after GitHub publication or through manual dispatch for an existing stable tag. It downloads and verifies that tag's original files, manifest, checksums, and notes without rebuilding. Publication settings have a separate reviewed source revision, allowing an unchanged older GitHub release to reach newly configured provider pages. Future GitHub drafts do not upload until published.
 
 For initial staging, select the existing tag with `mode=plan`, inspect all target files and dependencies, then run `preflight`, `publish`, and `verify`. The provider and target selectors allow bounded recovery. Upload credentials use the organization secrets `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN`; the explicit `CURSEFORGE_API_TOKEN` role maps to `CURSEFORGE_API_KEY` for catalog reads. Never copy token values into source or reports.
 
-Both project pages are intentionally **unlisted** during onboarding. File delivery does not authorize changing visibility, descriptions, logos, or other project settings. The workflow creates file/version records rather than publishing the project page. Authenticated file verification, moderation approval, and anonymous visibility are separate outcomes; an unavailable anonymous listing is not a reason to re-upload accepted files or make a page public.
+File delivery leaves project visibility, descriptions, logos, and other page settings unchanged. The workflow creates file/version records rather than publishing the project page. Authenticated file verification, moderation approval, and anonymous visibility are separate outcomes. If an accepted file is not anonymously visible, keep its original ID and reconcile it; do not re-upload it or change page visibility to make verification pass.
 
-Keep the `provider-publications` branch and per-target receipts. If an upload may have entered, use reconciliation and inspect the recorded ID before retrying; do not delete the receipt or remove rejected dependency metadata to force success. The [shared provider reference](https://github.com/inherent-design/mc-mod-workflows/blob/v0.2.1/docs/reference.md#optional-mod-provider-delivery) owns command semantics and recovery.
+Keep the `provider-publications` branch and per-target receipts. If an upload may have begun, use reconciliation and inspect the recorded ID before retrying; do not delete the receipt or remove rejected dependency metadata to force success. The [shared provider reference](https://github.com/inherent-design/mc-mod-workflows/blob/v0.2.1/docs/reference.md#optional-mod-provider-delivery) explains the commands and recovery procedure.
 
 ## Distribution listings
 
@@ -86,4 +86,4 @@ Recheck the linked host requirements before onboarding or replacing an asset; an
 
 Pack maintainers select one coherent public runtime tuple, preserve existing settings/worlds and independent resource owners, and verify effective resource order in their selected installed context. Remove only duplicate Lootr-specific contributions; do not discard pack-owned vanilla composition, Atlas, or relighting tools as part of this addon release.
 
-Source/lock updates, derived exports, installed files, a running client, and a running server are different states. Follow the pack's own installation/recovery procedure before separately authorized instance changes. The [historical pack procedure](https://github.com/inherent-design/lootr-styled/blob/d7110475a3e51633ae023ef9d66390cea29d193b/docs/publishing.md) retains the earlier Prism ledger/release-identity checks; it grants no authority to operate a personal instance.
+Source/lock updates, derived exports, installed files, a running client, and a running server are different states. Follow the pack's installation/recovery procedure and obtain authorization before changing a personal instance. The [historical pack procedure](https://github.com/inherent-design/lootr-styled/blob/d7110475a3e51633ae023ef9d66390cea29d193b/docs/publishing.md) preserves the earlier Prism ledger/release-identity checks.

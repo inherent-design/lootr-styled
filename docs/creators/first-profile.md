@@ -1,11 +1,11 @@
 # Make an editable artwork copy
 
-This procedure starts from the applied appearance and makes one visible texture edit. It uses the existing local exporter. It does not generate a ready-made redistributable pack; [installation and sharing](install-and-share.md) is a separate task.
+This guide starts from the applied appearance and uses the local exporter to make one visible texture edit. The result is a local editing copy; [installation and sharing](install-and-share.md) explains how to turn it into a distributable pack.
 
 ## Export the applied artwork
 
 1. Start from the appearance currently applied. To copy different selections, use **Save and reload resources** and check its result first. Export captures that applied stack, not an audition or unsaved selection.
-2. Open **Profiles**, then choose **Export editable artwork**. Read its retained destination. The first available name is `artwork-copy`, followed by numbered copies; never assume a fixed folder when one already exists.
+2. Open **Profiles**, then choose **Export editable artwork**. Read the destination in its result. The first available name is `artwork-copy`, followed by numbered copies; check the returned name when a copy already exists.
 3. Use **Open profiles folder** and locate the returned copy under `config/lootr_styled/`. Keep its `profile.json`, `assets/`, and `SOURCES.json` together. If the folder does not open, use the retained destination directly.
 
 Original files and earlier copies are kept. `SOURCES.json` records captured origins/hashes; it does not grant redistribution rights. An incomplete or uncertain export needs inspection before another attempt.
@@ -31,7 +31,7 @@ Save the PNG in the copy. Leave the descriptor's existing mappings intact for th
 
 1. Reload resources to discover the copied profile and new texture contents.
 2. In **Profiles**, search for the title returned by export, such as Artwork copy. Try it for Artwork without changing the saved choice.
-3. Select **Chest**, leave Looted appearance off, and inspect the marked face. A preview that has not refreshed is not a reason to blindly poke another parameter; inspect its result/currentness before proceeding.
+3. Select **Chest**, leave Looted appearance off, and inspect the marked face. If the preview has not refreshed, check its result and whether its inputs are current before changing another parameter.
 4. Choose **Select for Artwork**, then **Save and reload resources**. Check the result and the same chest appearance in the world.
 
 ![Profiles finds the editable artwork copy by its local ID and shows that it is available](../images/editable-artwork-profile-inspected.png)
@@ -69,4 +69,4 @@ Trying an exported Artwork copy alone can also look different before any edit. D
 
 This 1.21.1 example gives the copied model a new flat-green surface PNG. A keeps the applied barrel while B tries the copied Models; the shape is unchanged. Select the intended Models and Artwork separately before saving and reloading.
 
-[Profiles](../profiles.md#local-profiles-and-exports) and [barrel rendering](../developers/barrels.md) own the detailed contracts.
+[Profiles](../profiles.md#local-profiles-and-exports) and [barrel rendering](../developers/barrels.md) describe the export and rendering rules in detail.

@@ -4,7 +4,7 @@
 
 A visual overhaul for Lootr chests and barrels.
 
-Give [Lootr](https://modrinth.com/mod/lootr) containers new artwork and barrel models, designed to complement **Fresh Animations + FA+Objects**. Use the bundled Default appearance, combine it with supported resources from your installed packs, or create your own artwork profile. Styled is a client-side addon developed under inherent.design; Lootr continues to handle the loot and each player's looted state.
+Styled provides artwork and barrel models for [Lootr](https://modrinth.com/mod/lootr), designed to complement **Fresh Animations + FA+Objects**. Use the bundled Default appearance, combine it with supported resources from your installed packs, or create your own artwork profile. Styled is a client-side addon; Lootr continues to handle the loot and each player's looted state.
 
 **Models** and **Artwork** are independent. Default supplies barrel geometry and chest/barrel artwork. Chest geometry comes from the supported native or installed rig, including supported Fresh Objects rigs. Fresh Animations and FA+Objects are optional; Styled also works without them.
 
@@ -27,7 +27,7 @@ Choose the Styled file for your **Minecraft version and loader** on this page. A
 | 26.3      | Fabric 0.20.1+       | 25   | Matching Fabric API                                                           |
 | 26.3      | NeoForge 26.3.0.115+ | 25   | Matching NeoForge mods                                                        |
 
-Styled and its visual integrations belong on your **client**, including when joining a server. Styled supplies no server gameplay changes. re:form development builds and release candidates are refused. [Runtime compatibility](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/runtime-admission.md) explains admission and diagnosis; an admitted future patch is not automatically a tested version.
+Styled and its visual integrations belong on your **client**, including when joining a server. Styled supplies no server gameplay changes. re:form development builds and release candidates are refused. [Runtime compatibility](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/runtime-admission.md) explains the version rules and startup diagnosis; a compatible future patch is not automatically a tested version.
 
 For Fresh Animations + FA+Objects, follow the packs' EMF/ETF requirements, use compatible releases, and enable the resource packs. Installing a pack file alone does not enable it. Styled's **Auto** setting adapts supported effective Fresh Objects chest rigs; **Off** disables that automatic adaptation. Missing or unsupported rigs cannot be forced into working by choosing Auto. [Appearance options](https://github.com/inherent-design/lootr-styled/blob/main/docs/appearance.md#fresh-objects) covers setup and fallback.
 
@@ -36,7 +36,7 @@ For Fresh Animations + FA+Objects, follow the packs' EMF/ETF requirements, use c
 1. Enter a world and run **`/lootrstyled`**, or open Styled's configuration button in the NeoForge Mods menu.
 2. Open **Appearance**. Choose **Models** for shapes and rigs, and **Artwork** for textures.
 3. Choose **Default** Artwork for Styled's textures. Choose **Inherit resource packs** for Models to keep your supported installed geometry, or **Default** Models to use Styled's barrel shape too.
-4. Inspect the previews, then use **Save and reload resources** to save your choices and apply them. Check the retained result and an ordinary Lootr container in the world.
+4. Inspect the previews, then use **Save and reload resources** to save your choices and apply them. Check the result and an ordinary Lootr container in the world.
 
 Changing Artwork can change a container's textures without changing its shape. Default Models changes barrels; it does not replace chest geometry. Explicit Lootr resources supplied by your packs can take precedence. See [Models and Artwork combinations](https://github.com/inherent-design/lootr-styled/blob/main/docs/appearance.md) for the available choices.
 
@@ -64,7 +64,7 @@ For artists, **Export editable artwork** creates a numbered local copy of the ap
 
 **Save settings** only writes settings. To apply them, use **Save and reload resources**, or **Reload resources** after the desired choices have already been saved. Reloading does not save a dirty draft. Undo and Redo affect the draft.
 
-If a shape stays the same, check Models rather than Artwork. If a profile or Fresh rig is unavailable, read its retained reason and check the selected profile, enabled packs, and compatible optional dependencies. After a failed save or reload, keep the draft and inspect the result. If the write outcome is unknown, check the saved file before retrying. [Troubleshooting](https://github.com/inherent-design/lootr-styled/blob/main/docs/troubleshooting.md) covers unchanged appearances, unsupported rigs, malformed files, and recovery.
+If a shape stays the same, check Models rather than Artwork. If a profile or Fresh rig is unavailable, read the reported reason and check the selected profile, enabled packs, and compatible optional dependencies. After a failed save or reload, keep the draft and inspect the result. If the write outcome is unknown, check the saved file before retrying. [Troubleshooting](https://github.com/inherent-design/lootr-styled/blob/main/docs/troubleshooting.md) covers unchanged appearances, unsupported rigs, malformed files, and recovery.
 
 ## Support and credits
 

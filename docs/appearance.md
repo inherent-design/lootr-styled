@@ -13,17 +13,17 @@ For installation and a first visible result, start with the [README](../README.m
 
 Inherit resource packs retains the stable ID `lootr_styled:vanilla`. It does not disable your resource packs or guarantee bare vanilla graphics. Built-in Default is also different from the seeded empty local `default/` profile, which inherits resources until you author mappings.
 
-Explicit selected mappings and effective Lootr-specific overrides keep their declared precedence. Missing or refused Models and Artwork profiles fall back independently; their requested IDs are retained. Inspect resources and the profile's Details explain the observed resolution. Changing textures does not select geometry, and choosing a model does not select its artwork automatically.
+Explicit selected mappings and effective Lootr-specific overrides keep their declared precedence. Missing or refused Models and Artwork profiles fall back independently; their requested IDs are retained. Inspect resources and the profile's Details explain which resources were selected and why. Changing textures does not select geometry, and choosing a model does not select its artwork automatically.
 
 ## Compare without applying
 
 A shows the applied appearance captured during the last successful resource preparation. B shows the valid edited selection or the inspected profile being tried. They use the same subject and camera; changing a preview control does not change a live container. Models stays above Artwork. Wide windows put selections beside a vertical A/B pair; limited space stacks selections above previews. Profiles arranges its panes automatically. When their prepared appearance matches, B is hidden.
 
-A prepares on entry from available applied resources, independently of draft validity. B requires a valid complete draft or a supported inspected-profile audition. Editing a valid choice refreshes the comparison. Undo can return to a matching result and hide B again. **Prepare preview** remains available for an explicit retry; read a failed preparation's retained reason before retrying.
+A prepares on entry from available applied resources, even if the draft is invalid. B requires a valid complete draft or a supported profile being tried. Editing a valid choice refreshes the comparison. Undo can return to a matching result and hide B again. **Prepare preview** remains available for an explicit retry. If preparation fails, read the reported reason before trying again.
 
 ![A retains the current barrel; B shows the selected shape without saving](images/appearance-comparison.png)
 
-A preview is not an applied-state receipt. Save and reload resources, then check the real container. An invalid complete draft makes B unavailable while an independently admitted A remains visible. Unsupported or withdrawn applied resources can also make A unavailable. Read the retained reason; neither condition changes the settings draft or applied world appearance.
+A preview does not confirm what is applied in the world. Save and reload resources, then check the real container. An invalid complete draft makes B unavailable without hiding an available A. Unsupported or withdrawn applied resources can also make A unavailable. Read the reported reason; neither condition changes the settings draft or applied world appearance.
 
 To move the preview:
 
@@ -41,7 +41,7 @@ Fresh Animations + FA+Objects is the intended companion setup for Styled's visua
 
 **Auto** adapts supported effective Fresh Objects chest rigs when the compatible optional renderer and enabled resources are available. **Off** disables automatic adaptation. Explicit Lootr model overrides remain independently owned. Auto cannot force missing or unsupported content to work.
 
-Use EMF/ETF versions admitted for your game target, enable the Fresh Objects resource pack, and follow that pack's own requirements. Follow [dependency guidance](developers/dependencies.md#optional-resources-and-coupled-updates) for the tested stack. If a rig is unavailable, check installed modules, enabled packs, selected/effective sources, then the retained unsupported reason. A successful texture change does not prove that an animation rig loaded.
+Use EMF/ETF versions supported for your game target, enable the Fresh Objects resource pack, and follow that pack's own requirements. See [dependency guidance](developers/dependencies.md#optional-resources-and-coupled-updates) for the tested stack. If a rig is unavailable, check installed modules, enabled packs, selected/effective sources, and the reported reason. A successful texture change does not prove that an animation rig loaded.
 
 Older settings can contain `ON`. It followed the same automatic adaptation path and is read/imported as Auto; it is not another offered mode. Loading never rewrites the file. The native file representation and supported import envelopes are described in [Profiles](profiles.md#settings-file).
 
@@ -63,7 +63,7 @@ Looted appearance simulates Lootr's looted/unlooted material for a player or tea
 | Unlooted                  | ![Gold-trimmed barrel with its lid closed](images/barrel-unlooted-closed.png) | ![Gold-trimmed barrel with its lid open](images/barrel-unlooted-open.png) |
 | Looted                    | ![Gray-trimmed barrel with its lid closed](images/barrel-looted-closed.png)   | ![Gray-trimmed barrel with its lid open](images/barrel-looted-open.png)   |
 
-These retained NeoForge 26.3 captures show Default geometry and artwork in a static verification view. Their labels describe supplied preview states; they do not observe an inventory or demonstrate world lighting. The same looted appearance can accompany either physical pose.
+These NeoForge 26.3 captures show Default geometry and artwork in a static verification view. Their labels describe supplied preview states; they do not observe an inventory or demonstrate world lighting. The same looted appearance can accompany either physical pose.
 
 Play runs a preview-only opening and closing cycle; Pause holds its current pose. Both previews use the same clock. Setting a manual Lid position pauses playback. The isolated four-second reference cycle evaluates supported native transforms and admitted rig expressions without world or inventory state. Unsupported rig inputs have a retained reason. Animated textures use their first frame; texture-frame playback is not provided.
 

@@ -16,13 +16,13 @@ Start with the observed problem. Keep the edited settings while checking the res
 
 ## Invalid files and conflicts
 
-An unavailable settings document reports its failure. Repair the actual `config/lootr_styled/settings.json`, then use the offered Retry when available. Use the complete [native settings example](profiles.md#settings-file), not `{}` as a presumed repair. Keep the original file before making intentional repairs.
+If the settings document is unavailable, read its reported error. Keep a copy of `config/lootr_styled/settings.json` before repairing it, then use Retry when available. Use the complete [native settings example](profiles.md#settings-file); an empty `{}` does not repair a malformed document.
 
 If another program changed the saved source, review the conflict. Resolving a conflict updates the retained draft; it does not save automatically. Invalid raw input should stay available for correction. Missing, deliberately disabled, refused, and unobserved values are different states.
 
 ## A failed or uncertain operation
 
-“Settings saved; resource reload failed” means the confirmed save remains on disk. Fix the useful cause, then use an admitted retry for that saved revision without writing it again. If the file changed meanwhile, inspect that change first.
+“Settings saved; resource reload failed” means the confirmed save remains on disk. Address the reported cause, then use the available retry for that saved revision without writing it again. If the file changed meanwhile, inspect that change first.
 
 If a write may have succeeded, inspect the file and retained result before retrying. Cancellation is not evidence of rollback. Export failures can leave useful partial output; inspect the reported destination rather than deleting or overwriting it blindly. Opening a folder requests an OS action; it does not prove another application displayed it.
 

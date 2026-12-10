@@ -17,7 +17,7 @@ For the current editor and camera path:
 python3 tools/native_probe.py --target neoforge-1_21_1 --mode native --semantic-profiles --semantic-viewport
 ```
 
-Available target names are `fabric-1_21_1`, `neoforge-1_21_1`, `fabric-26_3`, and `neoforge-26_3`. The helper's `--help` lists switches. `prepare()` in [native_probe.py](../../tools/native_probe.py) owns accepted combinations and refuses incompatible modifiers before launch.
+Available target names are `fabric-1_21_1`, `neoforge-1_21_1`, `fabric-26_3`, and `neoforge-26_3`. The helper's `--help` lists switches. `prepare()` in [native_probe.py](../../tools/native_probe.py) defines accepted combinations and refuses incompatible modifiers before launch.
 
 `--mode native` omits the optional renderer. `fresh` and `off` cases use the pinned optional inputs in [verification/inputs.json](../../verification/inputs.json); `--fetch` downloads only missing verification inputs. `--scene` creates a disposable flat container world. These dependencies and worlds are never product contents.
 
@@ -42,7 +42,7 @@ Each row describes an observer's intended scope. Actual target and version cover
 | `--semantic-list`                | Native inline list selection, draft retention, and view re-entry                                                 |
 | `--unavailable-home`             | Malformed startup settings remain unavailable; unopened Home does no additional work and Done preserves the file |
 
-The viewport, layout, keyboard, cancellation, subject, and combined-journey cases require native semantic profiles and exclude local profiles. Viewport is a separate case, not a modifier for the layout/keyboard/subject matrix. The combined journey supplies those three modifiers itself. Completion-pair requires completion. Search, list, and completion use their own generated native fixtures; do not mix them with a personal profile. Consult preparation's actual refusal when composing a case rather than weakening its assertions.
+The viewport, layout, keyboard, cancellation, subject, and combined-journey cases require native semantic profiles and exclude local profiles. Viewport is a separate case, not a modifier for the layout/keyboard/subject matrix. The combined journey supplies those three modifiers itself. Completion-pair requires completion. Search, list, and completion use their own generated native fixtures; do not mix them with a personal profile. If preparation refuses a combination, read its reason rather than weakening the assertions.
 
 The separate controlled recovery extension in [UnavailableHomeProbe](../../verification/common/src/main/java/design/inherent/lootr_styled/verification/UnavailableHomeProbe.java) uses `.lootr-styled-recovery-check` in a prepared `native-unavailable` fixture. It retries malformed input, then explicitly repairs only the fixture file, opens one original editor, removes stale unavailable feedback, and closes normally. This is not the ordinary `--unavailable-home` contract: its result ends Ready and needs the recovery assertions, rather than the normal unavailable-state validator. Keep its inputs and reports separate; adding the marker is not a new supported CLI flag.
 
@@ -52,7 +52,7 @@ Navigation observers await the actual `REVEALED` attempt before inspecting or dr
 
 ## Focused rewrite checks
 
-The unreleased rewrite has focused cases that keep the original product owner and shared renderer. Use the same prepare/access/run procedure above. Their scopes differ from the older combined settings test.
+These focused rewrite cases keep the original product owner and shared renderer. Use the same prepare/access/run procedure above. They exercise different behavior from the older combined settings test.
 
 | Selection                            | Scope                                                                                                                                                  |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -68,7 +68,7 @@ For the changing-preview path, prepare `--mode native --motion-comparison` witho
 
 A verification-only `.lootr-styled-layout-review` marker extends the original motion fixture with wide, narrow, and returned window captures. It checks actual 75%-height viewports, settings/preview placement, vertical A/B order, unchanged requests and camera, and retained input focus/caret and widget ownership. This is an owned fixture extension, not a player setting or a separate renderer. Its explicit result and captures remain separate from the base motion validator.
 
-Installation and drawing are separate checks. A shared installed phase does not establish that both panes were visible or submitted a native draw. Retain the paired image, actual submitted phases, all root-draw receipts, and runtime class witnesses. Changing an original subject proposal can legitimately replace its stamped request; the old capability must retire rather than be relabeled for the new proposal.
+Installation and drawing are separate checks. A shared installed phase does not establish that both panes were visible or submitted a native draw. Retain the paired image, actual submitted phases, all root-draw receipts, and runtime class witnesses. A subject change can replace its stamped request; retire the old capability rather than relabeling it for the new proposal.
 
 The creator case uses a separate `-creator` fixture and the actual target-version chest texture path. Its barrel variant adds `-barrel` and changes only the copied model's surface binding and its new PNG. These edits simulate an artist's file changes; they do not automate an external painting application. World checks require separate cases. Never count a scoped pass as acceptance of an unrun combined test.
 
@@ -102,7 +102,7 @@ The helper stages runs under `verification/<target>/runs/`. Preparing a case res
 
 Retain `lootr-styled-probe-report.json`, `launcher.log`, images used for review, original input hashes, and actual `runtime-artifacts/` copies. Fabric 1.21.1 may load a Loom-remapped copy. Original archive identity, retained runtime bytes, selected class-resource witnesses, and transformed JVM code are distinct observations.
 
-Inspect typed completion and operation results as well as the overall pass flag. A handled mouse event does not prove the action entered. Pending feedback may be unobserved when a fast case completes; keep that absence distinct from a positive observation. Native controls and key/window events are invoked programmatically unless a case explicitly records OS input. These checks do not qualify physical typing or IME input.
+Inspect typed completion and operation results as well as the overall pass flag. A handled mouse event does not prove that the action began. A fast case may finish before pending feedback is observed; report that gap rather than counting it as a positive observation. Native controls and key/window events are invoked programmatically unless a case explicitly records OS input. These checks do not qualify physical typing or IME input.
 
 Modified-wheel checks must observe the modifier through the game's native key poll. Supplying a modifier bit to an unrelated callback, or receiving a successful OS command exit, does not establish that state. Any task-only OS input driver must target the admitted owned client, retain its actual modifier observations, and release held keys on success, failure, or interrupted access. Keep an input-driver failure separate from a product failure.
 

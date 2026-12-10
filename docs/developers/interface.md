@@ -1,12 +1,12 @@
 # Interface writing
 
-Write for the person using the control. Use familiar words, sentence case, complete sentences, and consistent captions. Say each fact once and keep technical detail available without making it the ordinary path. Avoid marketing, dramatic fragments, repeated caveats, and implementation-first labels.
+Write for the person using the control. Use familiar words, sentence case, complete sentences, and consistent captions. Explain each fact where it is needed, with technical detail available separately. Avoid marketing, dramatic fragments, repeated caveats, and implementation-first labels. Put authorship and source credits in attribution sections rather than repeating a brand in ordinary instructions.
 
 ## Actions and values
 
 Name actions for their effects: Save settings, Reload resources, Open profiles folder, and Export editable artwork. Save alone must not imply application. Defaults loads declared appearance defaults; Revert restores the editor's observed starting values. Explain a less obvious effect in a tooltip.
 
-Readable captions do not change data. Fresh Objects offers `AUTO` and `OFF`, with one caption declaration in editing and review. The explicitly selected domain migration reads legacy `ON` as `AUTO`; it is not a caption rename or an automatic file write. Invalid/unknown input stays visible and repairable. Request a shared presentation API rather than renaming enums, changing codecs, or reordering fields to obtain a label.
+Readable captions do not change data. Fresh Objects offers `AUTO` and `OFF`, with one caption declaration in editing and review. The value migration reads legacy `ON` as `AUTO`; changing that value is separate from renaming a caption and does not write the file automatically. Invalid/unknown input stays visible and repairable. Request a shared presentation API rather than renaming enums, changing codecs, or reordering fields to obtain a label.
 
 Selectors show a profile's optional `title`, falling back to its ID. Keep the exact ID in saved settings, tooltips, and Details. Built-in titles are Default and Inherit resource packs; custom profiles follow the same rule.
 
@@ -16,7 +16,7 @@ Use re:form's public layout declarations. Appearance groups Enabled/Fresh Object
 
 Keep field help to its purpose. Put source precedence, fallback rules, application detail, and adapter diagnostics in contextual information. Quiet setting facts and labeled alternatives describe the same observations; labels must not substitute for actual applicability, readiness, or running state.
 
-When wording changes geometry, check affected wrapping, narrow windows, text scale, keyboard focus, and narration. Preserve translation keys and arguments where meaning is unchanged, including plurals, units, sentinels, and fallback meanings. Use text alongside color/icons. [Verification](verification.md#semantic-integration-checks) records what actually ran rather than promising all-language accessibility.
+When wording changes layout, check affected wrapping, narrow windows, text scale, keyboard focus, and narration. Preserve translation keys and arguments where meaning is unchanged, including plurals, units, sentinels, and fallback meanings. Use text alongside color/icons. [Verification](verification.md#development-settings-interface) records the checks performed; it does not promise accessibility in every language.
 
 ## Selection and previews
 
@@ -26,7 +26,7 @@ Profiles browses the same catalogue with an explicit Models/Artwork audition rol
 
 Give the catalogue one heading and one explanation of trying versus staging. Do not repeat it above every action. The shared browser places list and preview beside each other when they fit, otherwise stacking them while retaining query, inspected ID, caret, and focus.
 
-A: Current appearance names the applied resource snapshot. B: Selected appearance names the edited choice or active audition and appears only when it differs. When valid inputs and space are available, prepare A automatically through the admitted owner lane. A saved file alone does not advance A.
+A: Current appearance names the applied resource snapshot. B: Selected appearance names the edited choice or active audition and appears only when it differs. When valid inputs and space are available, prepare A automatically through the original owner's guarded preparation path. A saved file alone does not update A.
 
 Container, Looted appearance, and physical pose are independent preview parameters. Offer Barrel open only for barrels, and Lid position only for chests. The lid slider has adjacent exact input; pointer steps must not narrow the accepted numeric domain. Accepted subject changes use the shared bounded automatic lane; camera gestures redraw without another scene preparation. Keep static-pose limits visible, including rigs without a movable lid. The viewport is keyboard reachable and has no separate Show preview action.
 
@@ -50,7 +50,7 @@ Routine success can be brief: Saved or Reloaded. Keep actionable errors beside t
 
 Field status distinguishes Unsaved changes from Saved; reload needed. The latter requires a captured valid saved revision that differs from the applied resource revision. A newly observed saved source that differs from the editor invalidates its quiet success; missing or invalid observations remain unconfirmed. These labels use cached owner observations, with no file reads during rendering.
 
-Inspect result opens the retained result without repeating its effect. Editing and review share field captions; raw IDs, revisions, backend status codes, and resource generations belong in Details unless needed to act. “No effective value was reported for this capture” describes missing evidence more clearly than “No qualified value details.” Disclosure changes presentation, not domain values or operation state.
+Inspect result opens the existing result without repeating the operation. Editing and review share field captions; raw IDs, revisions, backend status codes, and resource generations belong in Details unless needed to act. “No effective value was reported for this capture” describes a missing observation more clearly than “No qualified value details.” Expanding a disclosure changes presentation, not domain values or operation state.
 
 Use the same typed facts for controls, Details, commands, and logs. Keep diagnostic codes stable as human wording changes. Reports retain expected/observed state, cause, confirmed effects, and safe recovery where known. Keep final results independently of progress or an open view; a late result cannot replace newer edits.
 

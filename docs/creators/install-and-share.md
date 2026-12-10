@@ -7,13 +7,13 @@ A local editing folder and a selectable resource-pack profile use different iden
 | `config/lootr_styled/example_wood/profile.json`                                  | `lootr_styled_local:example_wood` |
 | `assets/example/lootr_styled/profiles/wood.json` inside an enabled resource pack | `example:wood`                    |
 
-Reload resources to discover a profile, then explicitly select it for Models or Artwork and save/apply. Installing or enabling resources does not make that selection for you. Keep the built-in `lootr_styled` and local `lootr_styled_local` namespaces reserved.
+Reload resources to discover a profile, select it for Models or Artwork, then use Save and reload resources to apply it. Installing or enabling resources does not select the profile for you. The built-in `lootr_styled` and local `lootr_styled_local` namespaces are reserved.
 
 ## Move a local editing copy
 
 Move the whole copied folder, including `profile.json`, assets, and provenance. Use a new local slug instead of overwriting another profile. The receiving game version must support the mapped target paths and geometry; renaming a folder does not convert an older target's model/texture layout.
 
-An editable export deliberately contains captured native resource paths. It is not a complete resource-pack archive. Review all source terms before distributing copied assets, even when export succeeded.
+An editable export contains the native resource paths captured during export. It is not a complete resource-pack archive. Review all source terms before distributing copied assets, even when export succeeded.
 
 ## Author a selectable resource pack
 
@@ -31,7 +31,7 @@ The following is only a **1.21.1 descriptor fragment**, not a runnable pack. It 
 }
 ```
 
-For 26.3, the corresponding ordinary target is `lootr:textures/entity/chest/normal.png`; changing that path alone does not establish cross-version pack compatibility. Supply every declared source, preserve intended looted/trapped variants, and test on the actual target.
+For 26.3, the corresponding ordinary target is `lootr:textures/entity/chest/normal.png`; changing that path alone does not make a pack compatible with both versions. Supply every declared source, preserve intended looted/trapped variants, and test on the actual target.
 
 Avoid unconditional `assets/lootr/...` overrides when the appearance is meant to be selectable. Test that enabling the pack while its profile is unselected leaves Lootr unchanged. Then select the profile and verify its result in a clean matching setup without your local editing folder.
 

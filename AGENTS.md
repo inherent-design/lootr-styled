@@ -1,8 +1,8 @@
 # Lootr: Styled
 
-Own focused changes end to end and preserve unrelated work. Use Lootr: Styled as the display name, `lootr-styled` for the repository/artifact, `lootr_styled` for mod/resource IDs, and `design.inherent.lootr_styled` for Java packages. Code is Apache-2.0; artwork and rigs retain separate terms under [NOTICE](NOTICE).
+Complete focused changes end to end and preserve unrelated work. Use Lootr: Styled as the display name, `lootr-styled` for the repository/artifact, `lootr_styled` for mod/resource IDs, and `design.inherent.lootr_styled` for Java packages. Code is Apache-2.0; artwork and rigs retain separate terms under [NOTICE](NOTICE).
 
-Start with [Development](docs/developers/development.md) and the affected contract in the [README index](README.md#further-reading-and-participation). Keep one authoritative owner per contract. Inspect the actual source, metadata, and current state before correcting claims or removing a dependency.
+Start with [Development](docs/developers/development.md) and the relevant guide in the [README index](README.md#further-reading-and-participation). Maintain one authoritative source for each contract. Inspect the actual source, metadata, and current state before correcting claims or removing a dependency.
 
 ## Product boundaries
 
@@ -28,7 +28,7 @@ Follow [Runtime admission](docs/developers/runtime-admission.md) and [Dependenci
 
 re:form is mandatory. Optional fallback must be coherent before effects and cannot hide linkage, injection, VM/resource, persistence, or uncertain-publication failures. Preserve requested/saved choices rather than writing Off to manufacture success. An apparently unused direct API can remain an upstream runtime prerequisite.
 
-Keep `mod-workflows.json` as the shared CI/tooling owner and `gradle/minecraft-targets.json` as the target owner. Upgrade the full tooling SHA explicitly, regenerate wrappers, and retain product-specific verification. Provider delivery promotes existing published GitHub files; it does not change project-page visibility. Preserve intentionally unlisted pages and keep draft preparation separate from publication authority.
+Keep shared CI/tooling configuration in `mod-workflows.json` and target definitions in `gradle/minecraft-targets.json`. Upgrade the full tooling SHA explicitly, regenerate wrappers, and retain product-specific verification. Provider delivery promotes existing published GitHub files; it does not change project-page settings. Keep draft preparation separate from publication authority.
 
 Run meaningful checks for changed boundaries. Java parsing, formal models, artifact inventories, native behavior, visual review, and installed-pack evidence are separate. Do not weaken assertions or infer rendering from four-target compilation. Read `bend guide` before editing Bend; no proof runtime/JVM bridge is shipped. [Native checks](docs/developers/native-checks.md) and [Verification](docs/developers/verification.md) own procedures and results.
 
@@ -36,7 +36,7 @@ Run meaningful checks for changed boundaries. Java parsing, formal models, artif
 
 Keep the main checkout at `~/production/mc/lootr-styled/main`. When a task needs another branch and worktree, place its checkout beside `main` under `~/production/mc/lootr-styled/`, using a descriptive task name. Do not scatter worktrees across other directories; preserve unrelated work and verify completion before pruning finished branches or checkouts.
 
-Write concise, factual, unwrapped Markdown and use the repository formatter. Keep live guidance current and historical evidence attributable; preserve useful public links. Fold completed review findings into their owning guides rather than retaining duplicate manuals or backlogs. Keep private IDs, machine paths, accounts, and personal checkpoints out of tracked docs. Use Moment for the adopted personal intent and one continuation.
+Write concise, factual, unwrapped Markdown and use the repository formatter. Use complete sentences, direct actions, and neutral explanations; reserve authorship and brand references for credits where relevant. Keep live guidance current and historical evidence attributable, and preserve useful public links. Put lasting review findings in the relevant guides; keep temporary run status and personal checkpoints out of maintained procedures. Avoid duplicate manuals or backlogs. Keep private IDs, machine paths, and accounts out of tracked docs. Use Moment for the adopted personal intent and one continuation.
 
 Retain useful commands, exact inputs, failures, results, and limits before removing owned disposable runs. Preserve authored inputs, shared fixtures, Git metadata, worlds, and recovery evidence. Follow conventional commits with proportionate bodies; no mandatory narrative or test-count target applies.
 

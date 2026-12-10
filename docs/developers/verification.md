@@ -1,6 +1,6 @@
 # Verification
 
-This page records tested scope and its limits. [Development](development.md) and [Native checks](native-checks.md) own the procedures; [Publishing](publishing.md) owns release gates. Compilation, a native callback, a viewed image, and a public download establish different things.
+This page records what was tested and the limits of those checks. [Development](development.md) and [Native checks](native-checks.md) describe the procedures; [Publishing](publishing.md) lists the release requirements. Compilation, a native callback, a viewed image, and a public download establish different things.
 
 ## Current qualification
 
@@ -23,7 +23,7 @@ The original NeoForge 1.21.1 Fresh Objects journey runs on the public provider a
 | Hide and reopen             | Hiding drains all six counters. Reopening retains the editor, subject, and camera while obtaining a fresh port; the old port refuses use.                                                                                                                              | Additional actual public-provider NeoForge 1.21.1 journey                                                                       |
 | Editable artwork            | Export preserves earlier copies. A real copied PNG edit is discovered and auditioned without changing the saved file; explicit selection/save/reload consumes the exact saved revision. A then shows the edit, matching B disappears, and closure drains all counters. | Actual public-provider NeoForge 1.21.1 journey; the PNG edit simulates an editor, rather than operating an external application |
 
-The current creator captures illustrate [the guide](../creators/first-profile.md). Retained earlier creator checks separately cover barrel model bindings, applied world appearance, and fresh-JVM persistence. They are not new executions of the entire creator matrix on the public provider.
+The current creator captures illustrate [the guide](../creators/first-profile.md). Earlier creator checks separately cover barrel model bindings, applied world appearance, and persistence after restarting the JVM. Those earlier results do not mean the entire creator matrix was rerun on the public provider.
 
 ### Retained integration coverage
 
@@ -37,7 +37,7 @@ The original focused-scroll negative showed retained field focus resetting the p
 
 A separate interrupted-entry negative showed a mounted preview remaining inactive after input repair. A producer-controlled native comparison injects one initial pre-admission refusal: the old provider admits zero requests, while the corrected provider admits exactly one on the same view and accepted input stamp. Its remaining 189 checks and 40 grouped phases pass. This is controlled fault injection, not a naturally timed reproduction in every consumer run.
 
-Creator-observer failures remain retained separately. Obsolete single-comparison assumptions and an observer that followed Profiles but missed the subsequent Appearance composition caused incomplete observations. Correcting those excluded observers leaves shipping products unchanged. Wrapper success alone was never counted as a passing scene.
+Creator-observer failures are recorded separately. Obsolete single-comparison assumptions and an observer that followed Profiles but missed the subsequent Appearance composition caused incomplete observations. Those observer corrections did not change the shipped product. A successful wrapper exit alone was not counted as a passing scene.
 
 ## Artwork, state, and world reference
 

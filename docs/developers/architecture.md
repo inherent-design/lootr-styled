@@ -1,6 +1,6 @@
 # Architecture
 
-Lootr: Styled contributes client presentation to Lootr. Lootr retains registrations, loot, sounds, per-player opened state, and native materials; Minecraft retains container gameplay. No server style protocol or second settings backend is introduced.
+Lootr: Styled changes how Lootr containers look on the client. Lootr continues to manage registrations, loot, sounds, per-player opened state, and native materials; Minecraft handles container gameplay. Styled adds no server style protocol or second settings backend.
 
 ## Modules and ownership
 
@@ -21,7 +21,7 @@ One compiler prepares a complete immutable generation from settings, config/reso
 
 The core resource envelope copies owned bytes in deterministic identity order and opens independent streams. It retains no live source handles, models, or sprites. The reload adapter appends one owned generation after a borrowed lower-stack view. Generation and close checks refuse stale suppliers; closing the generated layer never closes borrowed packs.
 
-Namespace discovery prepares the immutable generation once before native listeners consume it. The reload hook admits client resources only, leaving integrated-server data inputs unchanged. [Profiles](../profiles.md#resource-limits) owns compilation bounds; [Barrel rendering](barrels.md) owns generated geometry, UVs, lighting, culling, and caches.
+Namespace discovery prepares the immutable generation once before native listeners consume it. The reload hook admits client resources only, leaving integrated-server data inputs unchanged. [Profiles](../profiles.md#resource-limits) defines compilation bounds; [Barrel rendering](barrels.md) describes generated geometry, UVs, lighting, culling, and caches.
 
 ## Editing and application
 
@@ -29,7 +29,7 @@ re:form owns the workspace, retained editing, conflicts, references, commands, a
 
 The profile task borrows the same generation-bound catalogue used by Models/Artwork, with separate guarded actions for each field. Inspection never stages a value. Explicit preparation captures the complete draft or attributed read-only audition; an inspected profile cannot silently replace a draft selection. The original subject controls keep looted material independent of physical-open state and the continuous lid position.
 
-Known-owner review/results and Document actions compose inside the original workflow window. One staged file owner reads/writes format 1 settings. Discovery, profile compilation, and export remain Styled operations. Profile initialization never writes settings. Ordinary rendering/search reads cached immutable metadata, not files or resource analysis.
+Review, results, and Document actions stay inside the original workflow window and use the same editor. One staged file owner reads and writes format 1 settings. Styled handles discovery, profile compilation, and export. Profile initialization never writes settings. Ordinary rendering and search read cached immutable metadata without file IO or resource analysis.
 
 Reload captures the same store on a bounded worker. Publication binds the consumed file revision to its generated-pack identity. Save and reload resources retains persistence separately, waits for reload, then verifies the active generation and current source. A native future returning without the matching generation cannot establish application. Failure/cancellation does not erase a confirmed save; closing an editor/client retires operation authority without rolling back completed effects.
 
@@ -78,4 +78,4 @@ Typed compiler results accompany both installed generations and isolated capture
 
 Preview diagnostics preserve the complete bounded message set in ordered groups that fit shared count/text limits. Diagnostics and metadata use the same final output budget. Grouping cannot drop messages or turn refusal into success.
 
-[Verification](verification.md) separates model proofs, Java conformance, native execution, and visual evidence. The formal layer checks explicit models; it neither runs in Minecraft nor proves their Java translation or rendering behavior.
+[Verification](verification.md) records model proofs, Java conformance, native execution, and visual evidence separately. The formal layer checks explicit models; it does not run in Minecraft or prove their Java translation or rendering behavior.
