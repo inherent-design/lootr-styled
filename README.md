@@ -14,6 +14,14 @@ Styled's intended companion setup is **Fresh Animations + FA+Objects**. Both are
 
 Install matching **game and loader** builds of Lootr, [re:form](https://github.com/inherent-design/reform/releases), and [Lootr: Styled](https://github.com/inherent-design/lootr-styled/releases). Choose the installable JAR, not a `-sources.jar`. Follow Lootr's own dependency instructions.
 
+| Component                                                     | Required? | Purpose and setup                                                                                                         |
+| ------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Lootr                                                         | Yes       | Supplies the containers and loot behavior. Follow its own dependency requirements.                                        |
+| re:form                                                       | Yes       | Supplies the settings interface; use stable `>=0.8.0 <0.9.0`.                                                             |
+| Fresh Animations                                              | Optional  | Part of the intended companion setup. Use compatible EMF/ETF versions and enable the pack.                                |
+| FA+Objects                                                    | Optional  | Adds the supported object rigs. Install and enable it alongside Fresh Animations, following the extension's requirements. |
+| Entity Model Features (EMF) and Entity Texture Features (ETF) | Optional  | Required for the Fresh Animations + FA+Objects integration; use matching game/loader builds supported by the packs.       |
+
 | Minecraft | Loader               | Java | Additional client requirements                                                |
 | --------- | -------------------- | ---- | ----------------------------------------------------------------------------- |
 | 1.21.1    | Fabric 0.20.1+       | 21   | Matching Fabric API; Lootr's selected Fabric build also requires Cloth Config |
