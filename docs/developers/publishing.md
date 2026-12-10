@@ -54,6 +54,22 @@ Use actual project imagery and preserve human/third-party provenance. Check perm
 
 No provider project/account, upload, or publication follows automatically from completing the documentation or GitHub release.
 
+### Logo and header assets
+
+Keep a **1024×1024 square logo master** and a **2048×512 horizontal header master**, then export the smaller files below. These master sizes and export dimensions are project recommendations, not platform requirements. Preserve the editable originals and applicable artwork credits. PNG supports transparent backgrounds; check the result against both light and dark surfaces, and keep the icon recognizable at small menu sizes.
+
+| Destination              | Recommended export           | Published requirements and limits                                                                                                                                                                                                                                                                                                        |
+| ------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Modrinth project icon    | 512×512 PNG, at most 256 KiB | The [platform changelog](https://modrinth.com/news/changelog/web/1790155862) raises the upload limit to 512 KiB, while the [API reference](https://docs.modrinth.com/api/operations/changeprojecticon/) still specifies 256 KiB. The smaller export budget accommodates both. Neither source specifies pixel minimum/maximum dimensions. |
+| CurseForge project logo  | 400×400 PNG                  | The [submission guide](https://support.curseforge.com/support/solutions/articles/9000199552-overview-of-the-project-submission-page) specifies a square PNG of at least 400×400; larger images are downscaled. It does not specify a maximum pixel dimension or file size.                                                               |
+| Fabric / Mod Menu icon   | 256×256 PNG                  | The [Fabric specification](https://docs.fabricmc.net/develop/loader/fabric-mod-json#icon) requires a square PNG and recommends power-of-two dimensions. It mentions 128×128 as common, not mandatory, and gives no fixed pixel minimum/maximum.                                                                                          |
+| NeoForge 26.3+ list icon | 256×256 PNG                  | The [new mod-list fields](https://github.com/neoforged/Documentation/issues/372) use `iconFile`, displayed at 24×24 GUI pixels. That display size is not a required source size; the linked documentation gives no source pixel minimum/maximum.                                                                                         |
+| NeoForge 26.3+ header    | 512×128 PNG                  | `bannerFile` is recommended to be rectangular and is displayed with a height constrained to 50 GUI pixels. Source pixel bounds and a required aspect ratio are not specified; 4:1 is our export choice.                                                                                                                                  |
+
+NeoForge 1.21.1 uses the older [`logoFile` field](https://docs.neoforged.net/docs/1.21.1/gettingstarted/modfiles/) rather than the separate modern icon/banner fields. Check the chosen image in that menu as well. On modern NeoForge, `logoFile` is deprecated and falls back to the banner; use `iconFile` and `bannerFile` for their respective roles.
+
+Recheck the linked host requirements before onboarding or replacing an asset; an unspecified limit does not imply unlimited uploads. Review actual menu scaling and provider crops before accepting an export.
+
 ## Pack integration
 
 Pack maintainers select one coherent public runtime tuple, preserve existing settings/worlds and independent resource owners, and verify effective resource order in their selected installed context. Remove only duplicate Lootr-specific contributions; do not discard pack-owned vanilla composition, Atlas, or relighting tools as part of this addon release.
