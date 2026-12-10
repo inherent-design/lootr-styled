@@ -2,13 +2,13 @@
 
 Own focused changes end to end and preserve unrelated work. Use Lootr: Styled as the display name, `lootr-styled` for the repository/artifact, `lootr_styled` for mod/resource IDs, and `design.inherent.lootr_styled` for Java packages. Code is Apache-2.0; artwork and rigs retain separate terms under [NOTICE](NOTICE).
 
-Start with [Development](docs/development.md) and the affected contract in the [README index](README.md#further-reading-and-participation). Keep one authoritative owner per contract. Inspect the actual source, metadata, and current state before correcting claims or removing a dependency.
+Start with [Development](docs/developers/development.md) and the affected contract in the [README index](README.md#further-reading-and-participation). Keep one authoritative owner per contract. Inspect the actual source, metadata, and current state before correcting claims or removing a dependency.
 
 ## Product boundaries
 
 Keep loader-independent policy/profile/geometry code in `core/`, shared client services in `minecraft-common/`, version integration in `minecraft-1_21_1/` and `minecraft-26_3/`, and thin Fabric/NeoForge entries. Target only those two game versions on both loaders. Preserve Lootr IDs, native gameplay, per-player material state, and normal lid motion.
 
-Adapt supported effective vanilla models/rigs before explicit Lootr-specific profile overrides. Publish no vanilla model override, and bundle no replacement chest geometry. Models, Artwork, and Auto/Off adaptation remain independent. Default supplies the selected barrel geometry/artwork; Inherit resource packs retains installed resources, and explicit Lootr pack overrides keep precedence. Follow [Profiles](docs/profiles.md), [Architecture](docs/architecture.md), and [Barrel rendering](docs/barrels.md) for exact contracts and budgets.
+Adapt supported effective vanilla models/rigs before explicit Lootr-specific profile overrides. Publish no vanilla model override, and bundle no replacement chest geometry. Models, Artwork, and Auto/Off adaptation remain independent. Default supplies the selected barrel geometry/artwork; Inherit resource packs retains installed resources, and explicit Lootr pack overrides keep precedence. Follow [Profiles](docs/profiles.md), [Architecture](docs/developers/architecture.md), and [Barrel rendering](docs/developers/barrels.md) for exact contracts and budgets.
 
 Do not introduce a server style protocol, remote resource fetching, executable profile metadata, or gameplay authority. Preserve foreign namespaces and independently owned pack resources. Do not copy restricted artwork, donor rigs, upstream binaries, or decompiled implementations into the product. Accepted artwork needs provenance and applicable permission. Keep pending preview inputs out of public/base/source artifacts and public history; retain provenance without claiming a clean-room process.
 
@@ -20,17 +20,17 @@ Preserve requested IDs, inactive choices, invalid raw values, and declared fallb
 
 Match controls to the complete domain, precision, units, ranges, and sentinels. Do not narrow valid input to fit a layout or silently clamp/truncate it. Attribute coupled failures through structured primary/related fields. Friendly titles cannot change IDs, enum values, codecs, or field order. Request a shared presentation API for a real gap rather than changing serialization or adding a private renderer.
 
-Follow [Interface writing](docs/interface.md): effect-named actions, consistent captions, quiet routine facts, retained actionable errors, preserved drafts/focus, and text alongside visual cues. Keep typed diagnostic codes and machine output stable. An uncertain write requires inspection before retry; cancellation is not rollback or proof that work stopped. An OS-open receipt does not prove another application displayed anything.
+Follow [Interface writing](docs/developers/interface.md): effect-named actions, consistent captions, quiet routine facts, retained actionable errors, preserved drafts/focus, and text alongside visual cues. Keep typed diagnostic codes and machine output stable. An uncertain write requires inspection before retry; cancellation is not rollback or proof that work stopped. An OS-open receipt does not prove another application displayed anything.
 
 ## Dependencies and checks
 
-Follow [Runtime admission](docs/runtime-admission.md) and [Dependencies](docs/dependencies.md). Exact build hashes, bounded stable admission/qualifiers, and installed pack selections remain separate. Change the manifest, four loader declarations, early guard, tests, and relevant guidance coherently. Future admitted patches remain attempted until tested; never admit an unknown suffix or sibling development build by inference.
+Follow [Runtime admission](docs/developers/runtime-admission.md) and [Dependencies](docs/developers/dependencies.md). Exact build hashes, bounded stable admission/qualifiers, and installed pack selections remain separate. Change the manifest, four loader declarations, early guard, tests, and relevant guidance coherently. Future admitted patches remain attempted until tested; never admit an unknown suffix or sibling development build by inference.
 
 re:form is mandatory. Optional fallback must be coherent before effects and cannot hide linkage, injection, VM/resource, persistence, or uncertain-publication failures. Preserve requested/saved choices rather than writing Off to manufacture success. An apparently unused direct API can remain an upstream runtime prerequisite.
 
 Keep `mod-workflows.json` as the shared CI/tooling owner and `gradle/minecraft-targets.json` as the target owner. Upgrade the full tooling SHA explicitly, regenerate wrappers, and retain product-specific verification. Draft releases and disabled provider delivery stay separate from publication authority.
 
-Run meaningful checks for changed boundaries. Java parsing, formal models, artifact inventories, native behavior, visual review, and installed-pack evidence are separate. Do not weaken assertions or infer rendering from four-target compilation. Read `bend guide` before editing Bend; no proof runtime/JVM bridge is shipped. [Native checks](docs/native-checks.md) and [Verification](docs/verification.md) own procedures and results.
+Run meaningful checks for changed boundaries. Java parsing, formal models, artifact inventories, native behavior, visual review, and installed-pack evidence are separate. Do not weaken assertions or infer rendering from four-target compilation. Read `bend guide` before editing Bend; no proof runtime/JVM bridge is shipped. [Native checks](docs/developers/native-checks.md) and [Verification](docs/developers/verification.md) own procedures and results.
 
 ## Documentation and operations
 

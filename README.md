@@ -6,6 +6,8 @@ Default artwork in a staged, shader-lit scene.
 
 Choose shapes and textures for [Lootr](https://modrinth.com/mod/lootr) chests and barrels, or make your own artwork profile. Styled is a client-side addon developed under inherent.design. Lootr continues to own the loot and each player's looted state.
 
+Styled's intended companion setup is **Fresh Animations + FA+Objects**. Both are optional; Styled also works without them.
+
 **Models** and **Artwork** are independent. Bundled Default supplies barrel geometry and chest/barrel artwork; it does not replace chest geometry. You can also inherit supported resources from installed packs, including supported Fresh Objects rigs.
 
 ## Install
@@ -19,9 +21,9 @@ Install matching **game and loader** builds of Lootr, [re:form](https://github.c
 | 26.3      | Fabric 0.20.1+       | 25   | Matching Fabric API                                                           |
 | 26.3      | NeoForge 26.3.0.115+ | 25   | Matching NeoForge mods                                                        |
 
-Styled belongs on the **client**, including when you join a server. It supplies no server gameplay changes. It requires stable re:form `>=0.8.0 <0.9.0`; development builds and release candidates are refused. Admission permits a compatible update to be attempted, not a claim that every later patch was tested. See [runtime compatibility](docs/runtime-admission.md) for diagnosis and exact policy ownership.
+Styled belongs on the **client**, including when you join a server. It supplies no server gameplay changes. It requires stable re:form `>=0.8.0 <0.9.0`; development builds and release candidates are refused. Admission permits a compatible update to be attempted, not a claim that every later patch was tested. See [runtime compatibility](docs/developers/runtime-admission.md) for diagnosis and exact policy ownership.
 
-EMF, ETF, and Fresh Objects are optional. Use compatible releases and enable the resource pack when using that integration; installing a pack file alone does not enable it. [Appearance options](docs/players/appearance.md) explains adaptation and fallback.
+For Fresh Animations + FA+Objects, follow the packs' EMF/ETF requirements, use compatible releases, and enable the resource packs; installing a pack file alone does not enable it. These integrations are optional. [Appearance options](docs/appearance.md) explains adaptation and fallback.
 
 ## Choose and preview an appearance
 
@@ -42,7 +44,7 @@ Use these controls over the preview:
 - Hold Shift and drag to pan.
 - Hold Shift and scroll to zoom.
 
-Ordinary scrolling scrolls the surrounding page without zooming the preview. The list below the preview includes keyboard alternatives, Frame subject, Reset view, and Escape cancellation. Container, Looted appearance, Barrel open, and Lid position are preview parameters, not observations of a live inventory. For chests, Play runs an opening and closing cycle; Pause holds the pose. Supported rig expressions use isolated preview inputs, and animated textures use their first frame. Preview lighting differs from the world. [Appearance choices](docs/players/appearance.md#loot-appearance-and-physical-pose) explains the state controls and playback limits.
+Ordinary scrolling scrolls the surrounding page without zooming the preview. The list below the preview includes keyboard alternatives, Frame subject, Reset view, and Escape cancellation. Container, Looted appearance, Barrel open, and Lid position are preview parameters, not observations of a live inventory. For chests, Play runs an opening and closing cycle; Pause holds the pose. Supported rig expressions use isolated preview inputs, and animated textures use their first frame. Preview lighting differs from the world. [Appearance choices](docs/appearance.md#loot-appearance-and-physical-pose) explains the state controls and playback limits.
 
 ## Apply and check the result
 
@@ -60,7 +62,7 @@ Use **Save and reload resources** to persist your choices and apply them. Check 
 | A profile or Fresh rig is unavailable        | Read its retained reason. Check the selected ID, enabled packs, and compatible optional dependencies. Explicit Lootr resources can take precedence. |
 | Save or reload failed                        | Keep the draft and inspect the result. If a write outcome is unknown, check the saved file before retrying.                                         |
 
-An unsaved change can be undone. Applying another appearance requires explicit selection and application again. [Troubleshooting](docs/players/troubleshooting.md) covers malformed files, conflicts, unsupported rigs, and uncertain outcomes.
+An unsaved change can be undone. Applying another appearance requires explicit selection and application again. [Troubleshooting](docs/troubleshooting.md) covers malformed files, conflicts, unsupported rigs, and uncertain outcomes.
 
 ## Make your own artwork
 
@@ -68,15 +70,25 @@ An unsaved change can be undone. Applying another appearance requires explicit s
 
 ## Further reading and participation
 
-| Guide                                                                         | Purpose                                                     |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| [Appearance](docs/players/appearance.md)                                      | Models/Artwork combinations, adaptation, and state meanings |
-| [Profiles reference](docs/profiles.md)                                        | Formats, precedence, resource limits, and export contracts  |
-| [Development](docs/development.md)                                            | Setup, builds, checks, and disposable fixtures              |
-| [Architecture](docs/architecture.md) and [barrel rendering](docs/barrels.md)  | Resource ownership, geometry, lighting, and budgets         |
-| [Interface writing](docs/interface.md)                                        | Consistent actions, feedback, and retained drafts           |
-| [Dependencies](docs/dependencies.md) and [verification](docs/verification.md) | Engineering inputs, tested combinations, and limits         |
-| [Publishing](docs/publishing.md)                                              | Release preparation and verification                        |
+### Player and artist guides
+
+| Guide                                                             | Purpose                                                         |
+| ----------------------------------------------------------------- | --------------------------------------------------------------- |
+| [Appearance](docs/appearance.md)                                  | Models/Artwork combinations, adaptation, and state meanings     |
+| [Troubleshooting](docs/troubleshooting.md)                        | Startup, unchanged appearances, failed operations, and recovery |
+| [Make an editable artwork copy](docs/creators/first-profile.md)   | Export, edit, preview, and apply your own textures              |
+| [Install and share a profile](docs/creators/install-and-share.md) | Local profiles, resource packs, and redistribution              |
+| [Profiles reference](docs/profiles.md)                            | Formats, precedence, resource limits, and export contracts      |
+
+### Developer reference
+
+| Guide                                                                                               | Purpose                                             |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| [Development](docs/developers/development.md)                                                       | Setup, builds, checks, and disposable fixtures      |
+| [Architecture](docs/developers/architecture.md) and [barrel rendering](docs/developers/barrels.md)  | Resource ownership, geometry, lighting, and budgets |
+| [Interface writing](docs/developers/interface.md)                                                   | Consistent actions, feedback, and retained drafts   |
+| [Dependencies](docs/developers/dependencies.md) and [verification](docs/developers/verification.md) | Engineering inputs, tested combinations, and limits |
+| [Publishing](docs/developers/publishing.md)                                                         | Release preparation and verification                |
 
 Report bugs and feature requests through [GitHub issues](https://github.com/inherent-design/lootr-styled/issues). See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) for changes and private vulnerability reports.
 

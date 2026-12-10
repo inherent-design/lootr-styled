@@ -4,7 +4,7 @@ This page records tested scope and its limits. [Development](development.md) and
 
 ## Current qualification
 
-The 0.5 update uses public re:form 0.8.0 with stable runtime admission `[0.8.0,0.9.0)` and no private exceptions. The exact four provider hashes live in [gradle/reform.json](../gradle/reform.json). Admission allows an update attempt; it does not qualify every future patch.
+The 0.5 update uses public re:form 0.8.0 with stable runtime admission `[0.8.0,0.9.0)` and no private exceptions. The exact four provider hashes live in [gradle/reform.json](../../gradle/reform.json). Admission allows an update attempt; it does not qualify every future patch.
 
 Stable `0.5.0` retains every shipping class from the frozen implementation candidate `0.5.0-dev.30`. Local checks pass 1,130 Java tests, 138 repository-tool tests, and all four packaged observer compilations. Sixteen anonymous provider downloads, both checksum sets, and archive CRCs match. Eight distribution JARs reproduce byte for byte from a clean source copy without copied build outputs or a build cache. Configured dependency and source-secret checks report no blocking findings.
 
@@ -23,7 +23,7 @@ The original NeoForge 1.21.1 Fresh Objects journey runs on the public provider a
 | Hide and reopen             | Hiding drains all six counters. Reopening retains the editor, subject, and camera while obtaining a fresh port; the old port refuses use.                                                                                                                              | Additional actual public-provider NeoForge 1.21.1 journey                                                                       |
 | Editable artwork            | Export preserves earlier copies. A real copied PNG edit is discovered and auditioned without changing the saved file; explicit selection/save/reload consumes the exact saved revision. A then shows the edit, matching B disappears, and closure drains all counters. | Actual public-provider NeoForge 1.21.1 journey; the PNG edit simulates an editor, rather than operating an external application |
 
-The current creator captures illustrate [the guide](creators/first-profile.md). Retained earlier creator checks separately cover barrel model bindings, applied world appearance, and fresh-JVM persistence. They are not new executions of the entire creator matrix on the public provider.
+The current creator captures illustrate [the guide](../creators/first-profile.md). Retained earlier creator checks separately cover barrel model bindings, applied world appearance, and fresh-JVM persistence. They are not new executions of the entire creator matrix on the public provider.
 
 ### Retained integration coverage
 
@@ -41,17 +41,17 @@ Creator-observer failures remain retained separately. Obsolete single-comparison
 
 ## Artwork, state, and world reference
 
-The retained static grid covers ordinary chest, trapped chest, and barrel, each with looted/unlooted appearance and closed/open pose. Its six texture inputs still match the assessed artwork. [Appearance choices](players/appearance.md#loot-appearance-and-physical-pose) labels the two independent state axes and includes the four barrel originals.
+The retained static grid covers ordinary chest, trapped chest, and barrel, each with looted/unlooted appearance and closed/open pose. Its six texture inputs still match the assessed artwork. [Appearance choices](../appearance.md#loot-appearance-and-physical-pose) labels the two independent state axes and includes the four barrel originals.
 
 Existing gold/gray trim is not a guaranteed non-color cue. The small trapped-chest mark can be difficult to distinguish from some angles. Low-light, shader, reduced-color-discrimination, and small-preview recognition are not certified. Text controls and narration identify simulated state; they do not prove accessible artwork. New pattern assets and layer tint controls remain separate work.
 
-An additional public-provider NeoForge 1.21.1 world case records 120 client lid observations across ordinary and trapped Lootr chests, with actual renderer/EMF wrappers and closed, intermediate, and open poses in each direction. Twenty-five captures include six closing-motion references. The [world originals](players/appearance.md#loot-appearance-and-physical-pose) show the hinge comparison under daylight without shaders. They do not establish identical preview timing, lighting, camera, or pixels.
+An additional public-provider NeoForge 1.21.1 world case records 120 client lid observations across ordinary and trapped Lootr chests, with actual renderer/EMF wrappers and closed, intermediate, and open poses in each direction. Twenty-five captures include six closing-motion references. The [world originals](../appearance.md#loot-appearance-and-physical-pose) show the hinge comparison under daylight without shaders. They do not establish identical preview timing, lighting, camera, or pixels.
 
 Animated textures use their first frame. Unsupported world/entity-dependent rig inputs retain a reason. Other loaders, arbitrary rigs, shader combinations, live inventory contents, and texture-frame animation are outside that reference case.
 
 ## Formal and security scope
 
-[Model laws](../proofs/LAWS.bend) and [Bend proofs](../proofs/PROOF.bend) cover explicit policy/publication models. [Lean bounds](../proofs/Bounds.lean) cover subtraction-first admission and stale publication. Thirty-two compiled vectors exercise the Java compiler with deliberately broken controls. These are not proofs of the complete renderer, filesystem, or mod installation.
+[Model laws](../../proofs/LAWS.bend) and [Bend proofs](../../proofs/PROOF.bend) cover explicit policy/publication models. [Lean bounds](../../proofs/Bounds.lean) cover subtraction-first admission and stale publication. Thirty-two compiled vectors exercise the Java compiler with deliberately broken controls. These are not proofs of the complete renderer, filesystem, or mod installation.
 
 Trivy checks the resolved core/test inventory and source secrets under Styled's HIGH/CRITICAL policy and empty exception list. The pinned shared workflows retain that policy. This excludes many game, loader, mod, and resource dependencies; it is not whole-installation security certification.
 

@@ -1,12 +1,12 @@
 # Development
 
-Build from the repository root. Use this guide for setup and common checks; [native checks](native-checks.md) describes the disposable client fixtures. [Architecture](architecture.md), [profile contracts](profiles.md), and [dependency maintenance](dependencies.md) own implementation details.
+Build from the repository root. Use this guide for setup and common checks; [native checks](native-checks.md) describes the disposable client fixtures. [Architecture](architecture.md), [profile contracts](../profiles.md), and [dependency maintenance](dependencies.md) own implementation details.
 
 ## Prerequisites
 
 - Java 25 runs the Gradle Wrapper. Keep Java 21 available for the shared core and Minecraft 1.21.1; Minecraft 26.3 uses Java 25. Gradle does not download toolchains automatically.
 - Python 3.11 or newer runs repository tools.
-- Install the tools declared in [mise.toml](../mise.toml) for Markdown and workflow checks.
+- Install the tools declared in [mise.toml](../../mise.toml) for Markdown and workflow checks.
 - Formal checks also need Node 22 or newer and `tar` with Zstandard support. Their pinned Bend and Lean tools remain local to `.tools/`.
 
 Do not replace a global Java installation to satisfy a checkout. Select toolchains explicitly when needed.
@@ -19,7 +19,7 @@ mise run check:docs
 mise run check:ci
 ```
 
-The build stages four installable JARs and four source JARs in `build/distributions/`, one pair per game/loader target. It checks the resolved re:form inputs against [gradle/reform.json](../gradle/reform.json). A four-target build establishes compilation and configured checks, not native rendering.
+The build stages four installable JARs and four source JARs in `build/distributions/`, one pair per game/loader target. It checks the resolved re:form inputs against [gradle/reform.json](../../gradle/reform.json). A four-target build establishes compilation and configured checks, not native rendering.
 
 Format only the selected surface:
 
@@ -46,7 +46,7 @@ For an unpublished candidate, append `-Preform_repository=/absolute/path/to/repo
 
 ## Shared CI tooling
 
-[mod-workflows.json](../mod-workflows.json) owns the full tooling SHA and configured checks. Check out that exact revision of [mc-mod-workflows](https://github.com/inherent-design/mc-mod-workflows), then put its checkout on `PYTHONPATH`. These commands run from the Styled root:
+[mod-workflows.json](../../mod-workflows.json) owns the full tooling SHA and configured checks. Check out that exact revision of [mc-mod-workflows](https://github.com/inherent-design/mc-mod-workflows), then put its checkout on `PYTHONPATH`. These commands run from the Styled root:
 
 ```sh
 export PYTHONPATH=/absolute/path/to/mc-mod-workflows
@@ -85,7 +85,7 @@ python3 tools/check_proofs.py
 node tools/proof_vectors.mjs
 ```
 
-[The toolchain manifest](../proofs/toolchain.json) pins the downloaded tools and hashes. Bend's separate kernel verdict, Lean bounds, Java vector conformance, and native behavior establish different claims. Read `bend guide` before editing Bend. No proof runtime or JVM bridge is shipped.
+[The toolchain manifest](../../proofs/toolchain.json) pins the downloaded tools and hashes. Bend's separate kernel verdict, Lean bounds, Java vector conformance, and native behavior establish different claims. Read `bend guide` before editing Bend. No proof runtime or JVM bridge is shipped.
 
 Ordinary Java tests use committed evaluated vectors and require no Bend, Lean, or Node runtime. After reviewing a model change, regenerate vectors with `node tools/proof_vectors.mjs --write` and retain the independent model/Java checks.
 
@@ -99,9 +99,9 @@ Interrupted preparation or export is not rollback. Inspect the marked output bef
 
 ## Artwork handoffs
 
-[NOTICE](../NOTICE) owns source credits and terms. A handoff supplies the twelve native chest/barrel PNGs, any auxiliary maps and geometry, profile mappings, source hashes, modification notes, and a comparison preview. Keep editable body, trim, and mask layers where available. Donor archives and private authoring inputs remain outside the product.
+[NOTICE](../../NOTICE) owns source credits and terms. A handoff supplies the twelve native chest/barrel PNGs, any auxiliary maps and geometry, profile mappings, source hashes, modification notes, and a comparison preview. Keep editable body, trim, and mask layers where available. Donor archives and private authoring inputs remain outside the product.
 
-Native-slot inputs live under `resources/assets/lootr_styled/textures/default/`; two packed barrel maps live under `resources/assets/lootr_styled/textures/block/default/barrel/`. [The artwork manifest](../resources/lootr-styled-artwork.json) binds fourteen images; [the content manifest](../resources/lootr-styled-content.json) binds eight state/UV model inputs. Packed and native-slot variants must retain the same geometry. Explicit overrides and refused artwork must not reveal a hidden Default skin.
+Native-slot inputs live under `resources/assets/lootr_styled/textures/default/`; two packed barrel maps live under `resources/assets/lootr_styled/textures/block/default/barrel/`. [The artwork manifest](../../resources/lootr-styled-artwork.json) binds fourteen images; [the content manifest](../../resources/lootr-styled-content.json) binds eight state/UV model inputs. Packed and native-slot variants must retain the same geometry. Explicit overrides and refused artwork must not reveal a hidden Default skin.
 
 For a replacement, validate the profile and decoded images, then inspect normal/trapped, looted/unlooted, and open/closed states. Check seams, alpha, handles, native mips, export, and both game targets. Update the owning contracts with behavior actually integrated; an authoring export alone does not change the built-in profile.
 

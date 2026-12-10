@@ -1,6 +1,6 @@
 # Appearance choices
 
-For installation and a first visible result, start with the [README](../../README.md#choose-and-preview-an-appearance). This guide explains combinations and resource precedence.
+For installation and a first visible result, start with the [README](../README.md#choose-and-preview-an-appearance). This guide explains combinations and resource precedence.
 
 ## Models and Artwork
 
@@ -21,7 +21,7 @@ A shows the applied appearance captured during the last successful resource prep
 
 A prepares on entry from available applied resources, independently of draft validity. B requires a valid complete draft or a supported inspected-profile audition. Editing a valid choice refreshes the comparison. Undo can return to a matching result and hide B again. **Prepare preview** remains available for an explicit retry; read a failed preparation's retained reason before retrying.
 
-![A retains the current barrel; B shows the selected shape without saving](../images/appearance-comparison.png)
+![A retains the current barrel; B shows the selected shape without saving](images/appearance-comparison.png)
 
 A preview is not an applied-state receipt. Save and reload resources, then check the real container. An invalid complete draft makes B unavailable while an independently admitted A remains visible. Unsupported or withdrawn applied resources can also make A unavailable. Read the retained reason; neither condition changes the settings draft or applied world appearance.
 
@@ -33,15 +33,17 @@ To move the preview:
 
 Ordinary scrolling moves the settings page without zooming. The list below the preview includes keyboard controls and the additional mouse shortcuts. Frame subject fits the subject into view; Reset view restores the preview's starting camera.
 
-![Stacked current and selected previews with the navigation list and camera buttons below](../images/preview-controls.png)
+![Stacked current and selected previews with the navigation list and camera buttons below](images/preview-controls.png)
 
 ## Fresh Objects
 
+Fresh Animations + FA+Objects is the intended companion setup for Styled's visuals. The packs remain optional.
+
 **Auto** adapts supported effective Fresh Objects chest rigs when the compatible optional renderer and enabled resources are available. **Off** disables automatic adaptation. Explicit Lootr model overrides remain independently owned. Auto cannot force missing or unsupported content to work.
 
-Use EMF/ETF versions admitted for your game target, enable the Fresh Objects resource pack, and follow that pack's own requirements. Follow [dependency guidance](../dependencies.md#optional-resources-and-coupled-updates) for the tested stack. If a rig is unavailable, check installed modules, enabled packs, selected/effective sources, then the retained unsupported reason. A successful texture change does not prove that an animation rig loaded.
+Use EMF/ETF versions admitted for your game target, enable the Fresh Objects resource pack, and follow that pack's own requirements. Follow [dependency guidance](developers/dependencies.md#optional-resources-and-coupled-updates) for the tested stack. If a rig is unavailable, check installed modules, enabled packs, selected/effective sources, then the retained unsupported reason. A successful texture change does not prove that an animation rig loaded.
 
-Older settings can contain `ON`. It followed the same automatic adaptation path and is read/imported as Auto; it is not another offered mode. Loading never rewrites the file. The native file representation and supported import envelopes are described in [Profiles](../profiles.md#settings-file).
+Older settings can contain `ON`. It followed the same automatic adaptation path and is read/imported as Auto; it is not another offered mode. Loading never rewrites the file. The native file representation and supported import envelopes are described in [Profiles](profiles.md#settings-file).
 
 ## Container coverage
 
@@ -56,25 +58,25 @@ Older settings can contain `ON`. It followed the same automatic adaptation path 
 
 Looted appearance simulates Lootr's looted/unlooted material for a player or team. Barrel open changes a barrel's physical state. Lid position chooses a chest pose from closed (0) to open (1); its exact input accepts intermediate values. Neither reads the container's inventory, identifies rarity, or proves that it is empty. Filenames containing `opened` commonly name the looted texture variant; barrel `_top_open` resources separately describe physical pose.
 
-| Simulated loot appearance | Physically closed                                                                | Physically open                                                              |
-| ------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Unlooted                  | ![Gold-trimmed barrel with its lid closed](../images/barrel-unlooted-closed.png) | ![Gold-trimmed barrel with its lid open](../images/barrel-unlooted-open.png) |
-| Looted                    | ![Gray-trimmed barrel with its lid closed](../images/barrel-looted-closed.png)   | ![Gray-trimmed barrel with its lid open](../images/barrel-looted-open.png)   |
+| Simulated loot appearance | Physically closed                                                             | Physically open                                                           |
+| ------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Unlooted                  | ![Gold-trimmed barrel with its lid closed](images/barrel-unlooted-closed.png) | ![Gold-trimmed barrel with its lid open](images/barrel-unlooted-open.png) |
+| Looted                    | ![Gray-trimmed barrel with its lid closed](images/barrel-looted-closed.png)   | ![Gray-trimmed barrel with its lid open](images/barrel-looted-open.png)   |
 
 These retained NeoForge 26.3 captures show Default geometry and artwork in a static verification view. Their labels describe supplied preview states; they do not observe an inventory or demonstrate world lighting. The same looted appearance can accompany either physical pose.
 
 Play runs a preview-only opening and closing cycle; Pause holds its current pose. Both previews use the same clock. Setting a manual Lid position pauses playback. The isolated four-second reference cycle evaluates supported native transforms and admitted rig expressions without world or inventory state. Unsupported rig inputs have a retained reason. Animated textures use their first frame; texture-frame playback is not provided.
 
-[Watch the paired chest preview](../images/chest-preview-playback.mp4) (10 seconds; opens on request). This capture uses one supported Fresh Objects rig on NeoForge 1.21.1, with Default Artwork beside inherited Artwork. Both sides share the preview clock; it demonstrates the isolated reference cycle, not world or shader fidelity.
+[Watch the paired chest preview](images/chest-preview-playback.mp4) (10 seconds; opens on request). This capture uses one supported Fresh Objects rig on NeoForge 1.21.1, with Default Artwork beside inherited Artwork. Both sides share the preview clock; it demonstrates the isolated reference cycle, not world or shader fidelity.
 
-![Current and selected Artwork on synchronized open chest previews](../images/chest-preview-pair.png)
+![Current and selected Artwork on synchronized open chest previews](images/chest-preview-pair.png)
 
-Preview lighting and timing can differ from live world behavior and shaders. Check the real container after applying an appearance. The [verification record](../verification.md#development-settings-interface) identifies the tested rigs, native controls, and remaining coverage; a successful build does not establish those interactions.
+Preview lighting and timing can differ from live world behavior and shaders. Check the real container after applying an appearance. The [verification record](developers/verification.md#development-settings-interface) identifies the tested rigs, native controls, and remaining coverage; a successful build does not establish those interactions.
 
 These real world captures show an ordinary chest closing, then closed, with the supported Fresh Objects rig and Default Artwork on NeoForge 1.21.1. The chest has already acquired this player's looted appearance. The scene uses daylight and no shaders; it is a reference for the hinge motion, not the preview's four-second timing.
 
-![A looted chest at an intermediate closing pose in a real Lootr world](../images/chest-world-closing.png)
+![A looted chest at an intermediate closing pose in a real Lootr world](images/chest-world-closing.png)
 
-![The same looted chest fully closed, with its gray trim retained](../images/chest-world-closed.png)
+![The same looted chest fully closed, with its gray trim retained](images/chest-world-closed.png)
 
 Use text/state controls as well as color to identify the simulated state. Looted appearance and physical pose are separate even when the material changes after an interaction. The existing trim is not a guaranteed non-color state cue, and the small trapped-chest mark can be difficult to distinguish from some angles. Low light, shaders, and small previews need particular care; the current artwork is not certified for recognition under those conditions. Existing Lootr particle settings remain Lootr behavior. Layer tint controls and new state-pattern artwork belong to separate work; appearance presets are not current features.

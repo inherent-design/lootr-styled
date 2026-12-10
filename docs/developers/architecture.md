@@ -21,7 +21,7 @@ One compiler prepares a complete immutable generation from settings, config/reso
 
 The core resource envelope copies owned bytes in deterministic identity order and opens independent streams. It retains no live source handles, models, or sprites. The reload adapter appends one owned generation after a borrowed lower-stack view. Generation and close checks refuse stale suppliers; closing the generated layer never closes borrowed packs.
 
-Namespace discovery prepares the immutable generation once before native listeners consume it. The reload hook admits client resources only, leaving integrated-server data inputs unchanged. [Profiles](profiles.md#resource-limits) owns compilation bounds; [Barrel rendering](barrels.md) owns generated geometry, UVs, lighting, culling, and caches.
+Namespace discovery prepares the immutable generation once before native listeners consume it. The reload hook admits client resources only, leaving integrated-server data inputs unchanged. [Profiles](../profiles.md#resource-limits) owns compilation bounds; [Barrel rendering](barrels.md) owns generated geometry, UVs, lighting, culling, and caches.
 
 ## Editing and application
 

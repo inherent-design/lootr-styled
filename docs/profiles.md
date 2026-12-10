@@ -1,6 +1,6 @@
 # Profiles
 
-Start with the [README](../README.md#choose-and-preview-an-appearance) for first use, [appearance guidance](players/appearance.md) for combinations, and the [first-profile procedure](creators/first-profile.md) for an editable copy. This reference owns formats, limits, precedence, and operations. Use Appearance to edit settings and Profiles to browse or try catalogue entries. A profile can supply model mappings, artwork mappings, or both. Trying an entry does not select or save it.
+Start with the [README](../README.md#choose-and-preview-an-appearance) for first use, [appearance guidance](appearance.md) for combinations, and the [first-profile procedure](creators/first-profile.md) for an editable copy. This reference owns formats, limits, precedence, and operations. Use Appearance to edit settings and Profiles to browse or try catalogue entries. A profile can supply model mappings, artwork mappings, or both. Trying an entry does not select or save it.
 
 ## Choose an appearance
 
@@ -106,7 +106,7 @@ Metadata is limited to 256 KiB, 128 mappings across both maps, readable titles o
 
 Explicit selected mappings win their slots. During automatic inheritance and built-in Default, effective Lootr-specific resources outside the native Lootr pack take precedence over generated defaults. Native ownership comes from loader metadata, not filenames or byte equality. Partial profiles retain lower-resource fallback; aggregate input exhaustion refuses the complete generated layer.
 
-Matching Default barrel artwork uses packed maps. An explicit image override, even with equal bytes, selects native side/top/bottom UVs on the same shape. Missing/refused packed artwork must not reveal a hidden Default skin. [Barrel rendering](barrels.md) owns state and UV details.
+Matching Default barrel artwork uses packed maps. An explicit image override, even with equal bytes, selects native side/top/bottom UVs on the same shape. Missing/refused packed artwork must not reveal a hidden Default skin. [Barrel rendering](developers/barrels.md) owns state and UV details.
 
 Plain barrel JSON supports bounded parent chains and cuboids. Parents resolve before child texture-variable validation. Executable model loaders are not admitted. Referenced local textures receive private generated IDs; no vanilla output override is published. PNG bounds and animation metadata must validate before publication.
 
@@ -116,7 +116,7 @@ Server datapack style associations and synchronization, emission, and remote/exe
 
 ## Resource limits
 
-Compilation permits 256 resource lookups, 16 MiB total input, 2 MiB per resource, 32 model-parent levels, 1,024 cuboids per model, and 128 texture variables. PNGs allow 4,096 pixels per axis and 16,777,216 decoded pixels per compilation. Generated output independently permits 256 resources and 16 MiB. These are product intake bounds, not native format maxima. [Preview budgets](architecture.md#preview-budgets) are a separate admission boundary.
+Compilation permits 256 resource lookups, 16 MiB total input, 2 MiB per resource, 32 model-parent levels, 1,024 cuboids per model, and 128 texture variables. PNGs allow 4,096 pixels per axis and 16,777,216 decoded pixels per compilation. Generated output independently permits 256 resources and 16 MiB. These are product intake bounds, not native format maxima. [Preview budgets](developers/architecture.md#preview-budgets) are a separate admission boundary.
 
 ## Chest rigs
 
@@ -129,4 +129,4 @@ These are Lootr-specific EMF identities, not vanilla output overrides. Explicit 
 
 The native 64×64 material contract must qualify. Geometry and UVs remain unchanged; arbitrary texture rebinding or renderer code is not admitted. Native attachment names map `base` to `bottom` and `knob` to `lock`, with matching animation references remapped without renaming arbitrary IDs/text. Relative JPM dependencies become private target-specific resources. Missing files, cycles, oversized expanded graphs, and unsupported geometry report fallback.
 
-Rig input permits 64 distinct references, depth 32, 2,048 cuboids, and expanded graph cost 4,096. Repeated edges consume expanded cost even when bytes are memoized. [Dependencies](dependencies.md#optional-resources-and-coupled-updates) owns optional version and update checks.
+Rig input permits 64 distinct references, depth 32, 2,048 cuboids, and expanded graph cost 4,096. Repeated edges consume expanded cost even when bytes are memoized. [Dependencies](developers/dependencies.md#optional-resources-and-coupled-updates) owns optional version and update checks.

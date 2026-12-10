@@ -4,7 +4,7 @@ Lootr owns the block, container, viewer count, physical `OPEN`, facing and per-p
 
 ## Geometry and material
 
-Default uses a common shell and rim, with separate lid/handle/roof fill and revealed interior. Closed models contain 32 cuboids and 76 quads; open models contain 25 cuboids and 98 quads. Their occupied cells exactly match the [owner's voxel references](../core/src/test/resources/fixtures/barrels/README.md): 3,912 closed and 1,272 open. The closed model has one fully covered internal quad because native elements require a face. The open cavity has inward walls and a solid floor, without an opaque carrier.
+Default uses a common shell and rim, with separate lid/handle/roof fill and revealed interior. Closed models contain 32 cuboids and 76 quads; open models contain 25 cuboids and 98 quads. Their occupied cells exactly match the [owner's voxel references](../../core/src/test/resources/fixtures/barrels/README.md): 3,912 closed and 1,272 open. The closed model has one fully covered internal quad because native elements require a face. The open cavity has inward walls and a solid floor, without an opaque carrier.
 
 Unchanged outer walls retain the same quad boundaries, orientation and texture binding. Persistent rim regions share continuous texture fields. The material pattern keeps the shared underside consistent between states.
 
@@ -12,7 +12,7 @@ Barrel trim shading uses membership of the actual exposed face. Importing shadow
 
 Two 512×512 material maps serve gold and gray. Physical open/closed variants use the same sprite for their material. Fields have 16-pixel alignment and gutters for mip levels 0–4. These maps supplement the twelve native chest/barrel images. Source artwork remains separate from compiled padding. The manifests record all fourteen images, eight model inputs and their source hashes.
 
-Models and Artwork remain independent. Packed maps require the matching effective Default artwork for all four native slots of that material. An explicit image override, including a byte-identical one, uses projected native slots instead. Partial, missing or refused artwork never leaves a hidden Default skin underneath another selection. Native-slot variants preserve the same geometry; the cavity floor binds bottom artwork. Custom models and their auxiliary textures keep their declared UVs. [Profiles](profiles.md) owns selection, precedence, admission and export.
+Models and Artwork remain independent. Packed maps require the matching effective Default artwork for all four native slots of that material. An explicit image override, including a byte-identical one, uses projected native slots instead. Partial, missing or refused artwork never leaves a hidden Default skin underneath another selection. Native-slot variants preserve the same geometry; the cavity floor binds bottom artwork. Custom models and their auxiliary textures keep their declared UVs. [Profiles](../profiles.md) owns selection, precedence, admission and export.
 
 ## Lighting and state
 

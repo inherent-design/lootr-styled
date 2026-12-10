@@ -69,4 +69,4 @@ Trying an exported Artwork copy alone can also look different before any edit. D
 
 This 1.21.1 example gives the copied model a new flat-green surface PNG. A keeps the applied barrel while B tries the copied Models; the shape is unchanged. Select the intended Models and Artwork separately before saving and reloading.
 
-[Profiles](../profiles.md#local-profiles-and-exports) and [barrel rendering](../barrels.md) own the detailed contracts.
+[Profiles](../profiles.md#local-profiles-and-exports) and [barrel rendering](../developers/barrels.md) own the detailed contracts.

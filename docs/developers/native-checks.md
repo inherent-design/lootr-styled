@@ -17,9 +17,9 @@ For the current editor and camera path:
 python3 tools/native_probe.py --target neoforge-1_21_1 --mode native --semantic-profiles --semantic-viewport
 ```
 
-Available target names are `fabric-1_21_1`, `neoforge-1_21_1`, `fabric-26_3`, and `neoforge-26_3`. The helper's `--help` lists switches. `prepare()` in [native_probe.py](../tools/native_probe.py) owns accepted combinations and refuses incompatible modifiers before launch.
+Available target names are `fabric-1_21_1`, `neoforge-1_21_1`, `fabric-26_3`, and `neoforge-26_3`. The helper's `--help` lists switches. `prepare()` in [native_probe.py](../../tools/native_probe.py) owns accepted combinations and refuses incompatible modifiers before launch.
 
-`--mode native` omits the optional renderer. `fresh` and `off` cases use the pinned optional inputs in [verification/inputs.json](../verification/inputs.json); `--fetch` downloads only missing verification inputs. `--scene` creates a disposable flat container world. These dependencies and worlds are never product contents.
+`--mode native` omits the optional renderer. `fresh` and `off` cases use the pinned optional inputs in [verification/inputs.json](../../verification/inputs.json); `--fetch` downloads only missing verification inputs. `--scene` creates a disposable flat container world. These dependencies and worlds are never product contents.
 
 An unpublished library additionally needs `--reform-repository /absolute/path/to/repository` and a coherent exact build pin. `--gui-scale` accepts 0 through 4; 0 is Auto. `--local-profile` copies a bounded, test-owned profile, not a personal profile tree. `--expected-private-sprites` selects an exact count from 0 through 128 where that case supports it.
 
@@ -44,7 +44,7 @@ Each row describes an observer's intended scope. Actual target and version cover
 
 The viewport, layout, keyboard, cancellation, subject, and combined-journey cases require native semantic profiles and exclude local profiles. Viewport is a separate case, not a modifier for the layout/keyboard/subject matrix. The combined journey supplies those three modifiers itself. Completion-pair requires completion. Search, list, and completion use their own generated native fixtures; do not mix them with a personal profile. Consult preparation's actual refusal when composing a case rather than weakening its assertions.
 
-The separate controlled recovery extension in [UnavailableHomeProbe](../verification/common/src/main/java/design/inherent/lootr_styled/verification/UnavailableHomeProbe.java) uses `.lootr-styled-recovery-check` in a prepared `native-unavailable` fixture. It retries malformed input, then explicitly repairs only the fixture file, opens one original editor, removes stale unavailable feedback, and closes normally. This is not the ordinary `--unavailable-home` contract: its result ends Ready and needs the recovery assertions, rather than the normal unavailable-state validator. Keep its inputs and reports separate; adding the marker is not a new supported CLI flag.
+The separate controlled recovery extension in [UnavailableHomeProbe](../../verification/common/src/main/java/design/inherent/lootr_styled/verification/UnavailableHomeProbe.java) uses `.lootr-styled-recovery-check` in a prepared `native-unavailable` fixture. It retries malformed input, then explicitly repairs only the fixture file, opens one original editor, removes stale unavailable feedback, and closes normally. This is not the ordinary `--unavailable-home` contract: its result ends Ready and needs the recovery assertions, rather than the normal unavailable-state validator. Keep its inputs and reports separate; adding the marker is not a new supported CLI flag.
 
 The viewport case preserves the original owner, complete draft, and preparation counts. If layout changes between press and drag, it retains the same capture, observes settled geometry across completed draws, and checks the next movement against the original camera math before Escape restoration. It does not release/repress, reset, or extend the deadline to manufacture a pass.
 
@@ -112,7 +112,7 @@ Record the launcher exit and exact native process absence separately. Do not inv
 
 ## Prism fixtures
 
-Build the separate NeoForge 1.21.1 probe against the requested product hash, then consult `python3 tools/prepare_pack_probe.py --help`. [The pack helper](../tools/prepare_pack_probe.py) requires a new destination and an owned extracted pack projection. It copies game files but never launcher accounts. Use no personal saves. The NeoForge launch profile needs native LWJGL 3.3.3; the helper adds it when absent and preserves an existing selection. Removing Sodium cannot repair an incomplete launch classpath.
+Build the separate NeoForge 1.21.1 probe against the requested product hash, then consult `python3 tools/prepare_pack_probe.py --help`. [The pack helper](../../tools/prepare_pack_probe.py) requires a new destination and an owned extracted pack projection. It copies game files but never launcher accounts. Use no personal saves. The NeoForge launch profile needs native LWJGL 3.3.3; the helper adds it when absent and preserves an existing selection. Removing Sodium cannot repair an incomplete launch classpath.
 
 Obtain desktop access before launching through Prism. In the marked scene the observer accepts Minecraft's experimental-settings confirmation and AnalogLib's Ask me later action, without downloading optional binaries. Explicitly select Default models/artwork: the observer requires packed bindings and compares twelve effective images, rather than accepting an unrelated seeded choice. Shader-off/on cases observe the actual Iris API after rendering, not only configuration text, and cover their selected tuple rather than the whole pack.
 

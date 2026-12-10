@@ -12,11 +12,11 @@ Use matching game/loader builds and preserve each dependency's own prerequisites
 | Cloth Config            | Required by the inspected legacy Fabric Lootr release, even though Styled's settings use re:form; modern Lootr does not declare it |
 | EMF/ETF/Fresh resources | Optional adaptation inputs, admitted only at the supported version/resource boundary                                               |
 
-The four loader declarations are the installation contract: [Fabric 1.21.1](../fabric-1_21_1/src/main/resources/fabric.mod.json), [NeoForge 1.21.1](../neoforge-1_21_1/src/main/resources/META-INF/neoforge.mods.toml), [Fabric 26.3](../fabric-26_3/src/main/resources/fabric.mod.json), and [NeoForge 26.3](../neoforge-26_3/src/main/resources/META-INF/neoforge.mods.toml). Read raw metadata rather than deriving versions from filenames; Lootr's two game families use different version formats. External mods, packs, artwork, and rigs are not embedded.
+The four loader declarations are the installation contract: [Fabric 1.21.1](../../fabric-1_21_1/src/main/resources/fabric.mod.json), [NeoForge 1.21.1](../../neoforge-1_21_1/src/main/resources/META-INF/neoforge.mods.toml), [Fabric 26.3](../../fabric-26_3/src/main/resources/fabric.mod.json), and [NeoForge 26.3](../../neoforge-26_3/src/main/resources/META-INF/neoforge.mods.toml). Read raw metadata rather than deriving versions from filenames; Lootr's two game families use different version formats. External mods, packs, artwork, and rigs are not embedded.
 
 ## Settings library updates
 
-[gradle/reform.json](../gradle/reform.json) records four exact original JAR hashes; [the version catalogue](../gradle/libs.versions.toml) selects the same engineering coordinate. Compatible installed patches do not require a build-pin change merely to pass admission. New APIs require a coherent pin/floor update, affected checks, and matching loader prerequisites.
+[gradle/reform.json](../../gradle/reform.json) records four exact original JAR hashes; [the version catalogue](../../gradle/libs.versions.toml) selects the same engineering coordinate. Compatible installed patches do not require a build-pin change merely to pass admission. New APIs require a coherent pin/floor update, affected checks, and matching loader prerequisites.
 
 For an unpublished candidate, use an explicit staged Maven repository. Never substitute sibling source, a public predecessor, or changed bytes under an already-consumed candidate identity. A remapping consumer can cache an earlier implementation; retain original and actually loaded archive identities separately. Public release builds require public resolution and independent verification.
 
@@ -28,7 +28,7 @@ Recheck affected format 1 files, missing/invalid sources, retained drafts, confl
 
 Admit the effective resource and supported adapter together. Installed files, renamed archives, and disabled packs do not establish available capability. Keep foreign class resolution conditional and retain native fallback for unsupported structures. The supported EMF 3 boundary accepts metadata from 3.3.12 through 3.x, then validates the actual rig. Only 3.3.12 with the pinned ETF/Fresh inputs has historical native evidence; this is not proof of every admitted version.
 
-Isolated preparation uses admitted EMF data/cuboid factories reflectively, without its live renderer or animation evaluator. [Profiles](profiles.md#chest-rigs) owns Lootr-specific identities and expansion bounds. Empty CEM declarations retain native geometry for Off/unsupported input; no chest boxes are shipped.
+Isolated preparation uses admitted EMF data/cuboid factories reflectively, without its live renderer or animation evaluator. [Profiles](../profiles.md#chest-rigs) owns Lootr-specific identities and expansion bounds. Empty CEM declarations retain native geometry for Off/unsupported input; no chest boxes are shipped.
 
 For Minecraft, loader, Lootr, or rig updates, inspect parts/pivots, material selection, lookup names, and reload retirement. Check the changed absence/render/reload/profile/artifact boundaries before widening admission. Pack cutover keeps one active Lootr presentation owner while preserving its independently owned vanilla composition.
 
@@ -36,13 +36,13 @@ Retire a patch only after inspecting its runtime readers, generated resources, m
 
 ## Toolchains and configured security
 
-The [catalogue](../gradle/libs.versions.toml), [wrapper](../gradle/wrapper/gradle-wrapper.properties), [mise tools](../mise.toml), and [proof toolchain](../proofs/toolchain.json) own exact tool pins. Java 25 runs Gradle; core/1.21.1 outputs target Java 21, and 26.3 permits Java 25. Legacy Fabric uses official mappings and remapping Loom; unobfuscated 26.3 uses non-remapping Loom and ordinary implementation dependencies.
+The [catalogue](../../gradle/libs.versions.toml), [wrapper](../../gradle/wrapper/gradle-wrapper.properties), [mise tools](../../mise.toml), and [proof toolchain](../../proofs/toolchain.json) own exact tool pins. Java 25 runs Gradle; core/1.21.1 outputs target Java 21, and 26.3 permits Java 25. Legacy Fabric uses official mappings and remapping Loom; unobfuscated 26.3 uses non-remapping Loom and ordinary implementation dependencies.
 
-Bend/Lean are build-only. [Proof setup](../tools/setup_proofs.py) verifies downloaded archives independently of sibling checkouts. [Proof checks](../tools/check_proofs.py) require separate kernel and bounds verdicts; broken precedence must fail. Java vectors and native execution have separate evidence. No JVM bridge or proof runtime is shipped.
+Bend/Lean are build-only. [Proof setup](../../tools/setup_proofs.py) verifies downloaded archives independently of sibling checkouts. [Proof checks](../../tools/check_proofs.py) require separate kernel and bounds verdicts; broken precedence must fail. Java vectors and native execution have separate evidence. No JVM bridge or proof runtime is shipped.
 
-[The workflow configuration](../mod-workflows.json) pins the shared checks; [target data](../gradle/minecraft-targets.json) defines the four game/loader targets used by Gradle and distribution verification. [Verification](verification.md) records actual runs. Renovate configuration does not establish that the external bot has repository access. Review artifacts and successful builds do not publish automatically.
+[The workflow configuration](../../mod-workflows.json) pins the shared checks; [target data](../../gradle/minecraft-targets.json) defines the four game/loader targets used by Gradle and distribution verification. [Verification](verification.md) records actual runs. Renovate configuration does not establish that the external bot has repository access. Review artifacts and successful builds do not publish automatically.
 
-Trivy covers resolved core/test libraries and source secrets, not the complete game/loader/resource installation. Review actual applicability before adding a narrow, expiring exception; do not copy another repository's exclusions. [Security](../SECURITY.md) owns private reporting.
+Trivy covers resolved core/test libraries and source secrets, not the complete game/loader/resource installation. Review actual applicability before adding a narrow, expiring exception; do not copy another repository's exclusions. [Security](../../SECURITY.md) owns private reporting.
 
 ## Native resources and renderer hooks
 
