@@ -186,6 +186,102 @@
     "notesConfig": "cliff.toml"
   },
   "providers": {
-    "enabled": false
+    "enabled": true,
+    "profile": "mod-v1",
+    "platforms": {
+      "modrinth": {
+        "projectId": "DUkSyyuO"
+      },
+      "curseforge": {
+        "projectId": 1865599
+      }
+    },
+    "environment": "client_only",
+    "dependencies": [
+      {
+        "targets": [
+          "fabric-1_21_1",
+          "fabric-26_3"
+        ],
+        "type": "required",
+        "modrinth": "EltpO5cN",
+        "curseforge": {
+          "projectId": 615106,
+          "slug": "lootr-fabric"
+        }
+      },
+      {
+        "targets": [
+          "neoforge-1_21_1",
+          "neoforge-26_3"
+        ],
+        "type": "required",
+        "modrinth": "EltpO5cN",
+        "curseforge": {
+          "projectId": 361276,
+          "slug": "lootr"
+        }
+      },
+      {
+        "targets": [
+          "*"
+        ],
+        "type": "required",
+        "modrinth": "QXr35MoX",
+        "curseforge": {
+          "projectId": 1853080,
+          "slug": "re-form"
+        }
+      },
+      {
+        "targets": [
+          "fabric-1_21_1",
+          "fabric-26_3"
+        ],
+        "type": "required",
+        "modrinth": "P7dR8mSH",
+        "curseforge": {
+          "projectId": 306612,
+          "slug": "fabric-api"
+        }
+      },
+      {
+        "targets": [
+          "fabric-1_21_1"
+        ],
+        "type": "required",
+        "modrinth": "9s6osm5g",
+        "curseforge": {
+          "projectId": 348521,
+          "slug": "cloth-config"
+        }
+      },
+      {
+        "targets": [
+          "*"
+        ],
+        "type": "optional",
+        "modrinth": "4I1XuqiY",
+        "curseforge": {
+          "projectId": 844662,
+          "slug": "entity-model-features"
+        }
+      },
+      {
+        "targets": [
+          "*"
+        ],
+        "type": "optional",
+        "modrinth": "BVzZfTc1",
+        "curseforge": {
+          "projectId": 568563,
+          "slug": "entity-texture-features-fabric"
+        }
+      }
+    ],
+    "trigger": "published",
+    "secretNames": {
+      "CURSEFORGE_API_TOKEN": "CURSEFORGE_API_KEY"
+    }
   }
 }

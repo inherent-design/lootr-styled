@@ -28,7 +28,7 @@ Follow [Runtime admission](docs/developers/runtime-admission.md) and [Dependenci
 
 re:form is mandatory. Optional fallback must be coherent before effects and cannot hide linkage, injection, VM/resource, persistence, or uncertain-publication failures. Preserve requested/saved choices rather than writing Off to manufacture success. An apparently unused direct API can remain an upstream runtime prerequisite.
 
-Keep `mod-workflows.json` as the shared CI/tooling owner and `gradle/minecraft-targets.json` as the target owner. Upgrade the full tooling SHA explicitly, regenerate wrappers, and retain product-specific verification. Draft releases and disabled provider delivery stay separate from publication authority.
+Keep `mod-workflows.json` as the shared CI/tooling owner and `gradle/minecraft-targets.json` as the target owner. Upgrade the full tooling SHA explicitly, regenerate wrappers, and retain product-specific verification. Provider delivery promotes existing published GitHub files; it does not change project-page visibility. Preserve intentionally unlisted pages and keep draft preparation separate from publication authority.
 
 Run meaningful checks for changed boundaries. Java parsing, formal models, artifact inventories, native behavior, visual review, and installed-pack evidence are separate. Do not weaken assertions or infer rendering from four-target compilation. Read `bend guide` before editing Bend; no proof runtime/JVM bridge is shipped. [Native checks](docs/developers/native-checks.md) and [Verification](docs/developers/verification.md) own procedures and results.
 

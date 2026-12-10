@@ -44,7 +44,19 @@ Inspect the draft's exact tag, source, title, generated or reviewed notes, manif
 
 `release.mode` remains `draft`; publication requires a separate authorized action. If a write outcome is uncertain, reconcile the existing release and asset IDs through the same tool and inspect its durable receipt before retrying. A conflicting asset is a refusal, not permission to replace it.
 
-After publication, repeat downloads anonymously and record public availability separately from local/native qualification. Provider delivery is disabled for Styled; neither a GitHub draft nor a shared-tooling upgrade enables a Modrinth or CurseForge upload. [Verification](verification.md) owns executed release results; documentation changes do not refresh old evidence.
+After publication, repeat downloads anonymously and record public availability separately from local/native qualification. The provider workflow promotes the existing published files through the configured delivery policy below. [Verification](verification.md) owns executed release results; documentation changes do not refresh old evidence.
+
+### Deliver files to Modrinth and CurseForge
+
+[mod-workflows.json](../../mod-workflows.json) selects the shared `mod-v1` profile, client-only delivery, Modrinth project `DUkSyyuO`, and CurseForge project `1865599`. It also owns required Lootr/re:form relationships, Fabric API on Fabric, Cloth Config for the legacy Fabric target, and optional EMF/ETF relationships. CurseForge has separate Lootr projects for Fabric and NeoForge; preserve the target-specific mappings. Resource-pack setup remains in the player guides.
+
+The generated [provider workflow](../../.github/workflows/providers.yml) runs after GitHub publication or through manual dispatch for an existing stable tag. It downloads and verifies that tag's original files, manifest, checksums, and notes without rebuilding. Publication settings have a separate reviewed source revision, allowing an unchanged older GitHub release to reach newly configured provider pages. Future GitHub drafts do not upload until published.
+
+For initial staging, select the existing tag with `mode=plan`, inspect all target files and dependencies, then run `preflight`, `publish`, and `verify`. The provider and target selectors allow bounded recovery. Upload credentials use the organization secrets `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN`; the explicit `CURSEFORGE_API_TOKEN` role maps to `CURSEFORGE_API_KEY` for catalog reads. Never copy token values into source or reports.
+
+Both project pages are intentionally **unlisted** during onboarding. File delivery does not authorize changing visibility, descriptions, logos, or other project settings. The workflow creates file/version records rather than publishing the project page. Authenticated file verification, moderation approval, and anonymous visibility are separate outcomes; an unavailable anonymous listing is not a reason to re-upload accepted files or make a page public.
+
+Keep the `provider-publications` branch and per-target receipts. If an upload may have entered, use reconciliation and inspect the recorded ID before retrying; do not delete the receipt or remove rejected dependency metadata to force success. The [shared provider reference](https://github.com/inherent-design/mc-mod-workflows/blob/v0.2.1/docs/reference.md#optional-mod-provider-delivery) owns command semantics and recovery.
 
 ## Distribution listings
 
@@ -52,7 +64,7 @@ When Modrinth, CurseForge, or another listing is selected, review that host's cu
 
 Use actual project imagery and preserve human/third-party provenance. Check permissions independently of whether a format parser accepts an asset. Do not claim every admitted future patch is tested, or label all contents Apache-2.0 when artwork has different terms. Useful current policy entry points are [Modrinth content disclosures](https://support.modrinth.com/en/articles/16567675-content-disclosures) and [CurseForge moderation policies](https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies).
 
-No provider project/account, upload, or publication follows automatically from completing the documentation or GitHub release.
+Creating or changing a provider project is separate from file delivery. Completing documentation does not change project settings; the configured published-release trigger selects uploads only to the existing projects above.
 
 ### Logo and header assets
 
