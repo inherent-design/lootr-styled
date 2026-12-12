@@ -6,7 +6,7 @@ This page records what was tested and the limits of those checks. [Development](
 
 ### Texture coverage candidate
 
-The local `0.6.0-dev.1` candidate adds eight Artwork slots per game layout. Its resource checks pass 1,157 JUnit cases with four existing platform skips and no failures, plus 139 repository-tool tests. Four packaged observers compile. The original unsupported-slot test fails before the mapping change and passes afterward; disabled styling and Inherit remain empty.
+The local `0.6.0-dev.1` candidate adds eight Artwork slots per game layout. Its resource checks pass 1,165 JUnit test executions with four existing platform skips and no failures, plus 139 repository-tool tests. Four packaged observers compile. The original unsupported-slot test fails before the mapping change and passes afterward; disabled styling and Inherit remain empty.
 
 An opt-in integration reads the actual four pinned Lootr archives: Fabric/NeoForge 1.21.1 `1.11.38.127` and Fabric/NeoForge 26.3 `1.25.42.124`. It checks frame and looted-shulker corrections, all other body pixels and alpha, explicit pack precedence, unknown native fingerprints, twenty-image export, and exact reimport. Other cases cover missing additional slots, animation metadata, unsupported model targets, and existing chest/barrel resource-generation behavior. No upstream images are added to product or test resources.
 
