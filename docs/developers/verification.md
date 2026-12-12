@@ -6,6 +6,14 @@ Compilation, native execution, a viewed image, and a public download establish d
 
 ## Current qualification
 
+### Texture release checks
+
+NeoForge 1.21.1 and 26.3 resource-only clients on `0.6.0-dev.3` pass initial load and resource reload. Each snapshot checks all eight added slots, six generated owners, two inherited suspicious-block textures, exact changed-pixel counts and unchanged alpha, plus block-atlas bindings where applicable.
+
+The first attempt completed those resource observations, then entered an obsolete generic UI check. The corrected standalone texture case retains the same resource assertions and reports its scope explicitly; it does not count those observations as settings-interface, world-rendering, shader, or Fabric-native acceptance.
+
+The two actual installed-resource integration tests also pass on the current source using all four pinned Lootr archives and Redecorated Pot 3.0. They cover body transfer, trim/alpha preservation, Off, Inherit, explicit overrides, exact export/reimport, and unchanged borrowed inputs.
+
 ### Documentation and interface copy checks
 
 The local `0.6.0-dev.3` editorial successor updates the player/creator/developer guides, project descriptions, field help, export guidance, and saved-versus-loaded explanations. Comparison with the frozen dev.2 source finds only literal/comment/format differences across all 260 Java files; settings keys, enums, commands, and implementation tokens are unchanged.
