@@ -9,6 +9,11 @@ dependencies {
 }
 
 tasks.named('test') {
+    if (providers.gradleProperty('lootrArtworkArchives').isPresent()) {
+        def archives = providers.gradleProperty('lootrArtworkArchives').get()
+        inputs.files archives.split(java.io.File.pathSeparator)
+        systemProperty 'styled.nativeArtworkArchives', archives
+    }
     if (providers.gradleProperty('proofVectors').isPresent()) {
         def vectors = rootProject.file(providers.gradleProperty('proofVectors').get())
         inputs.file vectors

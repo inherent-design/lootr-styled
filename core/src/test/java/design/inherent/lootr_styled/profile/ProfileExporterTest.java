@@ -49,6 +49,26 @@ class ProfileExporterTest {
   }
 
   @Test
+  void unavailableAddedSlotsAreReportedWithoutBreakingAnOlderArtworkExport() throws Exception {
+    for (var layout : ContainerTargets.values()) {
+      var assets = new HashMap<ResourceId, byte[]>();
+      for (var id : layout.artwork())
+        if (!layout.additionalArtwork().contains(id)) assets.put(id, png());
+      var copy =
+          ProfileExporter.exportArtwork(
+              new ProfileDirectory(root.resolve(layout.name())), layout, sources(assets));
+      var report = JsonDocuments.object(Files.readAllBytes(copy.resolve("SOURCES.json")));
+      assertEquals(8, report.getAsJsonArray("unavailable").size());
+      assertEquals(12, report.getAsJsonObject("resources").size());
+      var profile =
+          ProfileCodec.parse(
+              ResourceId.parse("lootr_styled_local:artwork-copy"),
+              Files.readAllBytes(copy.resolve("profile.json")));
+      assertEquals(12, profile.artwork().size());
+    }
+  }
+
+  @Test
   void artworkExportCopiesActivePngsAndMetadataIntoAReimportableProfile() throws Exception {
     byte[] image = png(),
         metadata =
@@ -71,7 +91,7 @@ class ProfileExporterTest {
               Files.readAllBytes(path.resolve("profile.json")));
       assertEquals("Artwork copy", profile.title());
       assertTrue(profile.models().isEmpty());
-      assertEquals(13, profile.artwork().size());
+      assertEquals(targets.artwork().size() + 1, profile.artwork().size());
       for (var entry : assets.entrySet()) {
         var id = entry.getKey();
         assertArrayEquals(
@@ -92,7 +112,7 @@ class ProfileExporterTest {
         var result =
             PresentationCompiler.compile(
                 targets, settings, sources(Map.of()), local, bytes -> fail("Unexpected model"));
-        assertEquals(13, result.resources().ids().size());
+        assertEquals(targets.artwork().size() + 1, result.resources().ids().size());
         for (var entry : assets.entrySet()) {
           try (var input = result.resources().open(entry.getKey()).orElseThrow()) {
             assertArrayEquals(entry.getValue(), input.readAllBytes());
@@ -118,7 +138,7 @@ class ProfileExporterTest {
     var assets = new HashMap<ResourceId, byte[]>();
     byte[] image = png();
     ContainerTargets.LEGACY.artwork().forEach(id -> assets.put(id, image));
-    var first = ContainerTargets.LEGACY.artwork().iterator().next();
+    var first = ResourceId.parse("lootr:textures/chest.png");
     assets.remove(first);
     assertThrows(
         IllegalArgumentException.class,

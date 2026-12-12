@@ -12,6 +12,9 @@ Terms: https://www.curseforge.com/minecraft/mc-mods/lootr/license
 Lootr provides the original mod, native container formats and inherited artwork.
 Its published terms license code under MIT and reserve rights to its assets.
 Using installed resources does not grant permission to redistribute them.
+Frame and looted-shulker trim corrections derive from recognized installed Lootr
+textures at runtime. No additional Lootr source or recolored textures are bundled;
+exported editing copies retain the original artwork terms.
 The selected artwork retains details from the pack's Lootr-based editing
 template, including the closed-barrel handle; that source lineage is preserved
 in the artwork handoff.

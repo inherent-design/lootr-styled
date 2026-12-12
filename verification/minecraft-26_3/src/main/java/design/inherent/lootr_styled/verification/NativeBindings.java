@@ -48,6 +48,21 @@ final class NativeBindings {
       throw new IllegalStateException("Native SDL window resize was refused");
   }
 
+  static String resourceOwner(Minecraft mc, String id) {
+    return mc.getResourceManager().getResource(Identifier.parse(id)).orElseThrow().sourcePackId();
+  }
+
+  static byte[] lowerResource(Minecraft mc, String id) throws java.io.IOException {
+    var resource =
+        mc.getResourceManager().getResourceStack(Identifier.parse(id)).stream()
+            .filter(value -> !value.sourcePackId().equals("lootr_styled/generated"))
+            .reduce((a, b) -> b)
+            .orElseThrow();
+    try (var input = resource.open()) {
+      return input.readAllBytes();
+    }
+  }
+
   static byte[] resource(Minecraft mc, String id) throws java.io.IOException {
     try (var input =
         mc.getResourceManager()
@@ -207,6 +222,9 @@ final class NativeBindings {
         }
       }
     }
+    if (java.nio.file.Files.isRegularFile(
+        mc.gameDirectory.toPath().resolve(".lootr-styled-texture-coverage")))
+      result.add("textureCoverage", TextureCoverageAudit.capture(mc, ContainerTargets.MODERN));
     var privateSprites = new JsonArray();
     if (java.nio.file.Files.exists(
         mc.gameDirectory.toPath().resolve(".lootr-styled-local-profile"))) {

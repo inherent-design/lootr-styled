@@ -222,7 +222,9 @@ final class StyleProfileViews {
                 new ControlChoice<>(
                     "trapped", text("Trapped chest"), StyleGraphicSubject.Container.TRAPPED_CHEST)))
         .label(text("Container"))
-        .help(text("Each pose control keeps its value when you switch containers."));
+        .help(
+            text(
+                "Preview chests and barrels here. Check other container textures in the world. Pose controls keep their values when you switch containers."));
     builder
         .toggle(
             "looted", new UiLens<>(StyleGraphicSubject::looted, StyleGraphicSubject::withLooted))

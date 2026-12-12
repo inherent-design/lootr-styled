@@ -55,7 +55,10 @@ public final class ProfileCatalogue {
         ClientSettings.DEFAULT,
         new Entry(
             new StyleProfile(
-                ClientSettings.DEFAULT, "Default", defaultModels, targets.defaultArtwork()),
+                ClientSettings.DEFAULT,
+                "Default",
+                defaultModels,
+                targets.defaultArtworkContributions()),
             nativeSources,
             "Built-in"));
     entries.put(

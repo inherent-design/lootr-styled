@@ -119,3 +119,13 @@ Obtain desktop access before launching through Prism. In the marked scene the ob
 Prism can return after IPC handoff, before Minecraft starts or exits. Require the matching report and independently confirm the exact owned JVM's exit. An in-world disconnect, direct application stop, and forced cleanup have different outcomes. Keep their failures separate from a successful scene report. If a new fixture ID is unknown, refresh launcher discovery only after its game processes stop; never replace accounts or register a fixture by altering a personal instance.
 
 Follow the pack's own instance procedure for live installation or synchronization. A fixture report, source-only pack update, and an updated personal instance are different states.
+
+## Added container texture resources
+
+After building matching distributions, prepare the affected disposable resource case:
+
+```sh
+python3 tools/native_probe.py --target neoforge-1_21_1 --mode native --texture-coverage
+```
+
+The other configured target keys use the same option. Preparation selects a separate `native-textures` fixture. Add `--run` only with graphical desktop access. It checks the eight added images after initial load and reload, original versus generated ownership, changed-pixel counts and alpha, and the four block-atlas sprites. These are resource observations; they do not establish pot/shulker world rendering or animation. Current executed coverage is recorded in [Verification](verification.md#texture-coverage-candidate).

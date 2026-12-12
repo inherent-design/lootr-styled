@@ -35,6 +35,27 @@ final class NativeBindings {
     org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), width, height);
   }
 
+  static String resourceOwner(Minecraft mc, String id) {
+    return mc.getResourceManager()
+        .getResource(net.minecraft.resources.ResourceLocation.parse(id))
+        .orElseThrow()
+        .sourcePackId();
+  }
+
+  static byte[] lowerResource(Minecraft mc, String id) throws java.io.IOException {
+    var resource =
+        mc
+            .getResourceManager()
+            .getResourceStack(net.minecraft.resources.ResourceLocation.parse(id))
+            .stream()
+            .filter(value -> !value.sourcePackId().equals("lootr_styled/generated"))
+            .reduce((a, b) -> b)
+            .orElseThrow();
+    try (var input = resource.open()) {
+      return input.readAllBytes();
+    }
+  }
+
   static byte[] resource(Minecraft mc, String id) throws java.io.IOException {
     try (var input =
         mc.getResourceManager()
@@ -182,6 +203,9 @@ final class NativeBindings {
       }
       result.addProperty("defaultArtworkImagesVerified", count);
     }
+    if (java.nio.file.Files.isRegularFile(
+        mc.gameDirectory.toPath().resolve(".lootr-styled-texture-coverage")))
+      result.add("textureCoverage", TextureCoverageAudit.capture(mc, ContainerTargets.LEGACY));
     var privateSprites = new JsonArray();
     if (java.nio.file.Files.exists(
         mc.gameDirectory.toPath().resolve(".lootr-styled-local-profile"))) {

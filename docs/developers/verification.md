@@ -4,6 +4,16 @@ This page records what was tested and the limits of those checks. [Development](
 
 ## Current qualification
 
+### Texture coverage candidate
+
+The local `0.6.0-dev.1` candidate adds eight Artwork slots per game layout. Its resource checks pass 1,157 JUnit cases with four existing platform skips and no failures, plus 139 repository-tool tests. Four packaged observers compile. The original unsupported-slot test fails before the mapping change and passes afterward; disabled styling and Inherit remain empty.
+
+An opt-in integration reads the actual four pinned Lootr archives: Fabric/NeoForge 1.21.1 `1.11.38.127` and Fabric/NeoForge 26.3 `1.25.42.124`. It checks frame and looted-shulker corrections, all other body pixels and alpha, explicit pack precedence, unknown native fingerprints, twenty-image export, and exact reimport. Other cases cover missing additional slots, animation metadata, unsupported model targets, and existing chest/barrel resource-generation behavior. No upstream images are added to product or test resources.
+
+The affected disposable native observer is compiled but has not run. There is no new graphical, atlas, world-container, shader, or animation acceptance for these targets. Its resource/atlas observations would also be narrower than a rendered-world review. The existing chest/barrel previews remain the only menu subjects. The public release and historical checks below are not relabeled as executions of this candidate.
+
+### Published settings baseline
+
 The 0.5 update uses public re:form 0.8.0 with stable runtime admission `[0.8.0,0.9.0)` and no private exceptions. The exact four provider hashes live in [gradle/reform.json](../../gradle/reform.json). Admission allows an update attempt; it does not qualify every future patch.
 
 Stable `0.5.0` retains every shipping class from the frozen implementation candidate `0.5.0-dev.30`. Local checks pass 1,130 Java tests, 138 repository-tool tests, and all four packaged observer compilations. Sixteen anonymous provider downloads, both checksum sets, and archive CRCs match. Eight distribution JARs reproduce byte for byte from a clean source copy without copied build outputs or a build cache. Configured dependency and source-secret checks report no blocking findings.

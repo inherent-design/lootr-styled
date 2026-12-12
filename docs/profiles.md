@@ -102,6 +102,25 @@ Metadata is limited to 256 KiB, 128 mappings across both maps, readable titles o
 
 `format` is required; omitted value fields use declared defaults. Fresh Objects offers `AUTO` and `OFF`. Known legacy `ON` values load/import as `AUTO` without an automatic file write. Unknown values remain invalid. Use the editor for ordinary changes; this file representation is not the import view's document-value JSON.
 
+## Additional artwork targets
+
+Artwork profiles accept these texture-only slots alongside chest/barrel images. Use the exact target for your game; each value points to the profile's PNG resource. A matching `.png.mcmeta` mapping requires its PNG in the same profile and passes the same image/frame validation.
+
+| Appearance               | Minecraft 1.21.1 target                           | Minecraft 26.3 target                                 |
+| ------------------------ | ------------------------------------------------- | ----------------------------------------------------- |
+| Shulker, unlooted        | `lootr:textures/shulker.png`                      | `lootr:textures/entity/shulker_box/normal.png`        |
+| Shulker, looted          | `lootr:textures/shulker_opened.png`               | `lootr:textures/entity/shulker_box/normal_opened.png` |
+| Pot, intact              | `lootr:textures/entity/loot_pot.png`              | `lootr:textures/entity/pot/normal.png`                |
+| Pot, looted/broken       | `lootr:textures/entity/loot_pot_open.png`         | `lootr:textures/entity/pot/normal_opened.png`         |
+| Frame, unlooted          | `lootr:textures/block/gold_planks.png`            | Same                                                  |
+| Frame, looted            | `lootr:textures/block/silver_planks.png`          | Same                                                  |
+| Suspicious sand, spent   | `lootr:textures/block/suspicious_sand_open.png`   | Same                                                  |
+| Suspicious gravel, spent | `lootr:textures/block/suspicious_gravel_open.png` | Same                                                  |
+
+The frame wood textures also supply Lootr particle colors; the gold slot affects chest/shulker particles and, on 26.3, copper-chest particles. These slots do not admit additional model mappings. Pot decorations and archaeology stage models remain inherited. [Container coverage](appearance.md#container-coverage) describes each renderer and state boundary. Partial profiles can replace one image; unspecified targets keep their lower resources.
+
+Default retains the existing pot and unlooted-shulker artwork. It corrects recognized native frame and looted-shulker palettes at resource compilation, preserving other pixels and alpha. Explicit Lootr-specific textures stay above these corrections; missing or changed native inputs inherit unchanged with a retained diagnostic. Inherit resource packs publishes none of these corrections.
+
 ## Resource precedence and containment
 
 Explicit selected mappings win their slots. During automatic inheritance and built-in Default, effective Lootr-specific resources outside the native Lootr pack take precedence over generated defaults. Native ownership comes from loader metadata, not filenames or byte equality. Partial profiles retain lower-resource fallback; aggregate input exhaustion refuses the complete generated layer.

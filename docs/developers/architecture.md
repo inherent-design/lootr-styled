@@ -79,3 +79,11 @@ Typed compiler results accompany both installed generations and isolated capture
 Preview diagnostics preserve the complete bounded message set in ordered groups that fit shared count/text limits. Diagnostics and metadata use the same final output budget. Grouping cannot drop messages or turn refusal into success.
 
 [Verification](verification.md) records model proofs, Java conformance, native execution, and visual evidence separately. The formal layer checks explicit models; it does not run in Minecraft or prove their Java translation or rendering behavior.
+
+## Texture-only container coverage
+
+`ContainerTargets.artwork()` admits twenty PNG slots per game layout. `defaultArtwork()` retains the twelve bundled chest/barrel mappings; `defaultArtworkContributions()` adds three installed-source palette corrections. `NativeTrimArtwork` recognizes exact native image fingerprints before changing frame or looted-shulker trim colors. It checks PNG/pixel budgets before decoding, preserves alpha and non-trim pixels, and publishes through the existing immutable resource generation. Unknown or absent images remain inherited; selected explicit Artwork profiles use the ordinary validated mapping path instead.
+
+No pot, shulker, frame, or brushable model is generated. Native ownership and effective resource precedence come from the existing source adapter. The suspicious-block loader continues choosing vanilla brushing-stage models or Lootr's spent model; its block-entity renderer handles the emerging item. Additional texture support does not expand preview subjects or imply compatibility with injections targeting vanilla renderer classes.
+
+The archive integration test reads all four pinned Lootr JARs as external inputs. It checks exact trim/body/alpha behavior, explicit overrides, unknown-image fallback, and exported-profile reimport. Those checks establish resource processing, not rendered world appearance.

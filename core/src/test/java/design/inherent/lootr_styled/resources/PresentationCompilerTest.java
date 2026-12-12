@@ -209,7 +209,8 @@ class PresentationCompilerTest {
               memory,
               null,
               bytes -> BlockModels.validate(JsonDocuments.object(bytes)));
-      assertEquals(targets.artwork(), result.resources().ids());
+      var bundled = new java.util.HashSet<>(targets.defaultArtwork().keySet());
+      assertEquals(bundled, result.resources().ids());
       assertEquals(12, result.resources().ids().size());
       assertTrue(result.status().stream().noneMatch(s -> s.contains("refused")));
       for (var entry : targets.defaultArtwork().entrySet()) {

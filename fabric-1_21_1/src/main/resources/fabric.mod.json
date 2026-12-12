@@ -3,7 +3,7 @@
   "id": "lootr_styled",
   "version": "${version}",
   "name": "Lootr: Styled",
-  "description": "Choose shapes and textures for Lootr chests and barrels, or make your own artwork profile.",
+  "description": "Choose textures for Lootr containers and shapes for its chests and barrels, or make your own artwork profile.",
   "authors": [
     "inherent.design contributors"
   ],

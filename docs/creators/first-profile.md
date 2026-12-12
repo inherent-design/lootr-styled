@@ -70,3 +70,9 @@ Trying an exported Artwork copy alone can also look different before any edit. D
 This 1.21.1 example gives the copied model a new flat-green surface PNG. A keeps the applied barrel while B tries the copied Models; the shape is unchanged. Select the intended Models and Artwork separately before saving and reloading.
 
 [Profiles](../profiles.md#local-profiles-and-exports) and [barrel rendering](../developers/barrels.md) describe the export and rendering rules in detail.
+
+## Edit other container textures
+
+The artwork copy also includes available frame, pot, shulker, and spent suspicious-block images. Follow the [target table](../profiles.md#additional-artwork-targets) and change one visible detail first. Preserve dimensions, alpha, and the renderer's UV layout. `SOURCES.json` lists unavailable additional slots when the installed Lootr resources do not provide them; those omissions do not turn into placeholder textures.
+
+Save and reload resources, then check these edits on the corresponding world container. The menu preview remains chest/barrel-only. Check looted and unlooted appearances separately; shulker opening motion, pot decorations and breakage, frame items, and brushing-stage models remain Lootr behavior. Spent sand/gravel images are complete textures and do not automatically adapt to a different pack's ground artwork.

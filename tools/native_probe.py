@@ -129,7 +129,7 @@ def require_stopped(fixture):
     raise ValueError(f'Fixture process {pid} may still be running; stop it before preparing {fixture}')
 
 
-def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False, semantic_completion_pair=False, semantic_search=False, semantic_list=False, semantic_keyboard=False, semantic_cancellation=False, semantic_journey=False, workflow_cleanup=False, semantic_viewport=False, semantic_comparison=False, motion_geometry=False, creator_journey=False, saved_status=False, creator_barrel=False, state_grid=False, motion_comparison=False):
+def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected_private_sprites=None, reform_repository=None, gui_scale=2, graphics_only=False, preview_host=False, production_shutdown=False, production_viewport=False, production_close=False, production_effects=False, production_document=False, production_input=False, production_chooser=False, production_operation=False, production_locale=False, production_preparation=False, production_failure=False, unavailable_home=False, semantic_profiles=False, semantic_subjects=False, semantic_completion=False, semantic_layout=False, semantic_completion_pair=False, semantic_search=False, semantic_list=False, semantic_keyboard=False, semantic_cancellation=False, semantic_journey=False, workflow_cleanup=False, semantic_viewport=False, semantic_comparison=False, motion_geometry=False, creator_journey=False, saved_status=False, creator_barrel=False, state_grid=False, motion_comparison=False, texture_coverage=False):
     if state_grid and (not graphics_only or mode != 'native' or local_profile is not None or motion_geometry):
         raise ValueError('--state-grid requires native --graphics-only without motion or a local profile')
     if saved_status and (mode != 'native' or local_profile is not None or workflow_cleanup):
@@ -188,6 +188,10 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
     if not product.is_file():
         raise ValueError('Build the four product distributions first')
     fixture = ROOT / f'verification/{target}/runs/{mode}{"-profile" if local_profile else ""}{"-scene" if scene else ""}{"-unavailable" if unavailable_home else ""}{"-completion" if semantic_completion else ""}{"-search2" if semantic_search or semantic_list else ""}{"-list" if semantic_list else ""}{"-keyboard" if semantic_keyboard else ""}{"-cancellation" if semantic_cancellation else ""}{"-journey" if semantic_journey else ""}{"-viewport" if semantic_viewport else ""}{"-locale" if production_locale else ""}{"-cleanup" if workflow_cleanup else ""}{"-status" if saved_status else ""}{"-creator" if creator_journey else ""}{"-barrel" if creator_barrel else ""}{"-comparison" if semantic_comparison else ""}{"-state-grid" if state_grid else ""}{"-motion" if motion_comparison else ""}'
+    if texture_coverage:
+        if mode != 'native' or local_profile is not None:
+            raise ValueError('--texture-coverage requires native mode without a local profile')
+        fixture = fixture.with_name(fixture.name + '-textures')
     require_stopped(fixture)
     if fixture.is_symlink() or any(parent.is_symlink() for parent in fixture.parents if parent != ROOT.parent):
         raise ValueError('Fixture paths must not contain symbolic links')
@@ -255,6 +259,11 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
                      *(f'{name}.png' for name in CAPTURES)):
         (fixture / previous).unlink(missing_ok=True)
     configuration.mkdir(parents=True, exist_ok=True)
+    texture_marker = fixture / '.lootr-styled-texture-coverage'
+    if texture_coverage:
+        texture_marker.write_text('Actual applied texture bytes and block-atlas observations only\n')
+    else:
+        texture_marker.unlink(missing_ok=True)
     if semantic_search or semantic_list:
         for path, expected_bytes in search_sources:
             path.parent.mkdir(exist_ok=True)
@@ -500,6 +509,8 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         command.append('-PcompletionProbe=true')
     if unavailable_home:
         command.append('-PunavailableHome=true')
+    if texture_coverage:
+        command.append('-PtextureCoverage=true')
     if scene:
         command.append('-Pscene=true')
     if local_profile:
@@ -573,6 +584,18 @@ def require_header_offers(data):
                        or c['x'] < row['locationX'] or c['width'] <= 0
                        or c['x'] + c['width'] > row['viewportWidth'] for c in controls)):
             raise RuntimeError('Ordinary navigation changed its stable native header offer')
+
+
+def require_texture_coverage(data):
+    snapshots = data.get('snapshots', [])
+    if len(snapshots) != 2:
+        raise RuntimeError('Texture coverage requires initial-load and reload observations')
+    for snapshot in snapshots:
+        rows = snapshot.get('textureCoverage', [])
+        if (len(rows) != 8 or len({row.get('resource') for row in rows}) != 8
+                or sum(row.get('owner') == 'lootr_styled/generated' for row in rows) != 3
+                or sorted(row.get('changedPixels') for row in rows) != [0,0,0,0,0,208,256,256]):
+            raise RuntimeError('Added container texture observations are incomplete or incorrect')
 
 
 def require_unopened_home(data):
@@ -2210,6 +2233,7 @@ def main():
     parser.add_argument('--production-viewport', action='store_true', help='Only check production camera controls, real window resizing, and retirement')
     parser.add_argument('--state-grid', action='store_true', help='With native --graphics-only, capture all twelve ordinary/trapped/barrel loot and pose combinations')
     parser.add_argument('--graphics-only', action='store_true', help='Only draw frozen domain meshes in the shared viewport; excludes editor and world checks')
+    parser.add_argument('--texture-coverage', action='store_true', help='Verify added container texture bytes and block-atlas slots on initial load and reload')
     parser.add_argument('--scene', action='store_true', help='Create and render a disposable native container world')
     parser.add_argument('--gui-scale', type=int, choices=range(5), default=2, help='Native GUI scale for this disposable fixture (0 is Auto)')
     parser.add_argument('--local-profile', type=Path, help='Copy a bounded test-owned profile into the disposable client')
@@ -2220,7 +2244,7 @@ def main():
         args.semantic_comparison = True
     if args.semantic_journey:
         args.semantic_layout = args.semantic_keyboard = args.semantic_subjects = True
-    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout, args.semantic_completion_pair, args.semantic_search, args.semantic_list, args.semantic_keyboard, args.semantic_cancellation, args.semantic_journey, semantic_viewport=args.semantic_viewport, semantic_comparison=args.semantic_comparison, motion_geometry=args.motion_geometry, creator_journey=args.creator_journey, saved_status=args.saved_status, creator_barrel=args.creator_barrel, state_grid=args.state_grid, motion_comparison=args.motion_comparison)
+    fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout, args.semantic_completion_pair, args.semantic_search, args.semantic_list, args.semantic_keyboard, args.semantic_cancellation, args.semantic_journey, semantic_viewport=args.semantic_viewport, semantic_comparison=args.semantic_comparison, motion_geometry=args.motion_geometry, creator_journey=args.creator_journey, saved_status=args.saved_status, creator_barrel=args.creator_barrel, state_grid=args.state_grid, motion_comparison=args.motion_comparison, texture_coverage=args.texture_coverage)
     chooser_choice = None
     if args.production_chooser and args.local_profile:
         title = json.loads((args.local_profile / 'profile.json').read_text())['title']
@@ -2460,6 +2484,8 @@ def main():
         require_preview_cleanup_modes(data)
         require_preview_review(data)
         require_preview_selection_states(data, fixture)
+    if args.texture_coverage:
+        require_texture_coverage(data)
     summary = {'target': args.target, 'mode': args.mode, 'scope': 'motion-comparison' if args.motion_comparison else 'saved-status' if args.saved_status else 'creator-journey' if args.creator_journey else 'motion-geometry' if args.motion_geometry else 'semantic-comparison' if args.semantic_comparison else 'semantic-viewport' if args.semantic_viewport else 'semantic-journey' if args.semantic_journey else 'semantic-cancellation' if args.semantic_cancellation else 'semantic-keyboard' if args.semantic_keyboard else 'semantic-list' if args.semantic_list else 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}
     if args.semantic_profiles:
         summary['inspectionFeedback'] = inspection_feedback

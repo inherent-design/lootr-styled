@@ -307,6 +307,9 @@ public final class PresentationCompiler {
       if (!target.path().endsWith(".png")) continue;
       if (!targets.artwork().contains(target) || !entry.getValue().path().endsWith(".png"))
         throw new IllegalArgumentException("Unsupported artwork target or source");
+      boolean nativeTrim =
+          selected.profile().id().equals(ClientSettings.DEFAULT)
+              && NativeTrimArtwork.targets(targets).contains(target);
       if (selected.profile().id().equals(ClientSettings.DEFAULT)) {
         var current = inputs.find(target);
         if (current.isPresent()
@@ -318,8 +321,20 @@ public final class PresentationCompiler {
                   + ")");
           continue;
         }
+        if (nativeTrim && current.isEmpty()) {
+          status.add(target + ": native trim unavailable, inherited artwork kept");
+          continue;
+        }
       }
       byte[] bytes = inputs.require(entry.getValue()).bytes();
+      if (nativeTrim) {
+        var corrected = NativeTrimArtwork.compile(target, bytes, images);
+        if (corrected.isEmpty()) {
+          status.add(target + ": unrecognized native trim, inherited artwork kept");
+          continue;
+        }
+        bytes = corrected.orElseThrow();
+      }
       var size = images.validate(bytes);
       output.put(target, bytes);
       var targetMeta = new ResourceId(target.namespace(), target.path() + ".mcmeta");

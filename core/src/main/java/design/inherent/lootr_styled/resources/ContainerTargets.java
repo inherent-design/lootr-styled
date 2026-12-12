@@ -52,7 +52,30 @@ public enum ContainerTargets {
         result.add(ResourceId.parse("lootr:textures/block/" + state + "_" + face + ".png"));
       }
     }
+    result.addAll(additionalArtwork());
     return Set.copyOf(result);
+  }
+
+  /** Texture slots only. Native models, brushing stages, and decorations stay with Lootr. */
+  public Set<ResourceId> additionalArtwork() {
+    var names = new java.util.ArrayList<String>();
+    names.addAll(
+        this == LEGACY
+            ? List.of("shulker", "shulker_opened", "entity/loot_pot", "entity/loot_pot_open")
+            : List.of(
+                "entity/shulker_box/normal",
+                "entity/shulker_box/normal_opened",
+                "entity/pot/normal",
+                "entity/pot/normal_opened"));
+    names.addAll(
+        List.of(
+            "block/gold_planks",
+            "block/silver_planks",
+            "block/suspicious_sand_open",
+            "block/suspicious_gravel_open"));
+    return names.stream()
+        .map(n -> ResourceId.parse("lootr:textures/" + n + ".png"))
+        .collect(Collectors.toUnmodifiableSet());
   }
 
   public Map<ResourceId, ResourceId> defaultArtwork() {
@@ -63,13 +86,20 @@ public enum ContainerTargets {
           ResourceId.parse("lootr_styled:textures/default/" + LEGACY.chestNames.get(i) + ".png"));
     }
     for (var target : artwork()) {
-      if (target.path().startsWith("textures/block/")) {
+      if (target.path().startsWith("textures/block/") && !additionalArtwork().contains(target)) {
         result.put(
             target,
             ResourceId.parse(
                 "lootr_styled:textures/default/" + target.path().substring("textures/".length())));
       }
     }
+    return Map.copyOf(result);
+  }
+
+  /** Bundled artwork plus palette corrections derived from installed native textures. */
+  public Map<ResourceId, ResourceId> defaultArtworkContributions() {
+    var result = new HashMap<>(defaultArtwork());
+    for (var target : NativeTrimArtwork.targets(this)) result.put(target, target);
     return Map.copyOf(result);
   }
 

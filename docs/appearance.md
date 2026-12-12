@@ -47,12 +47,25 @@ Older settings can contain `ON`. It followed the same automatic adaptation path 
 
 ## Container coverage
 
-| Container              | Styled coverage                                                             |
-| ---------------------- | --------------------------------------------------------------------------- |
-| Ordinary chest         | Artwork and supported native/installed chest rig                            |
-| Trapped chest          | Separate artwork/rig identity; retain trapped distinctions                  |
-| Barrel                 | Default or inherited geometry, artwork, and independent physical open state |
-| Other Lootr containers | Upstream behavior; not part of this appearance coverage                     |
+| Container              | Artwork                                                                           | Geometry and behavior                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Ordinary/trapped chest | Default textures and custom profiles                                              | Supported native/installed chest rigs; trapped identities remain separate                |
+| Barrel                 | Default textures and custom profiles                                              | Default or inherited geometry; looted and physical open/closed states remain independent |
+| Chest minecart         | Shared ordinary-chest artwork                                                     | Lootr's cart renderer; no additional rig compatibility promise                           |
+| Item frame             | Default frame trim palette and custom profiles                                    | Lootr's frame, backing, displayed item, and rotation                                     |
+| Shulker box            | Default looted trim palette and custom profiles; unlooted artwork already matches | Lootr's geometry and lid motion                                                          |
+| Decorated pot          | Custom profiles; existing trim already matches Default                            | Lootr's decorated sides, wobble, and distinct broken looted appearance                   |
+| Suspicious sand/gravel | Custom spent-texture replacements; Default inherits                               | Vanilla resource-pack brushing stages and Lootr's emerging-item renderer                 |
+
+Default's frame and looted-shulker palette corrections use recognized installed Lootr images. Explicit Lootr-specific pack textures take precedence. If a native image is missing or unrecognized, it stays inherited, with the reason available in Inspect resources. No new upstream textures are bundled. The frame wood images are shared Lootr resources: changing the gold image also changes particle colors for chests, shulkers, and, on 26.3, copper chests. It does not replace those entity textures or models.
+
+Artwork profiles can replace these additional textures without selecting geometry. Pots and shulkers use custom Lootr renderers; sharing vanilla model parts does not automatically provide FA+Objects, Fancy World Animations, or other vanilla-renderer compatibility. New model adapters are not included. Copper chest surfaces and models, and other unlisted renderers, remain inherited.
+
+A looted suspicious block uses a complete Lootr texture, not a transparent overlay on arbitrary installed sand or gravel. Replacing that spent texture does not change the four vanilla brushing-stage models. It will not automatically match every resource pack's sand/gravel artwork.
+
+Mappings address the listed Lootr texture slots. Alternate Lootr artwork modes or pack renderers that use different resources remain inherited.
+
+The in-menu preview offers ordinary chests, trapped chests, and barrels. Check custom frame, pot, shulker, and suspicious-block artwork in the world after saving and reloading resources; those containers are not additional preview subjects.
 
 ## Loot appearance and physical pose
 

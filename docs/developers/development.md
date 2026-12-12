@@ -99,9 +99,13 @@ Interrupted preparation or export does not undo completed work. Inspect the mark
 
 ## Artwork handoffs
 
-[NOTICE](../../NOTICE) records source credits and terms. An artwork handoff includes the twelve native chest/barrel PNGs, any auxiliary maps and geometry, profile mappings, source hashes, modification notes, and a comparison preview. Keep editable body, trim, and mask layers where available. Donor archives and private authoring inputs remain outside the product.
+[NOTICE](../../NOTICE) records source credits and terms. A bundled artwork handoff includes the twelve native chest/barrel PNGs, any auxiliary maps and geometry, profile mappings, source hashes, modification notes, and a comparison preview. Keep editable body, trim, and mask layers where available. Donor archives and private authoring inputs remain outside the product.
 
 Native-slot inputs live under `resources/assets/lootr_styled/textures/default/`; two packed barrel maps live under `resources/assets/lootr_styled/textures/block/default/barrel/`. [The artwork manifest](../../resources/lootr-styled-artwork.json) binds fourteen images; [the content manifest](../../resources/lootr-styled-content.json) binds eight state/UV model inputs. Packed and native-slot variants must retain the same geometry. Explicit overrides and refused artwork must not reveal a hidden Default skin.
+
+Frame and looted-shulker trim corrections read installed Lootr images; do not add those source or generated PNGs to the bundled artwork inventory. Update their recognized fingerprints only after checking exact source provenance, trim pixels, body/alpha preservation, and both game layouts. Pots and suspicious-block defaults remain inherited. [Profile targets](../profiles.md#additional-artwork-targets) lists the editable texture slots.
+
+To exercise the external-image integration test, pass all four pinned Lootr JAR paths in `-PlootrArtworkArchives`, separated by the host path separator (`:` on macOS/Linux, `;` on Windows), to `:core:test`. The four `verification/<target>/build.gradle` dependency declarations pin Lootr; [the additional-input manifest](../../verification/inputs.json) owns the optional verification inputs. This optional test uses the installed archives; it never copies upstream artwork into test resources.
 
 For a replacement, validate the profile and decoded images, then inspect normal/trapped, looted/unlooted, and open/closed states. Check seams, alpha, handles, native mips, export, and both game targets. Update the owning contracts with behavior actually integrated; an authoring export alone does not change the built-in profile.
 

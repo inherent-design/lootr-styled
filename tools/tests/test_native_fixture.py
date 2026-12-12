@@ -38,6 +38,21 @@ def document_result():
     return result
 
 
+class TextureCoverageTest(unittest.TestCase):
+    def test_both_observations_and_all_changed_and_inherited_slots_are_required(self):
+        rows=[dict(resource=f'lootr:textures/test{i}.png',
+                   owner='lootr_styled/generated' if count else 'mod/lootr',
+                   changedPixels=count) for i,count in enumerate([0,0,0,0,0,208,256,256])]
+        data=dict(snapshots=[dict(textureCoverage=copy.deepcopy(rows)),dict(textureCoverage=copy.deepcopy(rows))])
+        native_probe.require_texture_coverage(data)
+        for mutate in [lambda d:d['snapshots'].pop(),
+                       lambda d:d['snapshots'][1]['textureCoverage'].pop(),
+                       lambda d:d['snapshots'][0]['textureCoverage'][5].update(changedPixels=0),
+                       lambda d:d['snapshots'][1]['textureCoverage'][6].update(owner='mod/lootr')]:
+            broken=copy.deepcopy(data);mutate(broken)
+            with self.assertRaises(RuntimeError): native_probe.require_texture_coverage(broken)
+
+
 class NativeFixtureTest(unittest.TestCase):
     def test_new_comparison_and_motion_scopes_refuse_conflicting_fixtures_before_preparation(self):
         with patch.object(native_probe, 'reform_dependency', side_effect=AssertionError('Input work began before scope validation')):

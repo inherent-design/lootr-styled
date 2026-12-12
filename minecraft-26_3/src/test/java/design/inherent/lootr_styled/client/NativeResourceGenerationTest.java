@@ -74,6 +74,13 @@ class NativeResourceGenerationTest {
         nativePack.entries.put(Identifier.parse(entry.getKey().toString()), image);
       }
     }
+    for (var id : TARGETS.additionalArtwork())
+      nativePack.entries.put(
+          Identifier.parse(id.toString()),
+          own.entries.values().stream()
+              .filter(bytes -> bytes.length > 8 && bytes[0] == (byte) 137)
+              .findFirst()
+              .orElseThrow());
     return List.of(vanilla, nativePack, own);
   }
 

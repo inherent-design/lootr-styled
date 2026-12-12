@@ -10,6 +10,8 @@ Keep loader-independent policy/profile/geometry code in `core/`, shared client s
 
 Adapt supported effective vanilla models/rigs before explicit Lootr-specific profile overrides. Publish no vanilla model override, and bundle no replacement chest geometry. Models, Artwork, and Auto/Off adaptation remain independent. Default supplies the selected barrel geometry/artwork; Inherit resource packs retains installed resources, and explicit Lootr pack overrides keep precedence. Follow [Profiles](docs/profiles.md), [Architecture](docs/developers/architecture.md), and [Barrel rendering](docs/developers/barrels.md) for exact contracts and budgets.
 
+Texture-only coverage for item frames, shulkers, pots, and suspicious blocks must preserve Lootr models, decorations, physical animation, and brushing stages. Derive Default palette corrections only from recognized installed native images; retain explicit pack overrides and inherit unknown images. Do not bundle upstream texture pixels or imply new preview subjects or renderer bridges from texture support.
+
 Do not introduce a server style protocol, remote resource fetching, executable profile metadata, or gameplay authority. Preserve foreign namespaces and independently owned pack resources. Do not copy restricted artwork, donor rigs, upstream binaries, or decompiled implementations into the product. Accepted artwork needs provenance and applicable permission. Keep pending preview inputs out of public/base/source artifacts and public history; retain provenance without claiming a clean-room process.
 
 ## Settings and interface

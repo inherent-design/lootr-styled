@@ -4,11 +4,13 @@ Default artwork in a staged, shader-lit scene.
 
 # Lootr: Styled
 
-Choose shapes and textures for [Lootr](https://modrinth.com/mod/lootr) chests and barrels, or make your own artwork profile. Styled is a client-side addon; Lootr continues to handle the loot and each player's looted state.
+Choose textures for [Lootr](https://modrinth.com/mod/lootr) containers and shapes for its chests and barrels, or make your own artwork profile. Styled is a client-side addon; Lootr continues to handle the loot and each player's looted state.
 
 Styled's intended companion setup is **Fresh Animations + FA+Objects**. Both are optional; Styled also works without them.
 
-**Models** and **Artwork** are independent. Bundled Default supplies barrel geometry and chest/barrel artwork; it does not replace chest geometry. You can also inherit supported resources from installed packs, including supported Fresh Objects rigs.
+**Models** and **Artwork** are independent. Default supplies barrel geometry, chest/barrel artwork, and matching frame/shulker trim colors. It does not replace chest geometry. You can also inherit supported resources from installed packs, including supported Fresh Objects rigs.
+
+Custom Artwork profiles can also replace pot and spent suspicious-block textures while keeping Lootr's models. [Container coverage](docs/appearance.md#container-coverage) explains inherited artwork, physical states, and limits.
 
 ## Install
 

@@ -86,11 +86,17 @@ public final class ProfileExporter {
     var mappings = new JsonObject();
     var models = new JsonObject();
     var origins = new JsonObject();
+    var unavailable = new com.google.gson.JsonArray();
     for (var id :
         targets.artwork().stream()
             .sorted(java.util.Comparator.comparing(ResourceId::toString))
             .toList()) {
-      var captured = inputs.require(id);
+      var found = inputs.find(id);
+      if (found.isEmpty() && targets.additionalArtwork().contains(id)) {
+        unavailable.add(id.toString());
+        continue;
+      }
+      var captured = found.orElseGet(() -> inputs.require(id));
       byte[] bytes = captured.bytes();
       var size = images.validate(bytes);
       assets.put(id, bytes);
@@ -156,6 +162,7 @@ public final class ProfileExporter {
     var provenance = new JsonObject();
     provenance.addProperty("note", "Local editing copy. Original artwork licenses still apply.");
     provenance.add("resources", origins);
+    provenance.add("unavailable", unavailable);
     write(destination.resolve("SOURCES.json"), provenance);
     var profile = new JsonObject();
     profile.addProperty("format", 1);
