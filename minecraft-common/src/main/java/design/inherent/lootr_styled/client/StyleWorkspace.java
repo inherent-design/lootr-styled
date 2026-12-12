@@ -60,7 +60,7 @@ final class StyleWorkspace {
     return new ClientWorkflowLayout.Category(
         SETTINGS,
         Component.literal("Settings"),
-        Component.literal("Choose models, artwork, and Fresh Objects adaptation."));
+        Component.literal("Choose models and artwork, and configure resource-pack support."));
   }
 
   static ClientWorkflowLayout.Category profiles() {

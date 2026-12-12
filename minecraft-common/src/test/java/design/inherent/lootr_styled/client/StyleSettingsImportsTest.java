@@ -34,8 +34,42 @@ final class StyleSettingsImportsTest {
               raw.equals("OFF") ? ClientSettings.Fresh.OFF : ClientSettings.Fresh.AUTO,
               settings.fresh());
           assertFalse(settings.enabled());
+          assertEquals(ClientSettings.PotTextures.AUTO, settings.potTextures());
           assertEquals("missing:kept", settings.models().toString());
         } else assertTrue(inspected.candidate().isEmpty());
+      }
+    }
+  }
+
+  @Test
+  void explicitPotModesRemainIndependentAndInvalidValuesRemainRepairable() throws Exception {
+    for (var format : StyleSettingsImports.formats()) {
+      for (var raw : List.of("AUTO", "OFF", "ON", "Off", "unknown")) {
+        var values =
+            "{\"enabled\":true,\"models\":\"lootr_styled:default\",\"artwork\":\"lootr_styled:default\",\"freshObjects\":\"OFF\",\"potTextures\":\""
+                + raw
+                + "\"}";
+        var text =
+            format.id().toString().endsWith("schema_json")
+                ? "{\"schemaVersion\":1,\"values\":" + values + "}"
+                : values;
+        var draft =
+            format
+                .read(
+                    new ImportInput(
+                        "Pot settings",
+                        text.getBytes(StandardCharsets.UTF_8),
+                        StyleSettingsStore.MAXIMUM_BYTES))
+                .draft();
+        assertEquals(new DraftNode.Scalar(raw), draft.at(FieldPath.ROOT.field("potTextures")));
+        var candidate =
+            draft.inspect(StyleSettingsStore.DEFINITION, StyleSettingsStore.LIMITS).candidate();
+        if (raw.equals("AUTO") || raw.equals("OFF")) {
+          assertEquals(
+              ClientSettings.PotTextures.valueOf(raw),
+              candidate.orElseThrow().value().potTextures());
+          assertEquals(ClientSettings.Fresh.OFF, candidate.orElseThrow().value().fresh());
+        } else assertTrue(candidate.isEmpty());
       }
     }
   }

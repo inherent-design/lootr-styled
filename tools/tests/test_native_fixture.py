@@ -42,15 +42,26 @@ class TextureCoverageTest(unittest.TestCase):
     def test_both_observations_and_all_changed_and_inherited_slots_are_required(self):
         rows=[dict(resource=f'lootr:textures/test{i}.png',
                    owner='lootr_styled/generated' if count else 'mod/lootr',
-                   changedPixels=count) for i,count in enumerate([0,0,0,0,0,208,256,256])]
-        data=dict(snapshots=[dict(textureCoverage=copy.deepcopy(rows)),dict(textureCoverage=copy.deepcopy(rows))])
+                   changedPixels=count) for i,count in enumerate([0,0,94,108,165,208,256,256])]
+        data=dict(checkScope='texture-coverage', nativeSettingsUiExcluded=True, snapshots=[dict(textureCoverage=copy.deepcopy(rows)),dict(textureCoverage=copy.deepcopy(rows))])
         native_probe.require_texture_coverage(data)
-        for mutate in [lambda d:d['snapshots'].pop(),
+        for mutate in [lambda d:d.pop('checkScope'),
+                       lambda d:d.update(nativeSettingsUiExcluded=False),
+                       lambda d:d['snapshots'].pop(),
                        lambda d:d['snapshots'][1]['textureCoverage'].pop(),
                        lambda d:d['snapshots'][0]['textureCoverage'][5].update(changedPixels=0),
                        lambda d:d['snapshots'][1]['textureCoverage'][6].update(owner='mod/lootr')]:
             broken=copy.deepcopy(data);mutate(broken)
             with self.assertRaises(RuntimeError): native_probe.require_texture_coverage(broken)
+
+
+    def test_resource_only_case_refuses_ui_or_world_scope_before_input_work(self):
+        with patch.object(native_probe, 'reform_dependency', side_effect=AssertionError('Input work began')):
+            for options in (dict(mode='fresh'), dict(mode='native', scene=True),
+                            dict(mode='native', saved_status=True),
+                            dict(mode='native', semantic_profiles=True)):
+                with self.assertRaises(ValueError):
+                    native_probe.prepare('neoforge-1_21_1', texture_coverage=True, **options)
 
 
 class NativeFixtureTest(unittest.TestCase):

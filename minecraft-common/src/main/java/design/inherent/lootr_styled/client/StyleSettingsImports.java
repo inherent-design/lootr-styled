@@ -16,6 +16,7 @@ import java.util.List;
 /** The supported document formats with the same narrow legacy migration as native settings. */
 final class StyleSettingsImports {
   private static final FieldPath FRESH = FieldPath.ROOT.field("freshObjects");
+  private static final FieldPath POT_TEXTURES = FieldPath.ROOT.field("potTextures");
 
   private StyleSettingsImports() {}
 
@@ -61,6 +62,9 @@ final class StyleSettingsImports {
         var draft = decoded.draft();
         if (draft.at(FRESH) instanceof DraftNode.Scalar value && value.raw().equals("ON")) {
           draft = draft.change(FRESH, ignored -> new DraftNode.Scalar("AUTO"));
+        }
+        if (draft.at(POT_TEXTURES) instanceof DraftNode.Missing) {
+          draft = draft.change(POT_TEXTURES, ignored -> new DraftNode.Scalar("AUTO"));
         }
         return new Decoded(draft, decoded.sourceSchemaVersion());
       }

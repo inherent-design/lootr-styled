@@ -9,6 +9,11 @@ dependencies {
 }
 
 tasks.named('test') {
+    if (providers.gradleProperty('potArtworkPack').isPresent()) {
+        def pack = rootProject.file(providers.gradleProperty('potArtworkPack').get())
+        inputs.file pack
+        systemProperty 'styled.potArtworkPack', pack.absolutePath
+    }
     if (providers.gradleProperty('lootrArtworkArchives').isPresent()) {
         def archives = providers.gradleProperty('lootrArtworkArchives').get()
         inputs.files archives.split(java.io.File.pathSeparator)

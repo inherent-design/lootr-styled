@@ -148,7 +148,13 @@ public final class NativeProbe {
       } else if (stage == 1 && reloaded) {
         snapshots.add(NativeBindings.capture(mc, mode));
         REPORT.add("snapshots", snapshots);
-        if (Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-saved-status"))) {
+        if (Files.isRegularFile(
+            mc.gameDirectory.toPath().resolve(".lootr-styled-texture-coverage"))) {
+          REPORT.addProperty("checkScope", "texture-coverage");
+          REPORT.addProperty("nativeSettingsUiExcluded", true);
+          REPORT.addProperty("passed", true);
+          finish(mc, null);
+        } else if (Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-saved-status"))) {
           savedStatus = new SavedStatusProbe(mc);
           stage = 39;
         } else if (Files.exists(

@@ -180,6 +180,16 @@ def prepare(target, mode, fetch=False, scene=False, local_profile=None, expected
         raise ValueError('An explicit private-sprite count requires a local profile and range 0..128')
     if workflow_cleanup and (mode != 'native' or local_profile is not None or semantic_profiles or semantic_comparison):
         raise ValueError('Workflow cleanup requires its independent native owner fixture')
+    if texture_coverage and (mode != 'native' or local_profile is not None or any((
+            scene, graphics_only, preview_host, production_shutdown, production_viewport,
+            production_close, production_effects, production_document, production_input,
+            production_chooser, production_operation, production_locale, production_preparation,
+            production_failure, unavailable_home, semantic_profiles, semantic_subjects,
+            semantic_completion, semantic_layout, semantic_completion_pair, semantic_search,
+            semantic_list, semantic_keyboard, semantic_cancellation, semantic_journey,
+            workflow_cleanup, semantic_viewport, semantic_comparison, motion_geometry,
+            creator_journey, saved_status, creator_barrel, state_grid, motion_comparison))):
+        raise ValueError('--texture-coverage requires its standalone native resource fixture')
     library = reform_dependency(target, reform_repository)
     game = '26.3' if target.endswith('26_3') else '1.21.1'
     loader = 'fabric' if target.startswith('fabric') else 'neoforge'
@@ -587,14 +597,16 @@ def require_header_offers(data):
 
 
 def require_texture_coverage(data):
+    if (data.get('checkScope') != 'texture-coverage' or data.get('nativeSettingsUiExcluded') is not True):
+        raise RuntimeError('Texture coverage requires an explicitly resource-only result')
     snapshots = data.get('snapshots', [])
     if len(snapshots) != 2:
         raise RuntimeError('Texture coverage requires initial-load and reload observations')
     for snapshot in snapshots:
         rows = snapshot.get('textureCoverage', [])
         if (len(rows) != 8 or len({row.get('resource') for row in rows}) != 8
-                or sum(row.get('owner') == 'lootr_styled/generated' for row in rows) != 3
-                or sorted(row.get('changedPixels') for row in rows) != [0,0,0,0,0,208,256,256]):
+                or sum(row.get('owner') == 'lootr_styled/generated' for row in rows) != 6
+                or sorted(row.get('changedPixels') for row in rows) != [0,0,94,108,165,208,256,256]):
             raise RuntimeError('Added container texture observations are incomplete or incorrect')
 
 
@@ -2486,7 +2498,7 @@ def main():
         require_preview_selection_states(data, fixture)
     if args.texture_coverage:
         require_texture_coverage(data)
-    summary = {'target': args.target, 'mode': args.mode, 'scope': 'motion-comparison' if args.motion_comparison else 'saved-status' if args.saved_status else 'creator-journey' if args.creator_journey else 'motion-geometry' if args.motion_geometry else 'semantic-comparison' if args.semantic_comparison else 'semantic-viewport' if args.semantic_viewport else 'semantic-journey' if args.semantic_journey else 'semantic-cancellation' if args.semantic_cancellation else 'semantic-keyboard' if args.semantic_keyboard else 'semantic-list' if args.semantic_list else 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}
+    summary = {'target': args.target, 'mode': args.mode, 'scope': 'texture-coverage' if args.texture_coverage else 'motion-comparison' if args.motion_comparison else 'saved-status' if args.saved_status else 'creator-journey' if args.creator_journey else 'motion-geometry' if args.motion_geometry else 'semantic-comparison' if args.semantic_comparison else 'semantic-viewport' if args.semantic_viewport else 'semantic-journey' if args.semantic_journey else 'semantic-cancellation' if args.semantic_cancellation else 'semantic-keyboard' if args.semantic_keyboard else 'semantic-list' if args.semantic_list else 'semantic-search' if args.semantic_search else 'semantic-completion-pair' if args.semantic_completion_pair else 'semantic-layout' if args.semantic_layout else 'semantic-completion' if args.semantic_completion else 'semantic-subjects' if args.semantic_subjects else 'semantic-profiles' if args.semantic_profiles else 'unavailable-home' if args.unavailable_home else 'production-failure' if args.production_failure else 'production-preparation' if args.production_preparation else 'production-locale' if args.production_locale else 'production-operation' if args.production_operation else 'production-chooser' if args.production_chooser else 'production-input' if args.production_input else 'production-document' if args.production_document else 'production-effects' if args.production_effects else 'production-close' if args.production_close else 'production-viewport' if args.production_viewport else 'production-shutdown' if args.production_shutdown else 'preview-host' if args.preview_host else 'graphics-only' if args.graphics_only else 'settings-and-resources', 'artifactSha256': digest(product), 'snapshots': len(data.get('snapshots', [])), 'report': str(report.relative_to(ROOT))}
     if args.semantic_profiles:
         summary['inspectionFeedback'] = inspection_feedback
         summary['actionHelp'] = action_help

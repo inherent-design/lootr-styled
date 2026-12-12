@@ -8,9 +8,26 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 final class ClientSettingsMigrationTest {
+  @Test
+  void potTexturesDefaultAutoRoundTripOffAndRejectUnknownModes() {
+    var old = ClientSettings.parse("{\"format\":1}".getBytes(StandardCharsets.UTF_8));
+    assertEquals(ClientSettings.PotTextures.AUTO, old.potTextures());
+    var off =
+        new ClientSettings(
+            true, old.models(), old.artwork(), old.fresh(), ClientSettings.PotTextures.OFF);
+    assertEquals(off, ClientSettings.parse(off.toJson().getBytes(StandardCharsets.UTF_8)));
+    for (var value : List.of("ON", "on", "auto", "AUTO ", ""))
+      assertThrows(
+          IllegalArgumentException.class,
+          () ->
+              ClientSettings.parse(
+                  ("{\"format\":1,\"potTextures\":\"" + value + "\"}")
+                      .getBytes(StandardCharsets.UTF_8)));
+  }
+
   private static byte[] settings(String fresh) {
     return ClientSettings.STARTER
-        .replace("\"AUTO\"", "\"" + fresh + "\"")
+        .replace("\"freshObjects\": \"AUTO\"", "\"freshObjects\": \"" + fresh + "\"")
         .getBytes(StandardCharsets.UTF_8);
   }
 

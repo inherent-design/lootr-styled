@@ -1,37 +1,62 @@
 # Runtime dependency admission
 
-The exact version used to build Styled, the versions it accepts at runtime, and the version selected by a pack are separate. Admission allows a compatible update to be tried; it does not install it, update a pack, restart Minecraft, or test a future release.
+Engineering inputs, accepted installed versions, and pack selections are separate. An admission range allows an update attempt; it does not install the update or establish that every release in the range was tested.
 
 ## Required re:form library
 
-The [manifest](../../gradle/reform.json) records original four-target JAR hashes, the API floor/ceiling, and exact development exceptions. Stable admission is `>=0.8.0 <0.9.0` on Fabric and `[0.8.0,0.9.0)` on NeoForge. A reviewed floor RC adds a disjoint exact singleton to the NeoForge envelope because Maven orders it below the stable floor; the early guard still rejects every unlisted candidate. The build generates loader declarations and the early policy from the same facts. Published artifacts keep their own metadata.
+[gradle/reform.json](../../gradle/reform.json) records the exact four-target build hashes, API bounds, and any reviewed development exceptions. The build generates loader declarations and the early guard policy from those facts.
 
-Both entrypoints check raw installed metadata before settings, owners, workers, or listeners register. The guard rejects beta, snapshot, unknown schemes, and unlisted prereleases. An exact reviewed `x.y.z-dev.N` or `x.y.z-rc.N` needs its own manifest exception. The exact build baseline is public `0.8.0`, with no private exceptions. Development builds, release candidates, and the private 0.7 series are refused. Public 0.7 libraries do not supply the explicit preview-presentation APIs used here. Published Styled releases retain their own requirements. SemVer build metadata such as the suffix `+build.2` does not make a stable version a prerelease; the version must still satisfy the bounds. Arbitrary game/loader suffixes are not stripped. The next family's prerelease remains refused even if a loader orders it below the final upper bound.
+The stable API family is `>=0.8.0 <0.9.0` on Fabric and `[0.8.0,0.9.0)` on NeoForge. Compatible patches within that family do not require an engineering-pin update just to start; the exact build baseline remains in the manifest.
 
-re:form is mandatory when Enabled is false or Fresh Objects is Off as well. Optional rendering fallback cannot replace a missing settings library.
+Both entrypoints inspect raw installed metadata before registering settings, workers, owners, or listeners. Beta, snapshot, unknown version schemes, and unlisted prereleases are refused; no private exceptions are declared by the current manifest.
+
+re:form is mandatory even when Enabled, Fresh Objects, or Pot textures is Off. Optional rendering fallback cannot replace the settings library.
 
 ## Startup failures and recovery
 
-| Code                     | Meaning and recovery                                                                                                                                                                                                                                                                             |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `reform.runtime_refused` | Installed version is outside policy. The report names the installed value, family, baseline, and pre-registration refusal. Install the matching game/loader library or restore the previous compatible mod pair. Disabling Fresh Objects is not a workaround.                                    |
-| `reform.policy_invalid`  | Packaged policy is absent or inconsistent. Reinstall the correct Styled artifact.                                                                                                                                                                                                                |
-| `reform.linkage_failed`  | An original linkage failure occurred after initialization entered. Startup stops with its cause retained. Registration may have begun; inspect the original error and restore the coherent dependency set before restarting. No rollback, unloaded hook, or safe same-process retry is promised. |
+The loader/log report remains available when the settings UI cannot open. Use its code and installed version to choose recovery, without attributing unrelated dependency failures to re:form.
 
-A later failure may come from another dependency; passing admission does not attribute every error to re:form. VM/resource failures and errors after initialization begins must not be hidden by optional fallback. Keep diagnostics in loader/log output when the settings UI cannot open, without repeated per-frame warnings.
+- **`reform.runtime_refused`:** the installed value is outside the declared policy. Install the matching game/loader library or restore the previous compatible mod pair; disabling Fresh Objects does not bypass the requirement.
+- **`reform.policy_invalid`:** the packaged policy is absent or inconsistent. Reinstall the correct Styled artifact.
+- **`reform.linkage_failed`:** initialization entered and encountered an original linkage failure. Registration may have begun; retain the cause and restore a coherent dependency set before restarting.
+
+A linkage failure does not promise rollback, unloaded hooks, or safe same-process retry. VM/resource errors and failures after initialization begins must not be hidden as optional absence or repeated per-frame warnings.
 
 ## Optional resources and native fallback
 
-EMF/ETF/Fresh adaptation has its own [version/resource prerequisites](dependencies.md#optional-resources-and-coupled-updates) and [rig contract](../profiles.md#chest-rigs). Off never enters the optional adapter. Missing optional content is unavailable, not an invented error. Unsupported metadata/rigs retain the requested choice and use declared native fallback. Auto does not force an unavailable or unsupported rig to load.
+EMF/ETF/Fresh adaptation has its own [version/resource requirements](dependencies.md#optional-resources-and-coupled-updates) and [rig contract](../profiles.md#chest-rigs). Off does not enter the automatic adapter; unsupported or absent content retains the requested choice and uses the declared native fallback.
 
-Do not add an unconditional optional-mod predicate that blocks an installation whose adapter is inactive. Lootr's own required upstream dependencies still apply. A fallback is safe only where the complete affected unit can remain inactive before effects. Failed injection, entered native work, persistence failure, or uncertain publication cannot be hidden by catching and continuing. Admission never rewrites saved settings to Off or grants automatic quarantine/relaunch.
+Pot textures Auto reads compatible installed artwork rather than another mod's classes. Unsupported image size, alpha, or animation keeps Lootr's body with a diagnostic; Off disables that transfer; an unavailable Auto request is not silently rewritten to Off.
+
+Do not make an inactive optional adapter's dependency a universal startup requirement. Lootr's own mandatory dependencies still apply, and Auto cannot force an unsupported resource or model to load.
+
+Fallback is safe only where the complete affected unit can remain inactive before effects. Failed injection, entered native work, persistence failure, and uncertain publication must not be hidden by catching and continuing.
+
+Admission never rewrites a choice to Off or grants automatic quarantine or relaunch. [Settings/application behavior](../profiles.md#save-apply-and-recover) keeps edited, saved, pending reload, and running appearance distinct.
+
+## Private candidates and version parsing
+
+A reviewed candidate needs an exact `x.y.z-dev.N` or `x.y.z-rc.N` exception inside the declared API family, plus an explicit engineering repository. It admits no sibling candidate and does not replace the four original build hashes.
+
+When a floor candidate sorts below the stable minimum in Maven, the NeoForge envelope uses a disjoint exact singleton. Keep that envelope and the early guard consistent without overlapping unions; a private build-pin advance does not automatically raise the API floor.
+
+Stable SemVer build metadata, such as `+build.2`, is not a prerelease and must still satisfy the family bounds. Arbitrary game/loader suffixes are not stripped, and the next family's prerelease stays refused even if a loader sorts it below the final upper bound.
+
+Published artifacts retain their own metadata. Changing current source policy does not alter an already-published mod's requirements.
 
 ## Reporting and maintenance
 
-[Settings/application behavior](../profiles.md#save-apply-and-recover) distinguishes edited, saved, pending reload, and observed running appearance. A failed reload preserves a confirmed save; an uncertain write needs inspection before retry. Human feedback, Details, commands, and logs use the same typed facts rather than parsing captions.
+Human feedback, Details, commands, and logs use the same typed observations rather than parsing captions. A failed reload retains a confirmed save; an uncertain write requires inspection before retry.
 
-Report the affected unit, installed raw version, build baseline, attempted family, side/context, effective state, failed boundary/cause, fallback consequence, related prerequisites, and available recovery where observed. Leave missing facts unknown. An admission log records an attempt; it does not confirm correct runtime behavior.
+Reports retain the affected unit, installed raw version, build baseline, attempted family, side/context, effective state, cause, fallback consequence, prerequisites, and available recovery where observed. Missing facts remain unknown; an admission log confirms an attempt, not correct runtime behavior.
 
-A reviewed private exception must fall inside its declared family and use an explicit engineering repository. It admits no sibling candidate and does not replace four exact hashes. Keep loader envelopes and guards consistent, without overlapping Maven unions. A private pin advance does not automatically raise the API floor.
+Review bounds when APIs, native hooks, target prerequisites, or known-bad releases change. Keep reproducible build pins separate from a supported update family, and qualify real artifacts before claiming newer behavior.
 
-Review bounds/exclusions when APIs, target prerequisites, known-bad releases, or private hooks change. Check baseline/minimum, newer synthetic stable values, upper/older bounds, missing providers, qualifiers, exact exceptions, refusal before callbacks, and retained entered-error causes on every target. Use real artifacts before claiming newer behavior. Batch affected checks instead of replaying unrelated world/render matrices. [Verification](verification.md) owns results; [Publishing](publishing.md) owns public dependency/delivery gates. Policy maintenance grants no instance update or publication authority.
+Check the affected cases on every target:
+
+- Baseline/minimum and newer synthetic stable versions
+- Upper/older bounds, missing providers, and qualifiers
+- Exact exceptions and refusal before callbacks
+- Original causes retained after initialization enters
+
+Synthetic strings test policy, not a future library's behavior. [Verification](verification.md) records executed results, and [Publishing](publishing.md) covers delivery requirements; this maintenance policy grants no instance or release authority.

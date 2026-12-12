@@ -1,95 +1,123 @@
 # Appearance choices
 
-For installation and a first visible result, start with the [README](../README.md#choose-and-preview-an-appearance). This guide explains combinations and resource precedence.
+Start with the [README](../README.md#choose-and-preview-an-appearance) for installation and a first appearance change. This guide explains combinations, comparisons, and the containers they affect.
 
 ## Models and Artwork
 
-| Models                 | Artwork                | Result                                                                                       |
-| ---------------------- | ---------------------- | -------------------------------------------------------------------------------------------- |
-| Default                | Default                | Styled barrel geometry and bundled chest/barrel textures; supported installed chest geometry |
-| Inherit resource packs | Default                | Installed supported shapes/rigs with Styled textures                                         |
-| Default                | Inherit resource packs | Styled barrel geometry with inherited textures; installed supported chest geometry           |
-| Inherit resource packs | Inherit resource packs | Installed Lootr resources and supported adaptation without Default's replacements            |
+Models chooses shapes; Artwork chooses textures. You can combine either selection with supported resources from your installed packs.
 
-Inherit resource packs retains the stable ID `lootr_styled:vanilla`. It does not disable your resource packs or guarantee bare vanilla graphics. Built-in Default is also different from the seeded empty local `default/` profile, which inherits resources until you author mappings.
+| Models                 | Artwork                | Result                                                                              |
+| ---------------------- | ---------------------- | ----------------------------------------------------------------------------------- |
+| Default                | Default                | Styled's barrel shape and bundled textures, with supported installed chest shapes   |
+| Inherit resource packs | Default                | Supported installed shapes with Styled's textures                                   |
+| Default                | Inherit resource packs | Styled's barrel shape with inherited textures, and supported installed chest shapes |
+| Inherit resource packs | Inherit resource packs | Installed Lootr resources and supported automatic adaptation                        |
 
-Explicit selected mappings and effective Lootr-specific overrides keep their declared precedence. Missing or refused Models and Artwork profiles fall back independently; their requested IDs are retained. Inspect resources and the profile's Details explain which resources were selected and why. Changing textures does not select geometry, and choosing a model does not select its artwork automatically.
+Inherit resource packs keeps installed resources; it does not disable packs or promise a bare vanilla appearance. A pack that directly overrides Lootr resources can take precedence over Default.
+
+If a selected Models or Artwork profile is missing or refused, that choice falls back independently and its saved ID is retained. Read the profile's Details or Inspect resources for the reason and selected resources.
 
 ## Compare without applying
 
-A shows the applied appearance captured during the last successful resource preparation. B shows the valid edited selection or the inspected profile being tried. They use the same subject and camera; changing a preview control does not change a live container. Models stays above Artwork. Wide windows put selections beside a vertical A/B pair; limited space stacks selections above previews. Profiles arranges its panes automatically. When their prepared appearance matches, B is hidden.
+**A: Current appearance** uses the available applied appearance. **B: Selected appearance** shows your valid edited selection or a profile you are trying; when the prepared appearances match, B is hidden.
 
-A prepares on entry from available applied resources, even if the draft is invalid. B requires a valid complete draft or a supported profile being tried. Editing a valid choice refreshes the comparison. Undo can return to a matching result and hide B again. **Prepare preview** remains available for an explicit retry. If preparation fails, read the reported reason before trying again.
+A prepares on entry even when the draft is invalid. B requires a valid complete draft or a supported profile being tried, so an invalid choice can make B unavailable while A stays visible.
+
+Changing a valid selection refreshes the comparison, and Undo can return to a matching result. If preparation fails, read its reason before using **Prepare preview** to try again.
 
 ![A retains the current barrel; B shows the selected shape without saving](images/appearance-comparison.png)
 
-A preview does not confirm what is applied in the world. Save and reload resources, then check the real container. An invalid complete draft makes B unavailable without hiding an available A. Unsupported or withdrawn applied resources can also make A unavailable. Read the reported reason; neither condition changes the settings draft or applied world appearance.
+Both panes share their subject and camera. Changing their subject or camera does not change a live container. Apply your appearance choice and check it in the world when you are ready.
 
-To move the preview:
+Models sits above Artwork. Wide windows put the selections beside vertically stacked previews; smaller windows put them above the previews, and Profiles arranges its panes to fit.
 
-- Drag to orbit.
-- Hold Shift and drag to pan.
-- Hold Shift and scroll to zoom.
+Move the camera over either preview:
 
-Ordinary scrolling moves the settings page without zooming. The list below the preview includes keyboard controls and the additional mouse shortcuts. Frame subject fits the subject into view; Reset view restores the preview's starting camera.
+- Drag to orbit
+- Shift + drag to pan
+- Shift + scroll to zoom
+
+Ordinary scrolling moves the settings page. **Frame subject** fits the container into view, and **Reset view** restores the starting camera; the list below the preview also gives keyboard controls and other shortcuts.
 
 ![Stacked current and selected previews with the navigation list and camera buttons below](images/preview-controls.png)
 
+Applied resources can also become unavailable, making A unavailable. Read the reported reason; this does not discard your draft or change the world appearance.
+
 ## Fresh Objects
 
-Fresh Animations + FA+Objects is the intended companion setup for Styled's visuals. The packs remain optional.
+Fresh Animations + FA+Objects is the intended companion setup for Styled's visuals. Both packs are optional.
 
-**Auto** adapts supported effective Fresh Objects chest rigs when the compatible optional renderer and enabled resources are available. **Off** disables automatic adaptation. Explicit Lootr model overrides remain independently owned. Auto cannot force missing or unsupported content to work.
+**Auto** adapts supported Fresh Objects chest models when the compatible renderer and enabled pack resources are available. **Off** disables that automatic adaptation, while explicit Lootr model overrides stay in effect.
 
-Use EMF/ETF versions supported for your game target, enable the Fresh Objects resource pack, and follow that pack's own requirements. See [dependency guidance](developers/dependencies.md#optional-resources-and-coupled-updates) for the tested stack. If a rig is unavailable, check installed modules, enabled packs, selected/effective sources, and the reported reason. A successful texture change does not prove that an animation rig loaded.
+Follow the packs' requirements for your game and EMF/ETF versions, and enable their resource packs. If a model is unavailable, check the reported reason, selected profile, enabled packs, and optional dependencies; Auto cannot force unsupported content to work.
 
-Older settings can contain `ON`. It followed the same automatic adaptation path and is read/imported as Auto; it is not another offered mode. Loading never rewrites the file. The native file representation and supported import envelopes are described in [Profiles](profiles.md#settings-file).
+A texture change does not establish that an animation model loaded. The [dependency guide](developers/dependencies.md#optional-resources-and-coupled-updates) records the integration requirements and tested inputs.
+
+Older settings may use `ON`; it loads or imports as Auto without rewriting the file. See the [settings reference](profiles.md#settings-file) for file and import formats.
 
 ## Container coverage
 
-| Container              | Artwork                                                                           | Geometry and behavior                                                                    |
-| ---------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Ordinary/trapped chest | Default textures and custom profiles                                              | Supported native/installed chest rigs; trapped identities remain separate                |
-| Barrel                 | Default textures and custom profiles                                              | Default or inherited geometry; looted and physical open/closed states remain independent |
-| Chest minecart         | Shared ordinary-chest artwork                                                     | Lootr's cart renderer; no additional rig compatibility promise                           |
-| Item frame             | Default frame trim palette and custom profiles                                    | Lootr's frame, backing, displayed item, and rotation                                     |
-| Shulker box            | Default looted trim palette and custom profiles; unlooted artwork already matches | Lootr's geometry and lid motion                                                          |
-| Decorated pot          | Custom profiles; existing trim already matches Default                            | Lootr's decorated sides, wobble, and distinct broken looted appearance                   |
-| Suspicious sand/gravel | Custom spent-texture replacements; Default inherits                               | Vanilla resource-pack brushing stages and Lootr's emerging-item renderer                 |
+| Container              | Artwork choices                                                    | Shape and behavior                                                              |
+| ---------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Ordinary/trapped chest | Default textures and custom profiles                               | Supported installed models; trapped chests remain distinct                      |
+| Barrel                 | Default textures and custom profiles                               | Default or inherited shape; looted appearance is separate from physical opening |
+| Chest minecart         | Shared ordinary-chest artwork                                      | Lootr's cart renderer; no additional animation compatibility promised           |
+| Item frame             | Default frame palette and custom profiles                          | Lootr's frame, backing, displayed item, and rotation                            |
+| Shulker box            | Default trim lighting in both loot states and custom profiles      | Lootr's shape and lid motion                                                    |
+| Decorated pot          | Default trim lighting, automatic pot textures, and custom profiles | Lootr's decorated sides, wobble, and broken looted appearance                   |
+| Suspicious sand/gravel | Custom spent textures; Default inherits                            | Vanilla brushing-stage models and Lootr's emerging item                         |
 
-Default's frame and looted-shulker palette corrections use recognized installed Lootr images. Explicit Lootr-specific pack textures take precedence. If a native image is missing or unrecognized, it stays inherited, with the reason available in Inspect resources. No new upstream textures are bundled. The frame wood images are shared Lootr resources: changing the gold image also changes particle colors for chests, shulkers, and, on 26.3, copper chests. It does not replace those entity textures or models.
+Default adjusts frame colors and pot/shulker trim lighting only for recognized installed Lootr images. Explicit Lootr texture overrides win; missing or unrecognized images stay inherited, with a reason in Inspect resources.
 
-Artwork profiles can replace these additional textures without selecting geometry. Pots and shulkers use custom Lootr renderers; sharing vanilla model parts does not automatically provide FA+Objects, Fancy World Animations, or other vanilla-renderer compatibility. New model adapters are not included. Copper chest surfaces and models, and other unlisted renderers, remain inherited.
+Frame wood textures are also used for Lootr particles. Changing the gold image affects chest/shulker particle colors and copper-chest particles on Minecraft 26.3, without replacing their entity textures or models.
 
-A looted suspicious block uses a complete Lootr texture, not a transparent overlay on arbitrary installed sand or gravel. Replacing that spent texture does not change the four vanilla brushing-stage models. It will not automatically match every resource pack's sand/gravel artwork.
+Pots and shulkers use Lootr's own renderers. Sharing vanilla model parts does not give them FA+Objects, Fancy World Animations, or other vanilla-renderer compatibility; these texture choices add no model adapters.
 
-Mappings address the listed Lootr texture slots. Alternate Lootr artwork modes or pack renderers that use different resources remain inherited.
+Copper-chest surfaces, models, and unlisted renderers remain inherited. Alternate Lootr artwork modes or pack renderers that use different texture slots may also remain inherited; the [target reference](profiles.md#additional-artwork-targets) lists the supported slots.
 
-The in-menu preview offers ordinary chests, trapped chests, and barrels. Check custom frame, pot, shulker, and suspicious-block artwork in the world after saving and reloading resources; those containers are not additional preview subjects.
+A spent suspicious block uses a complete Lootr texture, rather than an overlay on your pack's sand or gravel. Replacing it leaves the four vanilla brushing-stage models unchanged and will not automatically match every pack's ground artwork.
+
+The menu preview offers ordinary chests, trapped chests, and barrels. Check frame, pot, shulker, and suspicious-block edits in the world after saving and reloading resources.
+
+## Pot textures
+
+With Default Artwork selected, **Pot textures → Auto** transfers compatible installed vanilla pot-base artwork beneath Styled's gold or gray trim. This includes [Redecorated Pot](https://modrinth.com/resourcepack/redecorated-pot).
+
+**Off** keeps Lootr's body texture while retaining trim lighting. Save, then reload resources to apply either choice.
+
+Lootr already reads vanilla pot sides and pottery patterns independently of this setting. Auto also transfers the base into intact and broken pot textures, keeping native broken cut edges, decorations, wobble, breakage, and per-player state.
+
+Automatic transfer needs the standard static 32×32 pot-base UV layout and compatible alpha. Unsupported textures keep Lootr's body with a reason in Inspect resources; custom models and arbitrary layouts are not adapted.
+
+Explicit Lootr-specific texture overrides keep precedence. Inherit resource packs and custom Artwork profiles do not receive automatic transfers.
 
 ## Loot appearance and physical pose
 
-Looted appearance simulates Lootr's looted/unlooted material for a player or team. Barrel open changes a barrel's physical state. Lid position chooses a chest pose from closed (0) to open (1); its exact input accepts intermediate values. Neither reads the container's inventory, identifies rarity, or proves that it is empty. Filenames containing `opened` commonly name the looted texture variant; barrel `_top_open` resources separately describe physical pose.
+**Looted appearance** chooses the simulated looted/unlooted look. **Barrel open** and **Lid position** control physical pose; none of these controls reads an inventory, identifies rarity, or proves that a container is empty.
+
+Lid position accepts intermediate values between closed (0) and open (1). **Play** runs a preview-only chest opening/closing cycle, **Pause** holds its pose, and changing Lid position pauses playback.
 
 | Simulated loot appearance | Physically closed                                                             | Physically open                                                           |
 | ------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Unlooted                  | ![Gold-trimmed barrel with its lid closed](images/barrel-unlooted-closed.png) | ![Gold-trimmed barrel with its lid open](images/barrel-unlooted-open.png) |
 | Looted                    | ![Gray-trimmed barrel with its lid closed](images/barrel-looted-closed.png)   | ![Gray-trimmed barrel with its lid open](images/barrel-looted-open.png)   |
 
-These NeoForge 26.3 captures show Default geometry and artwork in a static verification view. Their labels describe supplied preview states; they do not observe an inventory or demonstrate world lighting. The same looted appearance can accompany either physical pose.
+These NeoForge 26.3 captures show Default Models and Artwork in a static preview. Their labels describe supplied states, rather than an observed inventory or world lighting.
 
-Play runs a preview-only opening and closing cycle; Pause holds its current pose. Both previews use the same clock. Setting a manual Lid position pauses playback. The isolated four-second reference cycle evaluates supported native transforms and admitted rig expressions without world or inventory state. Unsupported rig inputs have a retained reason. Animated textures use their first frame; texture-frame playback is not provided.
+Both panes share the same four-second reference cycle, using supported model transforms and isolated animation inputs. Unsupported inputs have a reported reason; animated textures use their first frame rather than playing texture animation.
 
-[Watch the paired chest preview](images/chest-preview-playback.mp4) (10 seconds; opens on request). This capture uses one supported Fresh Objects rig on NeoForge 1.21.1, with Default Artwork beside inherited Artwork. Both sides share the preview clock; it demonstrates the isolated reference cycle, not world or shader fidelity.
+[Watch the paired chest preview](images/chest-preview-playback.mp4) for a supported Fresh Objects model with Default Artwork beside inherited Artwork. The ten-second NeoForge 1.21.1 capture demonstrates the shared preview clock, rather than world or shader timing.
 
 ![Current and selected Artwork on synchronized open chest previews](images/chest-preview-pair.png)
 
-Preview lighting and timing can differ from live world behavior and shaders. Check the real container after applying an appearance. The [verification record](developers/verification.md#development-settings-interface) identifies the tested rigs, native controls, and remaining coverage; a successful build does not establish those interactions.
+Check the real container after applying an appearance: preview lighting and timing can differ from the world. [Verification](developers/verification.md#development-settings-interface) records the tested models, native controls, and limits.
 
-These real world captures show an ordinary chest closing, then closed, with the supported Fresh Objects rig and Default Artwork on NeoForge 1.21.1. The chest has already acquired this player's looted appearance. The scene uses daylight and no shaders; it is a reference for the hinge motion, not the preview's four-second timing.
+The following daylight captures show a looted chest closing, then closed, with a supported Fresh Objects model and Default Artwork on NeoForge 1.21.1. They demonstrate world hinge motion without shaders, not the preview cycle's timing.
 
 ![A looted chest at an intermediate closing pose in a real Lootr world](images/chest-world-closing.png)
 
 ![The same looted chest fully closed, with its gray trim retained](images/chest-world-closed.png)
 
-Use text/state controls as well as color to identify the simulated state. Looted appearance and physical pose are separate even when the material changes after an interaction. The existing trim is not a guaranteed non-color state cue, and the small trapped-chest mark can be difficult to distinguish from some angles. Low light, shaders, and small previews need particular care; the current artwork is not certified for recognition under those conditions. Existing Lootr particle settings remain Lootr behavior. Layer tint controls and new state-pattern artwork belong to separate work; appearance presets are not current features.
+Use the preview's text and state controls as well as color to identify the simulated appearance. Low light, shaders, and small views can make gold/gray trim or the small trapped-chest mark hard to distinguish; the artwork is not guaranteed to remain recognizable in those conditions.
+
+Lootr's particle settings remain its own behavior. For texture filenames and state mappings, use the [profile reference](profiles.md#additional-artwork-targets).

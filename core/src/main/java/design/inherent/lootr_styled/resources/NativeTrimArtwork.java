@@ -10,7 +10,7 @@ import java.util.Set;
 import javax.imageio.ImageIO;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 
-/** Palette corrections over recognized installed Lootr textures; no upstream pixels are bundled. */
+/** Trim corrections over recognized installed Lootr textures; no upstream pixels are bundled. */
 public final class NativeTrimArtwork {
   private NativeTrimArtwork() {}
 
@@ -46,40 +46,24 @@ public final class NativeTrimArtwork {
           0xffb0afa0,
           0xffd2d2cf,
           0xffb0afa0);
-  private static final Map<Integer, Integer> SHULKER =
-      Map.of(
-          0xff313c3f,
-          0xff6b6356,
-          0xff414e50,
-          0xff7e7868,
-          0xff526263,
-          0xff8e8a7b,
-          0xff677878,
-          0xffb0afa0,
-          0xff898d8d,
-          0xffb0afa0);
 
   public static Set<ResourceId> targets(ContainerTargets layout) {
-    return Set.of(
-        ResourceId.parse("lootr:textures/block/gold_planks.png"),
-        ResourceId.parse("lootr:textures/block/silver_planks.png"),
-        ResourceId.parse(
-            layout == ContainerTargets.LEGACY
-                ? "lootr:textures/shulker_opened.png"
-                : "lootr:textures/entity/shulker_box/normal_opened.png"));
+    return layout.additionalArtwork().stream()
+        .filter(id -> !id.path().contains("suspicious"))
+        .collect(java.util.stream.Collectors.toUnmodifiableSet());
   }
 
   private record Palette(String digest, Map<Integer, Integer> colors) {}
 
   private static Palette palette(ResourceId target) {
+    var lighting = NativeTrimLighting.plan(target);
+    if (lighting != null && target.namespace().equals("lootr"))
+      return new Palette(lighting.digest(), Map.of());
     return switch (target.toString()) {
       case "lootr:textures/block/gold_planks.png" ->
           new Palette("ba0952fee5147d48d225ea8dce1ae3a093dd1a6104292219a76b65759c0127af", GOLD);
       case "lootr:textures/block/silver_planks.png" ->
           new Palette("3bfe70b9ddefc039df2bb1c12071d840fced62ed4b2ec12f0c1b5f98b249f66a", SILVER);
-      case "lootr:textures/shulker_opened.png",
-          "lootr:textures/entity/shulker_box/normal_opened.png" ->
-          new Palette("22d8c35cc2c35d66186025f60877dd6b66a6f12087631103a29cdf836785fef0", SHULKER);
       default -> throw new IllegalArgumentException("Unsupported native trim target " + target);
     };
   }
@@ -109,6 +93,8 @@ public final class NativeTrimArtwork {
             int before = decoded.getRGB(x, y);
             image.setRGB(x, y, palette.colors().getOrDefault(before, before));
           }
+        var lighting = NativeTrimLighting.plan(target);
+        if (lighting != null) lighting.apply(image);
         var output = new ByteArrayOutputStream();
         if (!ImageIO.write(image, "png", output))
           throw new IllegalArgumentException("Cannot encode native trim texture");

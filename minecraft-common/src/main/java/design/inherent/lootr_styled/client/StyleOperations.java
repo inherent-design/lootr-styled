@@ -165,7 +165,7 @@ final class StyleOperations {
                           List.of(
                               "Saved to " + destination,
                               action == Action.EXPORT_ARTWORK
-                                  ? "Copies retain their artwork licenses. Select the copy for Artwork; also select Models when its barrel bindings require it."
+                                  ? "Copies keep their artwork licenses. Select this copy for Artwork, and for Models if it changes barrel texture bindings."
                                   : "This copy contains geometry without artwork.",
                               "Open profiles folder, edit the copy, and reload resources. Select the copy, then use Save and reload resources."));
                     });

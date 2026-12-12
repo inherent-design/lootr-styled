@@ -282,6 +282,7 @@ public final class StylePreferences {
     var models = root.field("models");
     var artwork = root.field("artwork");
     var fresh = root.field("freshObjects");
+    var potTextures = root.field("potTextures");
     var catalog =
         new FormCatalog(
             List.of(
@@ -294,7 +295,7 @@ public final class StylePreferences {
                     models,
                     "lootr_styled.settings.models",
                     "Models",
-                    "Container shapes, separate from artwork."),
+                    "Chest and barrel shapes, separate from artwork."),
                 new FormCatalog.Section(
                     artwork,
                     "lootr_styled.settings.artwork",
@@ -304,7 +305,12 @@ public final class StylePreferences {
                     fresh,
                     "lootr_styled.settings.fresh",
                     "Fresh Objects",
-                    "Auto uses compatible Fresh Objects models.")));
+                    "Auto uses compatible Fresh Objects models."),
+                new FormCatalog.Section(
+                    potTextures,
+                    "lootr_styled.settings.pot_textures",
+                    "Pot textures",
+                    "Auto uses compatible pot textures from resource packs.")));
     var layout =
         new FormLayout(
             List.of(new FormLayout.Row("profiles", List.of(models, artwork))),
@@ -314,7 +320,7 @@ public final class StylePreferences {
                     "lootr_styled.settings.styling",
                     "Styling",
                     "",
-                    List.of(enabled, fresh)),
+                    List.of(enabled, fresh, potTextures)),
                 new FormLayout.Group(
                     "selection",
                     "lootr_styled.settings.selection",
@@ -329,11 +335,13 @@ public final class StylePreferences {
     if (path.equals(root.field("enabled")))
       return "Enable styling. Turning it off keeps your profile selections.";
     if (path.equals(root.field("models")))
-      return "Choose container shapes independently of artwork. Missing profiles keep their saved ID and use a native fallback.";
+      return "Choose chest and barrel shapes independently of artwork. Missing profiles keep their saved ID and use a native fallback.";
     if (path.equals(root.field("artwork")))
       return "Choose textures independently of models. Explicit Lootr resource-pack overrides keep precedence over Default artwork.";
     if (path.equals(root.field("freshObjects")))
-      return "Auto uses supported Fresh Objects rigs when available. Off disables automatic adaptation. Explicit Lootr models stay in effect.";
+      return "Auto uses supported Fresh Objects models when available. Off disables automatic model adaptation. Explicit Lootr models stay in effect.";
+    if (path.equals(root.field("potTextures")))
+      return "With Default artwork, Auto uses compatible pot textures from installed packs, including Redecorated Pot. Off keeps Lootr's body textures. Trim, decorations, and explicit Lootr overrides stay in effect. Save, then reload resources.";
     return "Save settings, then reload resources to update appearance.";
   }
 

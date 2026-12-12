@@ -188,7 +188,7 @@ public final class RigAdapter {
         || !size.getAsJsonArray().get(0).toString().equals("64")
         || !size.getAsJsonArray().get(1).toString().equals("64"))
       throw new IllegalArgumentException(
-          "Chest rig requires the qualified 64x64 Lootr material layout");
+          "Chest rig requires the supported 64x64 Lootr texture layout");
   }
 
   private static String string(JsonElement value) {

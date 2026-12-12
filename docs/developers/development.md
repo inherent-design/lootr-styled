@@ -1,6 +1,8 @@
 # Development
 
-Build from the repository root. Use this guide for setup and common checks; [native checks](native-checks.md) describes the disposable client fixtures. [Architecture](architecture.md), [profile contracts](../profiles.md), and [dependency maintenance](dependencies.md) explain the implementation.
+Build from the repository root with the pinned wrapper and toolchains. This guide covers setup and ordinary checks; [native checks](native-checks.md) covers disposable game fixtures.
+
+Use [Architecture](architecture.md) for implementation structure, [Profiles](../profiles.md) for data/resource contracts, and [Dependencies](dependencies.md) when updating an integration.
 
 ## Prerequisites
 
@@ -55,19 +57,25 @@ python3 -m mc_mod_workflows --root . wrappers --check
 python3 -m mc_mod_workflows --root . check --runner macos-15-intel
 ```
 
-Choose the configured runner appropriate to the environment. The result also records the actual observed host and tools. A local or dirty result is not release evidence; current source changes must be reviewed and qualified on hosted main before tag promotion. For private dependency checks, the local `ORG_GRADLE_PROJECT_reform_repository` environment variable supplies the already-verified repository without embedding a machine path in CI configuration. Hosted release checks require a publicly available tooling pin and public dependency inputs. The pinned tooling is published; this source checkout's hosted validation remains separate.
+Choose the configured runner for your environment; its result also records the observed host and tools. Local checks do not replace the hosted main checks required before tag promotion.
 
-After changing the pin or configuration, run `wrappers` without `--check`, review the generated wrappers, and run the relevant checks. [The shared guide](https://github.com/inherent-design/mc-mod-workflows/blob/main/docs/reference.md) describes result schemas, fresh output directories, and failures. Keep progress off JSON stdout. [Publishing](publishing.md#main-checks-and-tag-promotion) explains Styled's release requirements and filename transition.
+For private dependency checks, `ORG_GRADLE_PROJECT_reform_repository` supplies an already-verified repository without putting a machine path in CI. Hosted release checks need public tooling and dependency inputs.
+
+After changing the pin or configuration, run `wrappers` without `--check`, review the generated wrappers, and run the relevant checks. [The shared guide](https://github.com/inherent-design/mc-mod-workflows/blob/main/docs/reference.md) describes result schemas, fresh output directories, and failures. Keep progress off JSON stdout. [Publishing](publishing.md#main-checks-and-tag-promotion) explains Styled's release requirements and artifact naming.
 
 ## Developer inspection
 
-`/lootrstyled inspect` opens the ordinary workspace with a read-only inspector beside it. Normal entry keeps that inspector closed. **Capture** reads the currently mounted Appearance or Profiles metadata; Home creates no inspection target. **Clear capture** releases that observation, and **Close developer inspection** restores the workspace's space.
+`/lootrstyled inspect` opens the ordinary workspace with a read-only inspector beside it. Normal entry leaves it closed.
 
-Opening or paging the inspector does not capture, edit, save, apply, or reload. Changing the target or retiring its editor invalidates the capture. A capture records metadata at one point in time; it does not confirm what was displayed or measure resources it did not observe.
+**Capture** reads the mounted Appearance or Profiles metadata; Home has no inspection target. **Clear capture** releases the observation, and **Close developer inspection** restores the workspace's space.
+
+Opening or paging the inspector does not perform a capture or change settings. Changing its target or retiring the editor invalidates the capture.
+
+A capture records metadata at one point in time. It does not establish what was displayed or measure unobserved resources.
 
 ## Native client fixtures
 
-Use the [native-check reference](native-checks.md) to select a case, prepare its marked fixture, and retain its reports. The consumer loads packaged distribution JARs, not product source outputs. A typical editor/viewport preparation is:
+Use the [native-check reference](native-checks.md) to select a case, prepare its marked fixture, and retain its reports. The fixture loads packaged distribution JARs, rather than product class directories. A typical editor/viewport preparation is:
 
 ```sh
 python3 tools/native_probe.py --target neoforge-1_21_1 --mode native --semantic-profiles --semantic-viewport
@@ -103,9 +111,13 @@ Interrupted preparation or export does not undo completed work. Inspect the mark
 
 Native-slot inputs live under `resources/assets/lootr_styled/textures/default/`; two packed barrel maps live under `resources/assets/lootr_styled/textures/block/default/barrel/`. [The artwork manifest](../../resources/lootr-styled-artwork.json) binds fourteen images; [the content manifest](../../resources/lootr-styled-content.json) binds eight state/UV model inputs. Packed and native-slot variants must retain the same geometry. Explicit overrides and refused artwork must not reveal a hidden Default skin.
 
-Frame and looted-shulker trim corrections read installed Lootr images; do not add those source or generated PNGs to the bundled artwork inventory. Update their recognized fingerprints only after checking exact source provenance, trim pixels, body/alpha preservation, and both game layouts. Pots and suspicious-block defaults remain inherited. [Profile targets](../profiles.md#additional-artwork-targets) lists the editable texture slots.
+Frame palette corrections and pot/shulker trim lighting read installed Lootr images; neither source nor generated PNGs belong in the bundled inventory. Change recognized fingerprints only after checking provenance, trim pixels, body/alpha preservation, and both game layouts.
 
-To exercise the external-image integration test, pass all four pinned Lootr JAR paths in `-PlootrArtworkArchives`, separated by the host path separator (`:` on macOS/Linux, `;` on Windows), to `:core:test`. The four `verification/<target>/build.gradle` dependency declarations pin Lootr; [the additional-input manifest](../../verification/inputs.json) owns the optional verification inputs. This optional test uses the installed archives; it never copies upstream artwork into test resources.
+Suspicious-block defaults remain inherited. Automatic pot-body transfer also reads the installed vanilla pot base without bundling pack artwork; [Profile targets](../profiles.md#additional-artwork-targets) lists the supported slots.
+
+To exercise the external-image integration test, pass all four pinned Lootr JAR paths in `-PlootrArtworkArchives`, separated by the host path separator (`:` on macOS/Linux, `;` on Windows), to `:core:test`. The four `verification/<target>/build.gradle` dependency declarations pin Lootr; [the additional-input manifest](../../verification/inputs.json) owns the optional verification inputs. These tests read external archives rather than bundled test images.
+
+Add `-PpotArtworkPack=/path/to/Redecorated_Pot.zip` to exercise the actual installed pack against all four native archives, including body transfer, preserved trim/alpha, Off, inherited Artwork, and explicit Lootr precedence.
 
 For a replacement, validate the profile and decoded images, then inspect normal/trapped, looted/unlooted, and open/closed states. Check seams, alpha, handles, native mips, export, and both game targets. Update the owning contracts with behavior actually integrated; an authoring export alone does not change the built-in profile.
 

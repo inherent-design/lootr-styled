@@ -34,7 +34,8 @@ final class StyleSettingsStoreTest {
 
   @Test
   void legacyOnReadDoesNotWriteAndExplicitWriteUsesAuto() throws Exception {
-    var legacy = ClientSettings.STARTER.replace("\"AUTO\"", "\"ON\"");
+    var legacy =
+        ClientSettings.STARTER.replace("\"freshObjects\": \"AUTO\"", "\"freshObjects\": \"ON\"");
     var file = source(legacy);
     var store = new StyleSettingsStore(config);
     var observed = store.read();
@@ -46,7 +47,10 @@ final class StyleSettingsStoreTest {
 
   @Test
   void legacyCanonicalizationCannotOverwriteAnExternalEdit() throws Exception {
-    var file = source(ClientSettings.STARTER.replace("\"AUTO\"", "\"ON\""));
+    var file =
+        source(
+            ClientSettings.STARTER.replace(
+                "\"freshObjects\": \"AUTO\"", "\"freshObjects\": \"ON\""));
     var store = new StyleSettingsStore(config);
     var observed = store.read();
     var external = ClientSettings.STARTER.replace("\"AUTO\"", "\"OFF\"");
@@ -58,7 +62,8 @@ final class StyleSettingsStoreTest {
 
   @Test
   void actualSharedOwnerCanonicalizesAnUnchangedLegacyValueOnlyOnSave() throws Exception {
-    var legacy = ClientSettings.STARTER.replace("\"AUTO\"", "\"ON\"");
+    var legacy =
+        ClientSettings.STARTER.replace("\"freshObjects\": \"AUTO\"", "\"freshObjects\": \"ON\"");
     var file = source(legacy);
     var store = new StyleSettingsStore(config);
     try (var context =
@@ -84,7 +89,7 @@ final class StyleSettingsStoreTest {
   void freshCaptionsPreserveCanonicalFieldsChoicesAndBothJsonRepresentations() throws Exception {
     var shape = (ValueShape.ObjectValue) StyleSettingsStore.DEFINITION.type().shape();
     assertEquals(
-        List.of("enabled", "models", "artwork", "freshObjects"),
+        List.of("enabled", "models", "artwork", "freshObjects", "potTextures"),
         shape.fields().stream().map(FieldKey::id).toList());
     var fresh = shape.fields().get(3).type();
     var scalar = (ValueShape.Scalar) fresh.shape();
@@ -102,7 +107,8 @@ final class StyleSettingsStoreTest {
               .getAsJsonObject();
       assertEquals(mode.name(), json.get("freshObjects").getAsString());
       assertEquals(
-          List.of("enabled", "models", "artwork", "freshObjects"), List.copyOf(json.keySet()));
+          List.of("enabled", "models", "artwork", "freshObjects", "potTextures"),
+          List.copyOf(json.keySet()));
       var caption =
           ChoicePresentation.caption(fresh, new DraftNode.Scalar(mode.name())).orElseThrow();
       assertEquals(mode.name(), caption.value());

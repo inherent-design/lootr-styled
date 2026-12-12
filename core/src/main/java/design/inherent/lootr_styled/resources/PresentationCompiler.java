@@ -82,7 +82,7 @@ public final class PresentationCompiler {
     var artworkResolution = ProfileResolution.resolved(settings.artwork(), artwork);
     Map<ResourceId, byte[]> artworkOutput = Map.of();
     try {
-      artworkOutput = artwork(targets, artwork, budget, images, status);
+      artworkOutput = artwork(targets, artwork, budget, images, status, settings.potTextures());
     } catch (ResourceInputs.LimitExceeded ex) {
       throw ex;
     } catch (IllegalArgumentException ex) {
@@ -299,7 +299,8 @@ public final class PresentationCompiler {
       ProfileCatalogue.Entry selected,
       ResourceInputs.Budget budget,
       TextureImages images,
-      List<String> status) {
+      List<String> status,
+      ClientSettings.PotTextures potTextures) {
     var output = new HashMap<ResourceId, byte[]>();
     var inputs = new ResourceInputs(selected.sources(), budget);
     for (var entry : selected.profile().artwork().entrySet()) {
@@ -334,6 +335,8 @@ public final class PresentationCompiler {
           continue;
         }
         bytes = corrected.orElseThrow();
+        if (potTextures == ClientSettings.PotTextures.AUTO)
+          bytes = PotTextureAdapter.adapt(target, bytes, inputs, images, status);
       }
       var size = images.validate(bytes);
       output.put(target, bytes);

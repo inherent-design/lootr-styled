@@ -17,7 +17,8 @@ final class StyleEntryFacts {
           FieldPath.ROOT.field("enabled"),
           FieldPath.ROOT.field("models"),
           FieldPath.ROOT.field("artwork"),
-          FieldPath.ROOT.field("freshObjects"));
+          FieldPath.ROOT.field("freshObjects"),
+          FieldPath.ROOT.field("potTextures"));
 
   private StyleEntryFacts() {}
 
@@ -88,23 +89,23 @@ final class StyleEntryFacts {
       return status(
           ClientEntryFacts.State.PENDING_APPLICATION,
           "Unsaved changes",
-          "This draft differs from its captured saved value. Save settings, then reload resources to use it.");
+          "This setting has unsaved changes. Save settings, then reload resources to use it.");
     if (observedSavedRevision.isEmpty() || view.snapshot().isEmpty())
       return status(
           ClientEntryFacts.State.UNKNOWN,
           "Saved state not confirmed",
-          "No valid saved source observation is available. Inspect the saved settings before retrying.");
+          "No valid saved settings were observed. Inspect the saved settings before retrying.");
     if (!observedSavedRevision.orElseThrow().equals(view.snapshot().orElseThrow().sourceRevision()))
       return status(
           ClientEntryFacts.State.UNKNOWN,
           "Saved source changed",
-          "The saved source differs from this editor's captured value. Inspect resources and reload the saved settings before continuing.");
+          "The settings file changed since this editor read it. Inspect resources and reload the saved settings before continuing.");
     if (appliedRevision.isPresent()) {
       if (appliedRevision.equals(observedSavedRevision)) return Optional.empty();
       return status(
           ClientEntryFacts.State.PENDING_APPLICATION,
           "Saved; reload needed",
-          "These saved settings differ from the currently applied resource revision. Reload resources to use them.");
+          "These saved settings have not been confirmed in the loaded resources. Reload resources to use them.");
     }
     return status(
         ClientEntryFacts.State.UNKNOWN,

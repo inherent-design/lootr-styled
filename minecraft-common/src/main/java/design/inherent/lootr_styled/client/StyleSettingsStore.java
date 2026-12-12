@@ -58,6 +58,15 @@ public final class StyleSettingsStore extends TextStore<ClientSettings> {
                       new ChoiceDisplay.Caption("AUTO", "lootr_styled.settings.fresh.auto", "Auto"),
                       new ChoiceDisplay.Caption(
                           "OFF", "lootr_styled.settings.fresh.off", "Off")))));
+  private static final FieldKey<ClientSettings.PotTextures> POT_TEXTURES =
+      FieldKey.of(
+          "potTextures",
+          ValueTypes.choiceDisplay(
+              ValueTypes.enumeration(ClientSettings.PotTextures.class),
+              new ChoiceDisplay(
+                  List.of(
+                      new ChoiceDisplay.Caption("AUTO", "lootr_styled.settings.pot.auto", "Auto"),
+                      new ChoiceDisplay.Caption("OFF", "lootr_styled.settings.pot.off", "Off")))));
   public static final Schema<ClientSettings> DEFINITION =
       Schema.of(
           DocumentId.parse("lootr_styled:settings"),
@@ -68,11 +77,13 @@ public final class StyleSettingsStore extends TextStore<ClientSettings> {
                           values.get(ENABLED),
                           values.get(MODELS),
                           values.get(ARTWORK),
-                          values.get(FRESH)))
+                          values.get(FRESH),
+                          values.get(POT_TEXTURES)))
               .field(ENABLED, ClientSettings::enabled)
               .field(MODELS, ClientSettings::models)
               .field(ARTWORK, ClientSettings::artwork)
               .field(FRESH, ClientSettings::fresh)
+              .field(POT_TEXTURES, ClientSettings::potTextures)
               .build(),
           () -> ClientSettings.DEFAULTS);
 
@@ -141,7 +152,9 @@ public final class StyleSettingsStore extends TextStore<ClientSettings> {
           new ValidationReport(
               List.of(
                   Issue.error(
-                      "settings.format", FieldPath.ROOT, "Check the format 1 settings file")),
+                      "settings.format",
+                      FieldPath.ROOT,
+                      "Check settings.json: it must use format 1 and valid appearance values")),
               true));
     }
   }

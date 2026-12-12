@@ -71,7 +71,7 @@ class InstalledArtworkTest {
               access,
               null,
               bytes -> fail("Texture-only selection cannot publish a model"));
-      assertEquals(15, result.resources().ids().size(), () -> result.status().toString());
+      assertEquals(18, result.resources().ids().size(), () -> result.status().toString());
       for (var overridden : NativeTrimArtwork.targets(layout)) {
         ResourceAccess pack =
             new ResourceAccess() {
@@ -98,7 +98,7 @@ class InstalledArtworkTest {
                 null,
                 bytes -> fail("Unexpected model"));
         assertFalse(kept.resources().ids().contains(overridden));
-        assertEquals(14, kept.resources().ids().size());
+        assertEquals(17, kept.resources().ids().size());
         byte[] original = inputs.get(overridden);
         inputs.put(overridden, java.util.Arrays.copyOf(original, original.length + 1));
         var unknown =
@@ -110,7 +110,7 @@ class InstalledArtworkTest {
                 null,
                 bytes -> fail("Unexpected model"));
         assertFalse(unknown.resources().ids().contains(overridden));
-        assertEquals(14, unknown.resources().ids().size());
+        assertEquals(17, unknown.resources().ids().size());
         assertTrue(
             unknown.status().stream().anyMatch(line -> line.contains("unrecognized native trim")));
         inputs.put(overridden, original);
@@ -126,25 +126,30 @@ class InstalledArtworkTest {
         assertEquals(before.getHeight(), after.getHeight());
         int changed = 0;
         var allowed =
-            id.path().contains("shulker")
+            (id.path().contains("shulker") && id.path().contains("opened"))
                 ? java.util.Set.of(0xff313c3f, 0xff414e50, 0xff526263, 0xff677878, 0xff898d8d)
-                : id.path().contains("gold")
-                    ? java.util.Set.of(
-                        0xff724d21,
-                        0xff825f30,
-                        0xffa66c17,
-                        0xffd28f19,
-                        0xffe2a51c,
-                        0xfff8cb56,
-                        0xfffcf168)
-                    : java.util.Set.of(
-                        0xff574f45,
-                        0xff61594f,
-                        0xff726b61,
-                        0xff7f7b6f,
-                        0xff89867d,
-                        0xffa5a497,
-                        0xffd2d2cf);
+                : id.path().contains("shulker") || id.path().contains("pot")
+                    ? (id.path().contains("_open")
+                        ? java.util.Set.of(0xff6b6356, 0xff7e7868, 0xff8e8a7b, 0xffb0afa0)
+                        : java.util.Set.of(
+                            0xffb26411, 0xffdc9613, 0xffe9b115, 0xfffad64a, 0xfffdf55f))
+                    : id.path().contains("gold")
+                        ? java.util.Set.of(
+                            0xff724d21,
+                            0xff825f30,
+                            0xffa66c17,
+                            0xffd28f19,
+                            0xffe2a51c,
+                            0xfff8cb56,
+                            0xfffcf168)
+                        : java.util.Set.of(
+                            0xff574f45,
+                            0xff61594f,
+                            0xff726b61,
+                            0xff7f7b6f,
+                            0xff89867d,
+                            0xffa5a497,
+                            0xffd2d2cf);
         for (int y = 0; y < before.getHeight(); y++)
           for (int x = 0; x < before.getWidth(); x++) {
             int a = before.getRGB(x, y), b = after.getRGB(x, y);
@@ -155,17 +160,36 @@ class InstalledArtworkTest {
             }
             if (!allowed.contains(a)) assertEquals(a, b);
           }
-        assertEquals(id.path().contains("shulker") ? 208 : 256, changed);
-        if (id.path().contains("shulker"))
-          assertEquals(
-              0xffb0afa0, after.getRGB(findX(before, 0xff898d8d), findY(before, 0xff898d8d)));
+        int expected =
+            id.path().contains("shulker")
+                ? (id.path().contains("opened") ? 208 : 165)
+                : id.path().contains("pot") ? (id.path().contains("_open") ? 94 : 108) : 256;
+        assertEquals(expected, changed, id.toString());
+        if (id.path().contains("pot") || id.path().contains("shulker")) {
+          String expectedPixels =
+              id.path().contains("shulker")
+                  ? (id.path().contains("opened")
+                      ? "4f9b0a24903e6800c660daa8933a274b72c4c728995af002547c3434b2e52247"
+                      : "5f65d814bd5c4a7bc5eaccc3e13685ee2bd41f37cc118c6aeef77335497af937")
+                  : (id.path().contains("_open")
+                      ? "8f4f18e48fba8f3beb2ca6e6e5e384cad75c72ea47e1460a730a62cec785424e"
+                      : "2b7861f3388aa3ad02c7c7d2cd3581be01af0a01ca8ac1cc23c1ff120c468601");
+          var rgba = new java.io.ByteArrayOutputStream();
+          for (int y = 0; y < after.getHeight(); y++)
+            for (int x = 0; x < after.getWidth(); x++) {
+              int pixel = after.getRGB(x, y);
+              rgba.write(pixel >>> 16);
+              rgba.write(pixel >>> 8);
+              rgba.write(pixel);
+              rgba.write(pixel >>> 24);
+            }
+          assertEquals(expectedPixels, TextureImages.hash(rgba.toByteArray()), "Approved B pixels");
+        }
         inputs.put(id, output);
       }
       for (var id : layout.additionalArtwork())
         if (!NativeTrimArtwork.targets(layout).contains(id))
-          assertFalse(
-              result.resources().ids().contains(id),
-              "Pot, unlooted shulker, and suspicious appearance inherit");
+          assertFalse(result.resources().ids().contains(id), "Suspicious appearance inherits");
       var config = new ProfileDirectory(directory.resolve(Path.of(path).getFileName().toString()));
       var copy = ProfileExporter.exportArtwork(config, layout, access);
       var profile =

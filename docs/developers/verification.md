@@ -1,28 +1,60 @@
 # Verification
 
-This page records what was tested and the limits of those checks. [Development](development.md) and [Native checks](native-checks.md) describe the procedures; [Publishing](publishing.md) lists the release requirements. Compilation, a native callback, a viewed image, and a public download establish different things.
+This page records tested inputs, observations, and their limits. [Development](development.md) and [Native checks](native-checks.md) describe procedures, while [Publishing](publishing.md) defines release requirements.
+
+Compilation, native execution, a viewed image, and a public download establish different facts. Results below belong to their named source/artifact inputs, not later edits by inference.
 
 ## Current qualification
 
-### Texture coverage candidate
+### Documentation and interface copy checks
 
-The local `0.6.0-dev.1` candidate adds eight Artwork slots per game layout. Its resource checks pass 1,165 JUnit test executions with four existing platform skips and no failures, plus 139 repository-tool tests. Four packaged observers compile. The original unsupported-slot test fails before the mapping change and passes afterward; disabled styling and Inherit remain empty.
+The local `0.6.0-dev.3` editorial successor updates the player/creator/developer guides, project descriptions, field help, export guidance, and saved-versus-loaded explanations. Comparison with the frozen dev.2 source finds only literal/comment/format differences across all 260 Java files; settings keys, enums, commands, and implementation tokens are unchanged.
 
-An opt-in integration reads the actual four pinned Lootr archives: Fabric/NeoForge 1.21.1 `1.11.38.127` and Fabric/NeoForge 26.3 `1.25.42.124`. It checks frame and looted-shulker corrections, all other body pixels and alpha, explicit pack precedence, unknown native fingerprints, twenty-image export, and exact reimport. Other cases cover missing additional slots, animation metadata, unsupported model targets, and existing chest/barrel resource-generation behavior. No upstream images are added to product or test resources.
+The required `check build` run passes 1,194 JUnit executions with no failures or errors and 139 repository-tool tests. Ten opt-in installed-resource test executions are skipped because the archive and resource-pack inputs were not supplied; the earlier dev.2 integration results below retain their original scope.
 
-The affected disposable native observer is compiled but has not run. There is no new graphical, atlas, world-container, shader, or animation acceptance for these targets. Its resource/atlas observations would also be narrower than a rendered-world review. The existing chest/barrel previews remain the only menu subjects. The public release and historical checks below are not relabeled as executions of this candidate.
+All four runtime/source pairs pass distribution verification. Markdown/workflow checks, local links and anchors, and the source-informed player/developer walkthrough pass; those checks do not establish a fresh blind-user journey or rendered layout.
+
+The eight frozen dev.2 archives, its source snapshot, and the 23 authored-asset/non-Markdown-fixture inputs remain byte-identical. No fresh native, world, shader, external-pack integration, hosted release, or public-download result is claimed for dev.3.
+
+### Pot texture adaptation candidate
+
+The local `0.6.0-dev.2` successor integrates the approved pot/shulker trim lighting and adds independent Pot textures Auto/Off. Resource integration reads the actual Redecorated Pot 3.0 ZIP and all four pinned Lootr archives. It checks intact/broken body transfer, preserved trim and alpha, Off, inherited Artwork, explicit Lootr precedence, and unchanged borrowed inputs.
+
+The native-only trim test also compares all four relit images against the exact approved B pixels.
+
+Synthetic cases refuse unsupported dimensions, animation, and alpha without partial output; older settings and imports default only the missing new field to Auto and preserve explicit invalid values.
+
+The four-target product build passes 1,194 JUnit executions with eight platform skips and no failures, plus 139 repository-tool tests. All four affected packaged observers compile. No in-game Redecorated Pot, new setting interaction, world-container, or shader acceptance is claimed. Earlier candidate results remain scoped to their original inputs.
+
+### Original texture coverage candidate
+
+The local `0.6.0-dev.1` candidate adds eight Artwork slots per game layout. Its resource checks pass 1,165 JUnit test executions with four existing platform skips and no failures, plus 139 repository-tool tests. Four packaged observers compile.
+
+The original unsupported-slot test fails before the mapping change and passes afterward; disabled styling and Inherit remain empty.
+
+An opt-in integration reads the actual four pinned Lootr archives: Fabric/NeoForge 1.21.1 `1.11.38.127` and Fabric/NeoForge 26.3 `1.25.42.124`. It checks frame and looted-shulker corrections, all other body pixels and alpha, explicit pack precedence, unknown native fingerprints, twenty-image export, and exact reimport.
+
+Other cases cover missing additional slots, animation metadata, unsupported model targets, and existing chest/barrel resource-generation behavior. No upstream images are added to product or test resources.
+
+The affected disposable native observer is compiled but has not run. There is no new graphical, atlas, world-container, shader, or animation acceptance for these targets.
+
+Its resource/atlas observations would also be narrower than a rendered-world review. The existing chest/barrel previews remain the only menu subjects. The public release and historical checks below are not relabeled as executions of this candidate.
 
 ### Published settings baseline
 
 The 0.5 update uses public re:form 0.8.0 with stable runtime admission `[0.8.0,0.9.0)` and no private exceptions. The exact four provider hashes live in [gradle/reform.json](../../gradle/reform.json). Admission allows an update attempt; it does not qualify every future patch.
 
-Stable `0.5.0` retains every shipping class from the frozen implementation candidate `0.5.0-dev.30`. Local checks pass 1,130 Java tests, 138 repository-tool tests, and all four packaged observer compilations. Sixteen anonymous provider downloads, both checksum sets, and archive CRCs match. Eight distribution JARs reproduce byte for byte from a clean source copy without copied build outputs or a build cache. Configured dependency and source-secret checks report no blocking findings.
+Stable `0.5.0` retains every shipping class from the frozen implementation candidate `0.5.0-dev.30`. Local checks pass 1,130 Java tests, 138 repository-tool tests, and all four packaged observer compilations. Sixteen anonymous provider downloads, both checksum sets, and archive CRCs match.
 
-These local results do not replace hosted release checks. Publication requires the final main commit, all three runners, cross-runner artifact agreement, fresh security review, exact tag promotion, and verified public downloads. The [release page](https://github.com/inherent-design/lootr-styled/releases) identifies what has actually been published.
+Eight distribution JARs reproduce byte for byte from a clean source copy without copied build outputs or a build cache. Configured dependency and source-secret checks report no blocking findings.
+
+The [release page](https://github.com/inherent-design/lootr-styled/releases) identifies published artifacts. [Publishing](publishing.md#main-checks-and-tag-promotion) defines the separate hosted checks and promotion requirements; the local results here do not substitute for them.
 
 ## Development settings interface
 
-The original NeoForge 1.21.1 Fresh Objects journey runs on the public provider and frozen dev.30. Its branch, motion, scrolling, responsive layout, and runtime-origin assertions pass. Eleven captures and six final graphics counters at zero are retained. The owned JVM is absent after the wrapper exits zero; a separate native child exit code is not exported.
+The original NeoForge 1.21.1 Fresh Objects journey runs on the public provider and frozen dev.30. Its branch, motion, scrolling, responsive layout, and runtime-origin assertions pass. Eleven captures and six final graphics counters at zero are retained.
+
+The owned JVM is absent after the wrapper exits zero; a separate native child exit code is not exported.
 
 | Boundary                    | Observed result                                                                                                                                                                                                                                                        | Scope and limit                                                                                                                 |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -33,35 +65,57 @@ The original NeoForge 1.21.1 Fresh Objects journey runs on the public provider a
 | Hide and reopen             | Hiding drains all six counters. Reopening retains the editor, subject, and camera while obtaining a fresh port; the old port refuses use.                                                                                                                              | Additional actual public-provider NeoForge 1.21.1 journey                                                                       |
 | Editable artwork            | Export preserves earlier copies. A real copied PNG edit is discovered and auditioned without changing the saved file; explicit selection/save/reload consumes the exact saved revision. A then shows the edit, matching B disappears, and closure drains all counters. | Actual public-provider NeoForge 1.21.1 journey; the PNG edit simulates an editor, rather than operating an external application |
 
-The current creator captures illustrate [the guide](../creators/first-profile.md). Earlier creator checks separately cover barrel model bindings, applied world appearance, and persistence after restarting the JVM. Those earlier results do not mean the entire creator matrix was rerun on the public provider.
+The retained creator captures illustrate [the guide](../creators/first-profile.md). Earlier creator checks separately cover barrel model bindings, applied world appearance, and persistence after restarting the JVM. Those earlier results do not mean the entire creator matrix was rerun on the public provider.
 
 ### Retained integration coverage
 
-The preceding dev.29 candidate supplies actual modern NeoForge and legacy Fresh Objects motion/layout results. All shipping consumer classes are byte-identical between dev.29 and dev.30 on each target. The public provider preserves the qualified development implementation. This supports bounded carry; it does not turn the older native runs into new public-input executions. Current public-input native rendering on both Fabric targets and modern NeoForge has not been repeated.
+The preceding dev.29 candidate supplies actual modern NeoForge and legacy Fresh Objects motion/layout results. All shipping consumer classes are byte-identical between dev.29 and dev.30 on each target. The public provider preserves the qualified development implementation.
 
-Earlier selected checks also cover full-document Undo/Redo, exact Save versus Reload/application, settings import, legacy `ON` migration and explicit-save canonicalization, failures, cancellation, profile discovery, and source conflicts. The current-schema recovery case retains a confirmed save through reload failure; Retry consumes that revision without rewriting it. Entered cancellation reports an unknown reload outcome and preserves guards until completion. It does not claim rollback. The retained failure, pending, and terminal-unknown images were reviewed.
+This supports bounded carry; it does not turn the older native runs into new public-input executions. Current public-input native rendering on both Fabric targets and modern NeoForge has not been repeated.
+
+Earlier selected checks also cover full-document Undo/Redo, exact Save versus Reload/application, settings import, legacy `ON` migration and explicit-save canonicalization, failures, cancellation, profile discovery, and source conflicts.
+
+The current-schema recovery case retains a confirmed save through reload failure; Retry consumes that revision without rewriting it.
+
+Entered cancellation reports an unknown reload outcome and preserves guards until completion. It does not claim rollback. The retained failure, pending, and terminal-unknown images were reviewed.
 
 ### Corrected failures and observation limits
 
 The original focused-scroll negative showed retained field focus resetting the page during reflow. The corrected provider separates focus restoration from deliberate focus reveal; current scroll/resize cases pass.
 
-A separate interrupted-entry negative showed a mounted preview remaining inactive after input repair. A producer-controlled native comparison injects one initial pre-admission refusal: the old provider admits zero requests, while the corrected provider admits exactly one on the same view and accepted input stamp. Its remaining 189 checks and 40 grouped phases pass. This is controlled fault injection, not a naturally timed reproduction in every consumer run.
+A separate interrupted-entry negative showed a mounted preview remaining inactive after input repair. A producer-controlled native comparison injects one initial pre-admission refusal: the old provider admits zero requests, while the corrected provider admits exactly one on the same view and accepted input stamp.
 
-Creator-observer failures are recorded separately. Obsolete single-comparison assumptions and an observer that followed Profiles but missed the subsequent Appearance composition caused incomplete observations. Those observer corrections did not change the shipped product. A successful wrapper exit alone was not counted as a passing scene.
+Its remaining 189 checks and 40 grouped phases pass. This is controlled fault injection, not a naturally timed reproduction in every consumer run.
+
+Creator-observer failures are recorded separately. Obsolete single-comparison assumptions and an observer that followed Profiles but missed the subsequent Appearance composition caused incomplete observations.
+
+Those observer corrections did not change the shipped product.
+
+A successful wrapper exit alone was not counted as a passing scene.
 
 ## Artwork, state, and world reference
 
 The retained static grid covers ordinary chest, trapped chest, and barrel, each with looted/unlooted appearance and closed/open pose. Its six texture inputs still match the assessed artwork. [Appearance choices](../appearance.md#loot-appearance-and-physical-pose) labels the two independent state axes and includes the four barrel originals.
 
-Existing gold/gray trim is not a guaranteed non-color cue. The small trapped-chest mark can be difficult to distinguish from some angles. Low-light, shader, reduced-color-discrimination, and small-preview recognition are not certified. Text controls and narration identify simulated state; they do not prove accessible artwork. New pattern assets and layer tint controls remain separate work.
+Existing gold/gray trim is not a guaranteed non-color cue. The small trapped-chest mark can be difficult to distinguish from some angles.
 
-An additional public-provider NeoForge 1.21.1 world case records 120 client lid observations across ordinary and trapped Lootr chests, with actual renderer/EMF wrappers and closed, intermediate, and open poses in each direction. Twenty-five captures include six closing-motion references. The [world originals](../appearance.md#loot-appearance-and-physical-pose) show the hinge comparison under daylight without shaders. They do not establish identical preview timing, lighting, camera, or pixels.
+Low-light, shader, reduced-color-discrimination, and small-preview recognition are not certified.
+
+Text controls and narration identify simulated state; they do not prove accessible artwork. The observed captures do not establish new pattern assets or layer-tint controls.
+
+An additional public-provider NeoForge 1.21.1 world case records 120 client lid observations across ordinary and trapped Lootr chests, with actual renderer/EMF wrappers and closed, intermediate, and open poses in each direction. Twenty-five captures include six closing-motion references.
+
+The [world originals](../appearance.md#loot-appearance-and-physical-pose) show the hinge comparison under daylight without shaders.
+
+They do not establish identical preview timing, lighting, camera, or pixels.
 
 Animated textures use their first frame. Unsupported world/entity-dependent rig inputs retain a reason. Other loaders, arbitrary rigs, shader combinations, live inventory contents, and texture-frame animation are outside that reference case.
 
 ## Formal and security scope
 
-[Model laws](../../proofs/LAWS.bend) and [Bend proofs](../../proofs/PROOF.bend) cover explicit policy/publication models. [Lean bounds](../../proofs/Bounds.lean) cover subtraction-first admission and stale publication. Thirty-two compiled vectors exercise the Java compiler with deliberately broken controls. These are not proofs of the complete renderer, filesystem, or mod installation.
+[Model laws](../../proofs/LAWS.bend) and [Bend proofs](../../proofs/PROOF.bend) cover explicit policy/publication models. [Lean bounds](../../proofs/Bounds.lean) cover subtraction-first admission and stale publication. Thirty-two compiled vectors exercise the Java compiler with deliberately broken controls.
+
+These are not proofs of the complete renderer, filesystem, or mod installation.
 
 Trivy checks the resolved core/test inventory and source secrets under Styled's HIGH/CRITICAL policy and empty exception list. The pinned shared workflows retain that policy. This excludes many game, loader, mod, and resource dependencies; it is not whole-installation security certification.
 
@@ -69,6 +123,12 @@ Trivy checks the resolved core/test inventory and source secrets under Styled's 
 
 [Release 0.4.0](https://github.com/inherent-design/lootr-styled/releases/tag/v0.4.0) used public re:form 0.6.0. Its [main](https://github.com/inherent-design/lootr-styled/actions/runs/47350965795) and [tag](https://github.com/inherent-design/lootr-styled/actions/runs/47351545258) results retain the earlier three-runner agreement, ten verified public assets, and correction history. The [immutable verification record](https://github.com/inherent-design/lootr-styled/blob/d7110475a3e51633ae023ef9d66390cea29d193b/docs/verification.md) preserves its detailed native, barrel, artwork, installed-pack, and timing evidence. Those results describe their original inputs.
 
-Native checks use programmed handlers and window/key events. They do not qualify every physical mouse, keyboard, IME, language, font, operating system's renderer, device-loss path, or uninterrupted focus condition. Bounds, completed draws, image writes, GPU consumption, and displayed pixels are separate observations. Host-specific timings and allocation peaks are not portable performance thresholds, heap measurements, or long-duration leak guarantees.
+Native checks use programmed handlers and window/key events. They do not qualify every physical mouse, keyboard, IME, language, font, operating system's renderer, device-loss path, or uninterrupted focus condition. Bounds, completed draws, image writes, GPU consumption, and displayed pixels are separate observations.
 
-A failed reload future does not simulate every partial renderer failure or uncertain filesystem write. Save, application, cancellation, and verification retain separate outcomes. A source-only pack intake does not establish an installed or running tuple. Retain exact inputs, failures, raw results, useful originals, and limits when reusing evidence or retiring disposable output.
+Host-specific timings and allocation peaks are not portable performance thresholds, heap measurements, or long-duration leak guarantees.
+
+A failed reload future does not simulate every partial renderer failure or uncertain filesystem write. Save, application, cancellation, and verification retain separate outcomes.
+
+A source-only pack intake does not establish an installed or running tuple.
+
+Retain exact inputs, failures, raw results, useful originals, and limits when reusing evidence or retiring disposable output.

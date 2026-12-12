@@ -11,7 +11,7 @@ Run commands from the repository root.
 3. Obtain graphical desktop access, then add `--run` to the same invocation. Stop or yield on human pause or lost access.
 4. Check the report and launcher result, confirm the exact owned process has exited, release desktop access, and retain evidence before preparing again.
 
-For the current editor and camera path:
+To prepare the editor and camera case:
 
 ```sh
 python3 tools/native_probe.py --target neoforge-1_21_1 --mode native --semantic-profiles --semantic-viewport
@@ -21,7 +21,9 @@ Available target names are `fabric-1_21_1`, `neoforge-1_21_1`, `fabric-26_3`, an
 
 `--mode native` omits the optional renderer. `fresh` and `off` cases use the pinned optional inputs in [verification/inputs.json](../../verification/inputs.json); `--fetch` downloads only missing verification inputs. `--scene` creates a disposable flat container world. These dependencies and worlds are never product contents.
 
-An unpublished library additionally needs `--reform-repository /absolute/path/to/repository` and a coherent exact build pin. `--gui-scale` accepts 0 through 4; 0 is Auto. `--local-profile` copies a bounded, test-owned profile, not a personal profile tree. `--expected-private-sprites` selects an exact count from 0 through 128 where that case supports it.
+An unpublished library additionally needs `--reform-repository /absolute/path/to/repository` and a coherent exact build pin.
+
+`--gui-scale` accepts 0 through 4; 0 is Auto. `--local-profile` copies a bounded, test-owned profile, not a personal profile tree. `--expected-private-sprites` selects an exact count from 0 through 128 where that case supports it.
 
 ## Editor checks
 
@@ -42,17 +44,29 @@ Each row describes an observer's intended scope. Actual target and version cover
 | `--semantic-list`                | Native inline list selection, draft retention, and view re-entry                                                 |
 | `--unavailable-home`             | Malformed startup settings remain unavailable; unopened Home does no additional work and Done preserves the file |
 
-The viewport, layout, keyboard, cancellation, subject, and combined-journey cases require native semantic profiles and exclude local profiles. Viewport is a separate case, not a modifier for the layout/keyboard/subject matrix. The combined journey supplies those three modifiers itself. Completion-pair requires completion. Search, list, and completion use their own generated native fixtures; do not mix them with a personal profile. If preparation refuses a combination, read its reason rather than weakening the assertions.
+The viewport, layout, keyboard, cancellation, subject, and combined-journey cases require native semantic profiles and exclude local profiles. Viewport is a separate case, not a modifier for the layout/keyboard/subject matrix. The combined journey supplies those three modifiers itself.
 
-The separate controlled recovery extension in [UnavailableHomeProbe](../../verification/common/src/main/java/design/inherent/lootr_styled/verification/UnavailableHomeProbe.java) uses `.lootr-styled-recovery-check` in a prepared `native-unavailable` fixture. It retries malformed input, then explicitly repairs only the fixture file, opens one original editor, removes stale unavailable feedback, and closes normally. This is not the ordinary `--unavailable-home` contract: its result ends Ready and needs the recovery assertions, rather than the normal unavailable-state validator. Keep its inputs and reports separate; adding the marker is not a new supported CLI flag.
+Completion-pair requires completion.
 
-The viewport case preserves the original owner, complete draft, and preparation counts. If layout changes between press and drag, it retains the same capture, observes settled geometry across completed draws, and checks the next movement against the original camera math before Escape restoration. It does not release/repress, reset, or extend the deadline to manufacture a pass.
+Search, list, and completion use their own generated native fixtures; do not mix them with a personal profile. If preparation refuses a combination, read its reason rather than weakening the assertions.
 
-Navigation observers await the actual `REVEALED` attempt before inspecting or driving a mounted view. Actor admission alone does not establish view readiness. Reacquire controls after a rebuild; retired controls are refusal tests. Await Undo and other asynchronous readiness before the next action, and never use a direct actor edit to bypass mounted widget input.
+The separate controlled recovery extension in [UnavailableHomeProbe](../../verification/common/src/main/java/design/inherent/lootr_styled/verification/UnavailableHomeProbe.java) uses `.lootr-styled-recovery-check` in a prepared `native-unavailable` fixture. It retries malformed input, then explicitly repairs only the fixture file, opens one original editor, removes stale unavailable feedback, and closes normally.
+
+This is not the ordinary `--unavailable-home` contract: its result ends Ready and needs the recovery assertions, rather than the normal unavailable-state validator.
+
+Keep its inputs and reports separate; adding the marker is not a new supported CLI flag.
+
+The viewport case preserves the original owner, complete draft, and preparation counts. If layout changes between press and drag, it retains the same capture, observes settled geometry across completed draws, and checks the next movement against the original camera math before Escape restoration.
+
+It does not release/repress, reset, or extend the deadline to manufacture a pass.
+
+Navigation observers await the actual `REVEALED` attempt before inspecting or driving a mounted view. Actor admission or a handled callback alone does not establish that the target view is ready.
+
+Reacquire controls after a rebuild; retired controls are refusal tests. Await Undo and other asynchronous readiness before the next action, and never use a direct actor edit to bypass mounted widget input.
 
 ## Focused rewrite checks
 
-These focused rewrite cases keep the original product owner and shared renderer. Use the same prepare/access/run procedure above. They exercise different behavior from the older combined settings test.
+These cases keep the production owner and shared renderer while isolating comparison, save status, or creator workflows. Use the same prepare/access/run procedure above; a scoped result does not establish the other cases.
 
 | Selection                            | Scope                                                                                                                                                  |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -64,15 +78,29 @@ These focused rewrite cases keep the original product owner and shared renderer.
 | `--graphics-only --motion-geometry`  | Isolated evaluated chest pose meshes through the public renderer; endpoint samples do not establish continuous playback                                |
 | `--graphics-only --state-grid`       | Twelve static ordinary/trapped/barrel subjects with independent loot and pose axes, visible fixture labels, narration, resource hashes, and retirement |
 
-For the changing-preview path, prepare `--mode native --motion-comparison` without optional rigs, or `--mode fresh --motion-comparison` for the pinned optional stack. The latter still requires its supported resources to be admitted; a native hinge fallback does not count as Fresh rig evaluation. Keep the test window in the foreground: the slider checks actual native focus. Programmatic pointer callbacks are not physical mouse evidence.
+For the changing-preview path, prepare `--mode native --motion-comparison` without optional rigs, or `--mode fresh --motion-comparison` for the pinned optional stack.
 
-A verification-only `.lootr-styled-layout-review` marker extends the original motion fixture with wide, narrow, and returned window captures. It checks actual 75%-height viewports, settings/preview placement, vertical A/B order, unchanged requests and camera, and retained input focus/caret and widget ownership. This is an owned fixture extension, not a player setting or a separate renderer. Its explicit result and captures remain separate from the base motion validator.
+The latter still requires its supported resources to be admitted; a native hinge fallback does not count as Fresh rig evaluation.
 
-Installation and drawing are separate checks. A shared installed phase does not establish that both panes were visible or submitted a native draw. Retain the paired image, actual submitted phases, all root-draw receipts, and runtime class witnesses. A subject change can replace its stamped request; retire the old capability rather than relabeling it for the new proposal.
+Keep the test window in the foreground: the slider checks actual native focus. Programmatic pointer callbacks are not physical mouse evidence.
 
-The creator case uses a separate `-creator` fixture and the actual target-version chest texture path. Its barrel variant adds `-barrel` and changes only the copied model's surface binding and its new PNG. These edits simulate an artist's file changes; they do not automate an external painting application. World checks require separate cases. Never count a scoped pass as acceptance of an unrun combined test.
+A verification-only `.lootr-styled-layout-review` marker extends the original motion fixture with wide, narrow, and returned window captures. It checks actual 75%-height viewports, settings/preview placement, vertical A/B order, unchanged requests and camera, and retained input focus/caret and widget ownership.
 
-The state grid requires native mode and its own `-state-grid` fixture. It cannot combine with a local profile or the motion witness. Its labels describe the supplied subject, not observed inventory contents. Retain all twelve images before judging artwork; successful compilation, different resource hashes, and labels do not establish visible state distinctions, color-discrimination access, low-light or shader behavior, or the production editor's narration.
+This is an owned fixture extension, not a player setting or a separate renderer. Its explicit result and captures remain separate from the base motion validator.
+
+Installation and drawing are separate checks. A shared installed phase does not establish that both panes were visible or submitted a native draw.
+
+Retain the paired image, actual submitted phases, all root-draw receipts, and runtime class witnesses. A subject change can replace its stamped request; retire the old capability rather than relabeling it for the new proposal.
+
+The creator case uses a separate `-creator` fixture and the actual target-version chest texture path. Its barrel variant adds `-barrel` and changes only the copied model's surface binding and its new PNG.
+
+These edits simulate an artist's file changes; they do not automate an external painting application.
+
+World checks require separate cases. Never count a scoped pass as acceptance of an unrun combined test.
+
+The state grid requires native mode and its own `-state-grid` fixture. It cannot combine with a local profile or the motion witness. Its labels describe the supplied subject, not observed inventory contents.
+
+Retain all twelve images before judging artwork; successful compilation, different resource hashes, and labels do not establish visible state distinctions, color-discrimination access, low-light or shader behavior, or the production editor's narration.
 
 ## Specialized retained cases
 
@@ -98,25 +126,51 @@ Fault hooks are verification-only. A failed reload future is not a partially com
 
 ## Reports and captures
 
-The helper stages runs under `verification/<target>/runs/`. Preparing a case resets its test settings/options and clears named reports, captures, and retained runtime archives. A live PID marker refuses preparation. Confirm the process and working directory before treating a marker as stale; never stop unrelated Java clients.
+The helper stages runs under `verification/<target>/runs/`. Preparing a case resets its test settings/options and clears named reports, captures, and retained runtime archives.
+
+A live PID marker refuses preparation.
+
+Confirm the process and working directory before treating a marker as stale; never stop unrelated Java clients.
 
 Retain `lootr-styled-probe-report.json`, `launcher.log`, images used for review, original input hashes, and actual `runtime-artifacts/` copies. Fabric 1.21.1 may load a Loom-remapped copy. Original archive identity, retained runtime bytes, selected class-resource witnesses, and transformed JVM code are distinct observations.
 
-Inspect typed completion and operation results as well as the overall pass flag. A handled mouse event does not prove that the action began. A fast case may finish before pending feedback is observed; report that gap rather than counting it as a positive observation. Native controls and key/window events are invoked programmatically unless a case explicitly records OS input. These checks do not qualify physical typing or IME input.
+Inspect typed completion and operation results as well as the overall pass flag. A handled mouse event does not prove that the action began. A fast case may finish before pending feedback is observed; report that gap rather than counting it as a positive observation.
 
-Modified-wheel checks must observe the modifier through the game's native key poll. Supplying a modifier bit to an unrelated callback, or receiving a successful OS command exit, does not establish that state. Any task-only OS input driver must target the admitted owned client, retain its actual modifier observations, and release held keys on success, failure, or interrupted access. Keep an input-driver failure separate from a product failure.
+Native controls and key/window events are invoked programmatically unless a case explicitly records OS input. These checks do not qualify physical typing or IME input.
 
-Captures that require stability bind the expected root, completed render/extraction callbacks, native-loop completion, and image-write completion. A visible image is separate evidence from a JSON reading or widget rectangle. Scrolled or offscreen rectangles do not prove optical alignment, and modern extraction does not prove GPU completion or display presentation. Preserve each capture's own timing contract instead of assigning it another observer's guarantee.
+Modified-wheel checks must observe the modifier through the game's native key poll. Supplying a modifier bit to an unrelated callback, or receiving a successful OS command exit, does not establish that state.
+
+Any task-only OS input driver must target the admitted owned client, retain its actual modifier observations, and release held keys on success, failure, or interrupted access.
+
+Keep an input-driver failure separate from a product failure.
+
+Captures that require stability bind the expected root, completed render/extraction callbacks, native-loop completion, and image-write completion. A visible image is separate evidence from a JSON reading or widget rectangle.
+
+Scrolled or offscreen rectangles do not prove optical alignment, and modern extraction does not prove GPU completion or display presentation.
+
+Preserve each capture's own timing contract instead of assigning it another observer's guarantee.
 
 Record the launcher exit and exact native process absence separately. Do not invent a child exit status when the launcher does not export it. Timeouts and interrupted wrappers require process readback before fixture reuse. Keep an earlier negative and a corrected run separately attributed.
 
 ## Prism fixtures
 
-Build the separate NeoForge 1.21.1 probe against the requested product hash, then consult `python3 tools/prepare_pack_probe.py --help`. [The pack helper](../../tools/prepare_pack_probe.py) requires a new destination and an owned extracted pack projection. It copies game files but never launcher accounts. Use no personal saves. The NeoForge launch profile needs native LWJGL 3.3.3; the helper adds it when absent and preserves an existing selection. Removing Sodium cannot repair an incomplete launch classpath.
+Build the separate NeoForge 1.21.1 probe against the requested product hash, then consult `python3 tools/prepare_pack_probe.py --help`. [The pack helper](../../tools/prepare_pack_probe.py) requires a new destination and an owned extracted pack projection. It copies game files but never launcher accounts.
 
-Obtain desktop access before launching through Prism. In the marked scene the observer accepts Minecraft's experimental-settings confirmation and AnalogLib's Ask me later action, without downloading optional binaries. Explicitly select Default models/artwork: the observer requires packed bindings and compares twelve effective images, rather than accepting an unrelated seeded choice. Shader-off/on cases observe the actual Iris API after rendering, not only configuration text, and cover their selected tuple rather than the whole pack.
+Use no personal saves.
 
-Prism can return after IPC handoff, before Minecraft starts or exits. Require the matching report and independently confirm the exact owned JVM's exit. An in-world disconnect, direct application stop, and forced cleanup have different outcomes. Keep their failures separate from a successful scene report. If a new fixture ID is unknown, refresh launcher discovery only after its game processes stop; never replace accounts or register a fixture by altering a personal instance.
+The NeoForge launch profile needs native LWJGL 3.3.3; the helper adds it when absent and preserves an existing selection. Removing Sodium cannot repair an incomplete launch classpath.
+
+Obtain desktop access before launching through Prism. In the marked scene the observer accepts Minecraft's experimental-settings confirmation and AnalogLib's Ask me later action, without downloading optional binaries.
+
+Explicitly select Default models/artwork: the observer requires packed bindings and compares twelve effective images, rather than accepting an unrelated seeded choice.
+
+Shader-off/on cases observe the actual Iris API after rendering, not only configuration text, and cover their selected tuple rather than the whole pack.
+
+Prism can return after IPC handoff, before Minecraft starts or exits. Require the matching report and independently confirm the exact owned JVM's exit.
+
+An in-world disconnect, direct application stop, and forced cleanup have different outcomes. Keep their failures separate from a successful scene report.
+
+If a new fixture ID is unknown, refresh launcher discovery only after its game processes stop; never replace accounts or register a fixture by altering a personal instance.
 
 Follow the pack's own instance procedure for live installation or synchronization. A fixture report, source-only pack update, and an updated personal instance are different states.
 
@@ -128,4 +182,8 @@ After building matching distributions, prepare the affected disposable resource 
 python3 tools/native_probe.py --target neoforge-1_21_1 --mode native --texture-coverage
 ```
 
-The other configured target keys use the same option. Preparation selects a separate `native-textures` fixture. Add `--run` only with graphical desktop access. It checks the eight added images after initial load and reload, original versus generated ownership, changed-pixel counts and alpha, and the four block-atlas sprites. These are resource observations; they do not establish pot/shulker world rendering or animation. Current executed coverage is recorded in [Verification](verification.md#texture-coverage-candidate).
+The other configured target keys use the same option, selecting a separate `native-textures` fixture. Add `--run` only with graphical desktop access.
+
+It checks the eight added images after initial load and reload, original versus generated ownership, changed-pixel counts and alpha, and the four block-atlas sprites.
+
+This case uses the native Lootr baseline for its trim-only pixel expectations. Installed-pack adaptation and pot/shulker world rendering need separate observations. Current executed coverage is recorded in [Verification](verification.md#current-qualification).

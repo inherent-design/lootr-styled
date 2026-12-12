@@ -1,77 +1,121 @@
-![Styled containers beside a vanilla chest in a shader-lit Minecraft build](https://raw.githubusercontent.com/inherent-design/lootr-styled/main/docs/images/lootr-artwork-showcase.webp)
+[![Styled containers beside a vanilla chest in a shader-lit Minecraft build](https://raw.githubusercontent.com/inherent-design/lootr-styled/main/docs/images/lootr-artwork-showcase.webp)](https://raw.githubusercontent.com/inherent-design/lootr-styled/main/docs/images/lootr-artwork-showcase.webp)
+
+Default artwork in a staged scene with shaders.
 
 # Lootr: Styled
 
-Textures and barrel models for Lootr containers.
+Lootr: Styled changes the look of [Lootr](https://modrinth.com/mod/lootr) containers. Use the bundled artwork and barrel models, combine them with your resource packs, or make your own artwork profile.
 
-Styled provides artwork and barrel models for [Lootr](https://modrinth.com/mod/lootr), designed to complement **Fresh Animations + FA+Objects**. Use the bundled Default appearance, combine it with supported resources from your installed packs, or create your own artwork profile. Styled is a client-side addon; Lootr continues to handle the loot and each player's looted state.
-
-**Models** and **Artwork** are independent. Default supplies barrel geometry, chest/barrel artwork, and matching frame/shulker trim colors. Chest geometry comes from the supported native or installed rig, including supported Fresh Objects rigs. Fresh Animations and FA+Objects are optional; Styled also works without them.
-
-Custom Artwork profiles can also replace pot and spent suspicious-block textures while keeping Lootr's models. [Container coverage](https://github.com/inherent-design/lootr-styled/blob/main/docs/appearance.md#container-coverage) explains inherited artwork, physical states, and limits.
+Styled runs on your client. Lootr continues to handle the loot and each player's looted state.
 
 ## Requirements
 
-Choose the Styled file for your **Minecraft version and loader** on this page. Add the required dependencies from their project pages, using matching game and loader builds. Follow Lootr's own dependency requirements as well.
+Choose the Styled file for your Minecraft version and loader on this page. Add Lootr and re:form from their project pages, following Lootr's own dependency requirements as well.
 
-| Component                                                     | Required? | Purpose and setup                                                                                                                                                                                  |
-| ------------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lootr                                                         | Yes       | Supplies the containers and loot behavior. Follow its own dependency requirements.                                                                                                                 |
-| re:form                                                       | Yes       | Supplies the settings interface; use stable `>=0.8.0 <0.9.0`. Available on [Modrinth](https://modrinth.com/project/reform) and [CurseForge](https://www.curseforge.com/minecraft/mc-mods/re-form). |
-| Fresh Animations                                              | Optional  | Part of the intended companion setup. Use compatible EMF/ETF versions and enable the pack.                                                                                                         |
-| FA+Objects                                                    | Optional  | Adds the supported object rigs. Install and enable it alongside Fresh Animations, following the extension's requirements.                                                                          |
-| Entity Model Features (EMF) and Entity Texture Features (ETF) | Optional  | Required for the Fresh Animations + FA+Objects integration; use matching game/loader builds supported by the packs.                                                                                |
+| Component                                                     | Requirement                          | Setup                                                                                                                                                  |
+| ------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lootr                                                         | Required                             | Follow its own dependency instructions as well                                                                                                         |
+| re:form                                                       | Required                             | Use stable `0.8.x`; available on [Modrinth](https://modrinth.com/project/reform) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/re-form) |
+| Fresh Animations                                              | Optional                             |                                                                                                                                                        |
+| FA+Objects                                                    | Optional                             |                                                                                                                                                        |
+| Entity Model Features (EMF) and Entity Texture Features (ETF) | Required for the optional pack setup | Use the versions required by Fresh Animations and FA+Objects                                                                                           |
 
-| Minecraft | Loader               | Java | Additional client requirements                                                |
-| --------- | -------------------- | ---- | ----------------------------------------------------------------------------- |
-| 1.21.1    | Fabric 0.20.1+       | 21   | Matching Fabric API; Lootr's selected Fabric build also requires Cloth Config |
-| 1.21.1    | NeoForge 21.1.265+   | 21   | Matching NeoForge mods                                                        |
-| 26.3      | Fabric 0.20.1+       | 25   | Matching Fabric API                                                           |
-| 26.3      | NeoForge 26.3.0.115+ | 25   | Matching NeoForge mods                                                        |
+The supported game versions use different Java versions. Choose matching Fabric or NeoForge downloads throughout.
 
-Styled and its visual integrations belong on your **client**, including when joining a server. Styled supplies no server gameplay changes. re:form development builds and release candidates are refused. [Runtime compatibility](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/runtime-admission.md) explains the version rules and startup diagnosis; a compatible future patch is not automatically a tested version.
+| Minecraft | Mod loaders        | Java |
+| --------- | ------------------ | ---- |
+| 1.21.1    | Fabric or NeoForge | 21   |
+| 26.3      | Fabric or NeoForge | 25   |
 
-For Fresh Animations + FA+Objects, follow the packs' EMF/ETF requirements, use compatible releases, and enable the resource packs. Installing a pack file alone does not enable it. Styled's **Auto** setting adapts supported effective Fresh Objects chest rigs; **Off** disables that automatic adaptation. Missing or unsupported rigs cannot be forced into working by choosing Auto. [Appearance options](https://github.com/inherent-design/lootr-styled/blob/main/docs/appearance.md#fresh-objects) covers setup and fallback.
+Fabric also needs matching Fabric API, and Lootr's selected Fabric build may require Cloth Config. Your launcher reports missing or incompatible dependencies before you enter the game.
 
-## Choose your appearance
+Fresh Animations + FA+Objects is the intended companion setup, and both remain optional. Enable the packs in Minecraft's Resource Packs menu; copying their files alone does not enable them. Follow the pack authors' game-version and EMF/ETF requirements.
 
-1. Enter a world and run **`/lootrstyled`**, or open Styled's configuration button in the NeoForge Mods menu.
-2. Open **Appearance**. Choose **Models** for shapes and rigs, and **Artwork** for textures.
-3. Choose **Default** Artwork for Styled's textures. Choose **Inherit resource packs** for Models to keep your supported installed geometry, or **Default** Models to use Styled's barrel shape too.
-4. Inspect the previews, then use **Save and reload resources** to save your choices and apply them. Check the result and an ordinary Lootr container in the world.
+## Choose and preview an appearance
 
-Changing Artwork can change a container's textures without changing its shape. Default Models changes barrels; it does not replace chest geometry. Explicit Lootr resources supplied by your packs can take precedence. See [Models and Artwork combinations](https://github.com/inherent-design/lootr-styled/blob/main/docs/appearance.md) for the available choices.
+Enter a world and run **`/lootrstyled`**, or open Styled's configuration button in the NeoForge Mods menu. In **Appearance**, Models changes shapes and Artwork changes textures; you choose them independently.
 
-## Compare before applying
+Start with these choices for Styled's textures over your installed shapes.
+
+- **Models → Inherit resource packs**
+- **Artwork → Default**
+
+Choose **Default** for Models instead if you also want Styled's barrel shape. Chest shapes continue to come from supported installed models, and packs that directly replace Lootr textures can take precedence.
+
+### Compare your choices
+
+**A: Current appearance** prepares automatically and shows the applied appearance once it loads. **B: Selected appearance** shows your edited choice when it is valid and looks different; matching appearances show A alone.
 
 ![Current Default barrel beside an inherited barrel shape, using the same artwork](https://raw.githubusercontent.com/inherent-design/lootr-styled/main/docs/images/appearance-comparison.png)
 
-**A: Current appearance** prepares automatically from available applied resources, even when the draft is invalid. **B: Selected appearance** shows the valid edited selection when it differs from A. Matching results show A alone. Both panes share the same subject and camera. The image above is a static NeoForge 1.21.1 preview with Default Artwork on both sides, without world lighting or shaders.
+Both panes here use the same artwork to compare barrel shapes. The preview has its own lighting, so it will not look exactly like the world or your shaders.
 
-- Drag to orbit.
-- Hold Shift and drag to pan.
-- Hold Shift and scroll to zoom.
+You can move the camera directly over the preview.
 
-Ordinary scrolling moves the surrounding page. Camera buttons and keyboard alternatives appear below the preview. For chests, **Play** runs an opening and closing cycle, **Pause** holds the pose, and **Lid position** chooses a manual pose. **Barrel open** controls a barrel's physical state. **Looted appearance** is separate from either container's physical pose.
+- Drag to orbit
+- Shift + drag to pan
+- Shift + scroll to zoom
 
-Previewing does not save or apply settings. The preview uses isolated inputs rather than a live inventory, and its lighting can differ from the world. Animated textures use their first frame. [Preview controls and limits](https://github.com/inherent-design/lootr-styled/blob/main/docs/appearance.md#loot-appearance-and-physical-pose) explains the state controls and playback.
+Ordinary scrolling moves the page. Camera buttons and keyboard alternatives are listed below the preview.
 
-## Try profiles or make your own artwork
+**Looted appearance** changes the preview's loot-state appearance, independently of whether the container is physically open. Use **Barrel open** for a barrel's pose or **Lid position** for a chest; **Play** and **Pause** run or hold the chest's opening and closing cycle.
 
-Open **Profiles** and select a row to inspect it. **Try for Models** and **Try for Artwork** preview that profile without selecting it. **Select for Models** and **Select for Artwork** change the corresponding setting in your draft. **Preview my selections** returns to the edited settings. Use **Save and reload resources** when you want to apply them.
+The preview offers chests and barrels, rather than every supported container. Check other containers in the world after applying your choices; [container coverage](https://github.com/inherent-design/lootr-styled/blob/main/docs/appearance.md#container-coverage) explains which textures and behaviors follow your selection.
 
-For artists, **Export editable artwork** creates a numbered local copy of the applied textures and relevant barrel bindings. Follow the [first-profile guide](https://github.com/inherent-design/lootr-styled/blob/main/docs/creators/first-profile.md) to edit a visible detail, discover the copy, preview it, and apply it. Exporting does not select the copy or grant permission to redistribute its contents. [Installing and sharing profiles](https://github.com/inherent-design/lootr-styled/blob/main/docs/creators/install-and-share.md) covers packaging and permissions; the [profile reference](https://github.com/inherent-design/lootr-styled/blob/main/docs/profiles.md) gives the formats and resource rules.
+## Apply and check the result
 
-## If the result looks unchanged
+Previewing leaves the world unchanged. Use **Save and reload resources** to save your choices and apply them.
 
-**Save settings** only writes settings. To apply them, use **Save and reload resources**, or **Reload resources** after the desired choices have already been saved. Reloading does not save a dirty draft. Undo and Redo affect the draft.
+Read the result, then check a Lootr container in the world.
 
-If a shape stays the same, check Models rather than Artwork. If a profile or Fresh rig is unavailable, read the reported reason and check the selected profile, enabled packs, and compatible optional dependencies. After a failed save or reload, keep the draft and inspect the result. If the write outcome is unknown, check the saved file before retrying. [Troubleshooting](https://github.com/inherent-design/lootr-styled/blob/main/docs/troubleshooting.md) covers unchanged appearances, unsupported rigs, malformed files, and recovery.
+**Save settings** writes the file without applying the appearance. **Reload resources** applies already-saved choices without saving an edited draft; Undo and Redo change the draft itself.
 
-## Support and credits
+## If it looks unchanged
 
-Report bugs and feature requests through the [issue tracker](https://github.com/inherent-design/lootr-styled/issues). The [documentation index](https://github.com/inherent-design/lootr-styled/blob/main/README.md#further-reading-and-participation) links to player, artist, and developer guides. [Contributing](https://github.com/inherent-design/lootr-styled/blob/main/CONTRIBUTING.md) and [Security](https://github.com/inherent-design/lootr-styled/blob/main/SECURITY.md) explain contributions and private vulnerability reports.
+Read the save or reload result first. A successful save can leave an appearance waiting to be applied.
 
-Code is [Apache-2.0](https://github.com/inherent-design/lootr-styled/blob/main/LICENSE). Artwork and rigs retain separate terms recorded in [NOTICE](https://github.com/inherent-design/lootr-styled/blob/main/NOTICE).
+- **Only the preview changed:** select the profile for Models or Artwork, then use Save and reload resources
+- **Textures changed but the shape did not:** check Models; Artwork changes textures, and Default Models changes barrels rather than replacing chest shapes
+- **A profile or optional model is unavailable:** read its reported reason, check that the required packs are enabled, and check their dependencies
 
-Default artwork uses adjusted [Pixel Perfection Legacy](https://modrinth.com/resourcepack/pixel-perfection-legacy) dark-oak wood by XSSheep, continued by NovaWostra, and adapted [Spectral](https://modrinth.com/resourcepack/spectral) chest framing by Fulmine under CC BY-NC-SA 4.0. The project owner authored the Default barrel geometry and barrel trim pattern. Lootr is by Noobanidus and contributors; its code and asset terms are distinct. The code license does not relicense these contributions.
+If saving or reloading fails, keep your draft and inspect the result before trying again. If Styled cannot confirm whether the save finished, [inspect the saved file before trying again](https://github.com/inherent-design/lootr-styled/blob/main/docs/troubleshooting.md#a-failed-or-uncertain-operation).
+
+## Try a profile
+
+Open **Profiles** and choose a row to inspect it. **Try for Models** and **Try for Artwork** show that profile without selecting it for use.
+
+To use the profile, choose **Select for Models** or **Select for Artwork**, then **Save and reload resources**. **Preview my selections** returns the preview to the choices in your draft.
+
+## Make your own artwork
+
+**Export editable artwork** makes a numbered local copy of the applied textures and relevant barrel files. It leaves your selected appearance unchanged.
+
+Follow the [first-profile guide](https://github.com/inherent-design/lootr-styled/blob/main/docs/creators/first-profile.md) to edit one visible detail, discover the copy, preview it, and apply it.
+
+An editing copy is not automatically a resource pack you can share. Keep the original artwork credits and permissions; [installing and sharing profiles](https://github.com/inherent-design/lootr-styled/blob/main/docs/creators/install-and-share.md) explains the difference.
+
+## Further reading and participation
+
+### Player and artist guides
+
+For more appearance choices, read [Appearance](https://github.com/inherent-design/lootr-styled/blob/main/docs/appearance.md). For a problem with installation, saving, or applying a choice, start with [Troubleshooting](https://github.com/inherent-design/lootr-styled/blob/main/docs/troubleshooting.md).
+
+When editing a profile, the [profile reference](https://github.com/inherent-design/lootr-styled/blob/main/docs/profiles.md) explains its files, settings, and resource rules. Report bugs and feature requests through [GitHub issues](https://github.com/inherent-design/lootr-styled/issues).
+
+### Development and contributions
+
+If you want to build or change Styled, start with [Development](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/development.md) and [Contributing](https://github.com/inherent-design/lootr-styled/blob/main/CONTRIBUTING.md). The following references cover implementation and maintenance:
+
+- [Architecture](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/architecture.md) and [barrel rendering](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/barrels.md) for resource handling, shapes, lighting, and limits
+- [Interface writing](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/interface.md) for controls, feedback, and documentation
+- [Dependencies](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/dependencies.md) and [runtime compatibility](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/runtime-admission.md) for build inputs, accepted updates, and startup failures
+- [Native checks](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/native-checks.md) and [verification](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/verification.md) for test procedures, executed results, and remaining limits
+- [Publishing](https://github.com/inherent-design/lootr-styled/blob/main/docs/developers/publishing.md) for release preparation and delivery
+
+Use [Security](https://github.com/inherent-design/lootr-styled/blob/main/SECURITY.md) to report vulnerabilities privately. Ordinary bug reports belong in the issue tracker.
+
+## Licensing and attribution
+
+Code is [Apache-2.0](https://github.com/inherent-design/lootr-styled/blob/main/LICENSE). Artwork and models retain their own terms; [NOTICE](https://github.com/inherent-design/lootr-styled/blob/main/NOTICE) records their sources, permissions, and modifications.
+
+Default artwork uses adjusted [Pixel Perfection Legacy](https://modrinth.com/resourcepack/pixel-perfection-legacy) dark-oak wood by XSSheep, continued by NovaWostra, and adapted [Spectral](https://modrinth.com/resourcepack/spectral) chest framing by Fulmine under CC BY-NC-SA 4.0. The project owner authored the Default barrel shape and trim pattern. Lootr is by Noobanidus and contributors, with distinct code and asset terms.

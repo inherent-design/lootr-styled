@@ -6,7 +6,7 @@ modId="lootr_styled"
 version="${version}"
 displayName="Lootr: Styled"
 authors="inherent.design contributors"
-description="Choose textures for Lootr containers and shapes for its chests and barrels, or make your own artwork profile."
+description="Textures and barrel models for Lootr containers."
 [[dependencies.lootr_styled]]
 modId="minecraft"
 type="required"
