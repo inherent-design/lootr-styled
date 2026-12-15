@@ -43,9 +43,11 @@ class TextureCoverageTest(unittest.TestCase):
         rows=[dict(resource=f'lootr:textures/test{i}.png',
                    owner='lootr_styled/generated' if count else 'mod/lootr',
                    changedPixels=count) for i,count in enumerate([0,0,94,108,165,208,256,256])]
-        data=dict(checkScope='texture-coverage', nativeSettingsUiExcluded=True, snapshots=[dict(textureCoverage=copy.deepcopy(rows)),dict(textureCoverage=copy.deepcopy(rows))])
+        data=dict(checkScope='texture-coverage', nativeSettingsUiExcluded=True, resourcePassesBeforeExplicit=1, resourcePassesAfterExplicit=2, snapshots=[dict(textureCoverage=copy.deepcopy(rows)),dict(textureCoverage=copy.deepcopy(rows))])
         native_probe.require_texture_coverage(data)
         for mutate in [lambda d:d.pop('checkScope'),
+                       lambda d:d.update(resourcePassesBeforeExplicit=2),
+                       lambda d:d.update(resourcePassesAfterExplicit=3),
                        lambda d:d.update(nativeSettingsUiExcluded=False),
                        lambda d:d['snapshots'].pop(),
                        lambda d:d['snapshots'][1]['textureCoverage'].pop(),

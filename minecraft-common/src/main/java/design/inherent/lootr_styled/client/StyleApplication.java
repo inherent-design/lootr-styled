@@ -106,6 +106,33 @@ public final class StyleApplication {
     this.publication = publication;
   }
 
+  StyleStartup startup() {
+    return new StyleStartup(
+        context,
+        source,
+        () ->
+            NativeUi.activePack()
+                .map(
+                    pack ->
+                        new StyleStartup.Publication(
+                            publication.get(), pack.reloadComplete(), pack.reloadFailed())),
+        applied -> {
+          if (last.code() != Code.NOT_RELOADED || reloading()) return;
+          last =
+              new Result(
+                  State.APPLIED,
+                  Code.APPLIED,
+                  "Loaded at startup",
+                  applied.revision(),
+                  applied.generation(),
+                  applied.details());
+        },
+        revision -> {
+          if (last.code() == Code.NOT_RELOADED && !reloading())
+            reload(Optional.of(revision), context::requireCurrent);
+        });
+  }
+
   public Result last() {
     return last;
   }

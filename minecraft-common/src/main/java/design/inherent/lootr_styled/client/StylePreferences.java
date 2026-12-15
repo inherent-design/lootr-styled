@@ -43,6 +43,7 @@ public final class StylePreferences {
   private static String profileRevision;
   private static OwnerContext context;
   private static StyleOperations operations;
+  private static StyleStartup startup;
   private static ClientRegistration.Subscription tick;
 
   private StylePreferences() {}
@@ -94,9 +95,14 @@ public final class StylePreferences {
                   StylePreferences::requireClient,
                   OwnerContext.Limits.STANDARD);
           operations = new StyleOperations(context);
+          startup = operations.application().startup();
           tick =
               registration.onTick(
                   () -> {
+                    startup.tick(
+                        operations.application().reloading()
+                            || operations.application().last().code()
+                                != StyleApplication.Code.NOT_RELOADED);
                     refreshProfiles();
                     workflows.removeIf(
                         workflow -> {
@@ -116,10 +122,12 @@ public final class StylePreferences {
                                     && context.isOpen()
                                     && failed == null
                                     && state.lifecycle() == ClientFileSettings.Lifecycle.READY)
-                                  operations.start(
-                                      StyleOperations.Action.RELOAD,
-                                      design.inherent.reform.operation.OperationDescriptor
-                                          .EntryPoint.INTERNAL);
+                                  startup.ready(
+                                      state
+                                          .initializationReceipt()
+                                          .flatMap(
+                                              design.inherent.reform.owner.FileOwner.Receipt
+                                                  ::savedRevision));
                               }));
         });
   }

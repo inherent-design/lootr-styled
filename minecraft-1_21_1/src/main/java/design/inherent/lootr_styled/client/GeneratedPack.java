@@ -25,6 +25,8 @@ public final class GeneratedPack implements PackResources {
           Component.literal("Lootr: Styled"),
           PackSource.DEFAULT,
           Optional.empty());
+  private volatile boolean reloadComplete;
+  private volatile boolean reloadFailed;
   private final ResourceGeneration generation;
   private final design.inherent.lootr_styled.resources.ResourceAccess lowerSources;
   private final java.util.UUID id = java.util.UUID.randomUUID();
@@ -51,6 +53,23 @@ public final class GeneratedPack implements PackResources {
   private void requireCurrent() {
     if (closed.get())
       throw new java.util.concurrent.CancellationException("Retired resource generation");
+  }
+
+  /** Native completion includes all reload listeners, not just this pack's preparation. */
+  public void observeReload(java.util.concurrent.CompletableFuture<?> completion) {
+    completion.whenComplete(
+        (unused, error) -> {
+          reloadFailed = error != null;
+          reloadComplete = true;
+        });
+  }
+
+  boolean reloadComplete() {
+    return !closed.get() && reloadComplete;
+  }
+
+  boolean reloadFailed() {
+    return reloadFailed;
   }
 
   public java.util.UUID id() {

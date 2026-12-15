@@ -96,6 +96,44 @@ class NativeResourceGenerationTest {
   }
 
   @Test
+  void preparationDoesNotConfirmNativeCompletionAndRetirementInvalidatesIt() throws Exception {
+    try (var manager = manager(inputs())) {
+      var pack =
+          manager
+              .listPacks()
+              .filter(GeneratedPack.class::isInstance)
+              .map(GeneratedPack.class::cast)
+              .findFirst()
+              .orElseThrow();
+      manager.getNamespaces();
+      assertTrue(pack.preparation().isPresent());
+      assertFalse(pack.reloadComplete());
+      var nativeDone = new java.util.concurrent.CompletableFuture<Void>();
+      pack.observeReload(nativeDone);
+      assertFalse(pack.reloadComplete());
+      nativeDone.complete(null);
+      assertTrue(pack.reloadComplete());
+      assertFalse(pack.reloadFailed());
+      pack.close();
+      assertFalse(pack.reloadComplete());
+    }
+    try (var manager = manager(inputs())) {
+      var pack =
+          manager
+              .listPacks()
+              .filter(GeneratedPack.class::isInstance)
+              .map(GeneratedPack.class::cast)
+              .findFirst()
+              .orElseThrow();
+      pack.observeReload(
+          java.util.concurrent.CompletableFuture.failedFuture(
+              new java.io.IOException("Native failed")));
+      assertTrue(pack.reloadComplete());
+      assertTrue(pack.reloadFailed());
+    }
+  }
+
+  @Test
   void isolatedPreparationBorrowsOnlyLowerSourcesAndRetiresWithoutClosingThem() throws Exception {
     var lower = inputs();
     try (var manager = manager(lower)) {

@@ -134,6 +134,25 @@ public final class NativeProbe {
       if (!java.util.Set.of("native", "fresh", "off").contains(mode))
         throw new IllegalStateException("Unknown fixture mode");
       if (stage == 0) {
+        boolean missingSettings =
+            Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-startup-missing"));
+        if (missingSettings) {
+          var receipt =
+              design.inherent.lootr_styled.client.StylePreferences.settings()
+                  .status()
+                  .initializationReceipt()
+                  .orElseThrow();
+          if (receipt.persistence() != design.inherent.reform.owner.CommitReceipt.Persistence.SAVED)
+            throw new IllegalStateException(
+                "First-install defaults were not created: " + receipt.persistence());
+          REPORT.addProperty("startupDefaultsCreated", true);
+        }
+        REPORT.addProperty("resourcePassesBeforeExplicit", StartupReloadAudit.passes());
+        if (Files.isRegularFile(mc.gameDirectory.toPath().resolve(".lootr-styled-texture-coverage"))
+            && (StartupReloadAudit.passes() < 1
+                || StartupReloadAudit.passes() > (missingSettings ? 2 : 1)))
+          throw new IllegalStateException(
+              "Unnecessary startup reload: " + StartupReloadAudit.passes());
         REPORT.add("publishedProfiles", PreviewProbeAccess.publishedProfiles());
         REPORT.addProperty("publishedSettingsRevision", PreviewProbeAccess.settingsRevision());
         recordRuntime(mc, mode);
@@ -150,6 +169,11 @@ public final class NativeProbe {
         REPORT.add("snapshots", snapshots);
         if (Files.isRegularFile(
             mc.gameDirectory.toPath().resolve(".lootr-styled-texture-coverage"))) {
+          REPORT.addProperty("resourcePassesAfterExplicit", StartupReloadAudit.passes());
+          if (StartupReloadAudit.passes()
+              != REPORT.get("resourcePassesBeforeExplicit").getAsInt() + 1)
+            throw new IllegalStateException(
+                "Explicit reload did not replace exactly one generation");
           REPORT.addProperty("checkScope", "texture-coverage");
           REPORT.addProperty("nativeSettingsUiExcluded", true);
           REPORT.addProperty("passed", true);

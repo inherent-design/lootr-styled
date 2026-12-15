@@ -599,6 +599,10 @@ def require_header_offers(data):
 def require_texture_coverage(data):
     if (data.get('checkScope') != 'texture-coverage' or data.get('nativeSettingsUiExcluded') is not True):
         raise RuntimeError('Texture coverage requires an explicitly resource-only result')
+    initial = data.get('resourcePassesBeforeExplicit')
+    if (initial not in ((1, 2) if data.get('startupDefaultsCreated') is True else (1,))
+            or data.get('resourcePassesAfterExplicit') != initial + 1):
+        raise RuntimeError('Startup or explicit reload resource pass count is incorrect')
     snapshots = data.get('snapshots', [])
     if len(snapshots) != 2:
         raise RuntimeError('Texture coverage requires initial-load and reload observations')
@@ -2245,6 +2249,7 @@ def main():
     parser.add_argument('--production-viewport', action='store_true', help='Only check production camera controls, real window resizing, and retirement')
     parser.add_argument('--state-grid', action='store_true', help='With native --graphics-only, capture all twelve ordinary/trapped/barrel loot and pose combinations')
     parser.add_argument('--graphics-only', action='store_true', help='Only draw frozen domain meshes in the shared viewport; excludes editor and world checks')
+    parser.add_argument('--startup-missing-settings', action='store_true', help='Start the owned resource fixture without settings.json to check first-install initialization')
     parser.add_argument('--texture-coverage', action='store_true', help='Verify added container texture bytes and block-atlas slots on initial load and reload')
     parser.add_argument('--scene', action='store_true', help='Create and render a disposable native container world')
     parser.add_argument('--gui-scale', type=int, choices=range(5), default=2, help='Native GUI scale for this disposable fixture (0 is Auto)')
@@ -2256,7 +2261,15 @@ def main():
         args.semantic_comparison = True
     if args.semantic_journey:
         args.semantic_layout = args.semantic_keyboard = args.semantic_subjects = True
+    if args.startup_missing_settings and not args.texture_coverage:
+        raise ValueError('--startup-missing-settings requires the resource-only texture case')
     fixture, product, command = prepare(args.target, args.mode, args.fetch, args.scene, args.local_profile, args.expected_private_sprites, args.reform_repository, args.gui_scale, args.graphics_only, args.preview_host, args.production_shutdown, args.production_viewport, args.production_close, args.production_effects, args.production_document, args.production_input, args.production_chooser, args.production_operation, args.production_locale, args.production_preparation, args.production_failure, args.unavailable_home, args.semantic_profiles, args.semantic_subjects, args.semantic_completion, args.semantic_layout, args.semantic_completion_pair, args.semantic_search, args.semantic_list, args.semantic_keyboard, args.semantic_cancellation, args.semantic_journey, semantic_viewport=args.semantic_viewport, semantic_comparison=args.semantic_comparison, motion_geometry=args.motion_geometry, creator_journey=args.creator_journey, saved_status=args.saved_status, creator_barrel=args.creator_barrel, state_grid=args.state_grid, motion_comparison=args.motion_comparison, texture_coverage=args.texture_coverage)
+    missing_marker = fixture / '.lootr-styled-startup-missing'
+    if args.startup_missing_settings:
+        (fixture / 'config/lootr_styled/settings.json').unlink()
+        missing_marker.write_text('First-install source creation in the owned fixture\n')
+    else:
+        missing_marker.unlink(missing_ok=True)
     chooser_choice = None
     if args.production_chooser and args.local_profile:
         title = json.loads((args.local_profile / 'profile.json').read_text())['title']
