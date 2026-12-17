@@ -252,13 +252,8 @@ final class SemanticListProbe {
     var rows = paint.getAsJsonArray("rows");
     return rows.size() == expected.size()
         && java.util.stream.IntStream.range(0, rows.size())
-            .allMatch(
-                i ->
-                    rows.get(i)
-                        .getAsJsonObject()
-                        .get("text")
-                        .getAsString()
-                        .equals(expected.get(i)));
+            .allMatch(i ->
+                rows.get(i).getAsJsonObject().get("text").getAsString().equals(expected.get(i)));
   }
 
   private boolean capture(Minecraft mc, String name) throws Exception {

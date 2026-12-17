@@ -30,10 +30,9 @@ class NativeTextureFrameTest {
             var metadata = new JsonObject();
             metadata.add("animation", animation);
             var size = new TextureImages.Size(imageWidth, imageHeight);
-            assertDoesNotThrow(
-                () ->
-                    TextureImages.validateMetadata(
-                        metadata.toString().getBytes(StandardCharsets.UTF_8), size));
+            assertDoesNotThrow(() ->
+                TextureImages.validateMetadata(
+                    metadata.toString().getBytes(StandardCharsets.UTF_8), size));
             frames.add(count);
             assertThrows(
                 IllegalArgumentException.class,

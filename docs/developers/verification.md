@@ -50,7 +50,7 @@ Its resource/atlas observations would also be narrower than a rendered-world rev
 
 ### Published settings baseline
 
-The 0.5 update uses public re:form 0.8.0 with stable runtime admission `[0.8.0,0.9.0)` and no private exceptions. The exact four provider hashes live in [gradle/reform.json](../../gradle/reform.json). Admission allows an update attempt; it does not qualify every future patch.
+The published 0.5 baseline used public re:form 0.8.0 with stable runtime admission `[0.8.0,0.9.0)` and no private exceptions. The current engineering pin and its four original artifact hashes live in [gradle/reform.json](../../gradle/reform.json). Admission allows an update attempt; it does not qualify every future patch.
 
 Stable `0.5.0` retains every shipping class from the frozen implementation candidate `0.5.0-dev.30`. Local checks pass 1,130 Java tests, 138 repository-tool tests, and all four packaged observer compilations. Sixteen anonymous provider downloads, both checksum sets, and archive CRCs match.
 

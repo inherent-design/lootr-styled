@@ -28,11 +28,10 @@ class ResourceGenerationTest {
   void preparesOnceAndUsesGenerationIdentityRatherThanEqualBytes() {
     var count = new AtomicInteger();
     var first =
-        new ResourceGeneration(
-            () -> {
-              count.incrementAndGet();
-              return FrozenResources.EMPTY;
-            });
+        new ResourceGeneration(() -> {
+          count.incrementAndGet();
+          return FrozenResources.EMPTY;
+        });
     var a = first.snapshot().orElseThrow();
     assertSame(a, first.snapshot().orElseThrow());
     var other = new ResourceGeneration(() -> FrozenResources.EMPTY);
@@ -47,11 +46,10 @@ class ResourceGenerationTest {
   void closingRevokesCurrentnessAndCannotStartUnusedWork() {
     var count = new AtomicInteger();
     var generation =
-        new ResourceGeneration(
-            () -> {
-              count.incrementAndGet();
-              return FrozenResources.EMPTY;
-            });
+        new ResourceGeneration(() -> {
+          count.incrementAndGet();
+          return FrozenResources.EMPTY;
+        });
     generation.close();
     assertTrue(generation.snapshot().isEmpty());
     assertEquals(0, count.get());
@@ -71,25 +69,23 @@ class ResourceGenerationTest {
     var release = new CountDownLatch(1);
     var allReaders = new CountDownLatch(4);
     var generation =
-        new ResourceGeneration(
-            () -> {
-              calls.incrementAndGet();
-              entered.countDown();
-              await(release);
-              return FrozenResources.EMPTY;
-            });
+        new ResourceGeneration(() -> {
+          calls.incrementAndGet();
+          entered.countDown();
+          await(release);
+          return FrozenResources.EMPTY;
+        });
     try (var workers = Executors.newFixedThreadPool(4)) {
       var results =
           new ArrayList<java.util.concurrent.Future<Optional<ResourceGeneration.Snapshot>>>();
       try {
         for (int i = 0; i < 4; i++) {
           results.add(
-              workers.submit(
-                  () -> {
-                    allReaders.countDown();
-                    await(allReaders);
-                    return generation.snapshot();
-                  }));
+              workers.submit(() -> {
+                allReaders.countDown();
+                await(allReaders);
+                return generation.snapshot();
+              }));
         }
         await(entered);
         assertEquals(ResourceGeneration.State.PREPARING, generation.state());
@@ -109,12 +105,11 @@ class ResourceGenerationTest {
     var entered = new CountDownLatch(1);
     var release = new CountDownLatch(1);
     var generation =
-        new ResourceGeneration(
-            () -> {
-              entered.countDown();
-              await(release);
-              return FrozenResources.EMPTY;
-            });
+        new ResourceGeneration(() -> {
+          entered.countDown();
+          await(release);
+          return FrozenResources.EMPTY;
+        });
     try (var workers = Executors.newFixedThreadPool(2)) {
       var preparing = workers.submit(generation::snapshot);
       try {
@@ -134,11 +129,10 @@ class ResourceGenerationTest {
   void failureIsBoundedAndDoesNotRetryInsideOneReload() {
     var calls = new AtomicInteger();
     var generation =
-        new ResourceGeneration(
-            () -> {
-              calls.incrementAndGet();
-              throw new IllegalArgumentException("bad\n".repeat(10000));
-            });
+        new ResourceGeneration(() -> {
+          calls.incrementAndGet();
+          throw new IllegalArgumentException("bad\n".repeat(10000));
+        });
     assertTrue(generation.snapshot().isEmpty());
     assertTrue(generation.snapshot().isEmpty());
     assertEquals(1, calls.get());
@@ -162,10 +156,9 @@ class ResourceGenerationTest {
   @Test
   void fatalErrorsPropagateWithoutLeavingAPendingFuture() {
     var generation =
-        new ResourceGeneration(
-            () -> {
-              throw new AssertionError("fixture");
-            });
+        new ResourceGeneration(() -> {
+          throw new AssertionError("fixture");
+        });
     assertThrows(AssertionError.class, generation::snapshot);
     assertEquals(ResourceGeneration.State.FAILED, generation.state());
     assertThrows(CompletionException.class, generation::snapshot);

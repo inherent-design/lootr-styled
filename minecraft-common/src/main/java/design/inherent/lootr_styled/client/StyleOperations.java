@@ -135,40 +135,39 @@ final class StyleOperations {
               case EXPORT_ARTWORK, EXPORT_MODEL -> {
                 var resources = NativeUi.artworkSources();
                 var generation = NativeUi.activePack();
-                yield context.onWorker(
-                    () -> {
-                      Runnable current =
-                          () -> {
-                            context.requireCurrent();
-                            execution.checkpoint();
-                            if (generation.isPresent()
-                                && generation.orElseThrow().preparation().isEmpty())
-                              throw new IllegalStateException(
-                                  "Resources changed during export; reload before retrying");
-                          };
-                      current.run();
-                      var destination =
+                yield context.onWorker(() -> {
+                  Runnable current =
+                      () -> {
+                        context.requireCurrent();
+                        execution.checkpoint();
+                        if (generation.isPresent()
+                            && generation.orElseThrow().preparation().isEmpty())
+                          throw new IllegalStateException(
+                              "Resources changed during export; reload before retrying");
+                      };
+                  current.run();
+                  var destination =
+                      action == Action.EXPORT_ARTWORK
+                          ? ProfileExporter.exportArtwork(
+                              ClientRuntime.configuration(),
+                              ClientRuntime.targets(),
+                              resources,
+                              current)
+                          : ProfileExporter.exportDefault(
+                              ClientRuntime.configuration(), ClientRuntime.targets(), current);
+                  return new Outcome(
+                      action == Action.EXPORT_ARTWORK
+                          ? "Editable artwork copy created"
+                          : "Barrel model copy created",
+                      Optional.empty(),
+                      Optional.empty(),
+                      List.of(
+                          "Saved to " + destination,
                           action == Action.EXPORT_ARTWORK
-                              ? ProfileExporter.exportArtwork(
-                                  ClientRuntime.configuration(),
-                                  ClientRuntime.targets(),
-                                  resources,
-                                  current)
-                              : ProfileExporter.exportDefault(
-                                  ClientRuntime.configuration(), ClientRuntime.targets(), current);
-                      return new Outcome(
-                          action == Action.EXPORT_ARTWORK
-                              ? "Editable artwork copy created"
-                              : "Barrel model copy created",
-                          Optional.empty(),
-                          Optional.empty(),
-                          List.of(
-                              "Saved to " + destination,
-                              action == Action.EXPORT_ARTWORK
-                                  ? "Copies keep their artwork licenses. Select this copy for Artwork, and for Models if it changes barrel texture bindings."
-                                  : "This copy contains geometry without artwork.",
-                              "Open profiles folder, edit the copy, and reload resources. Select the copy, then use Save and reload resources."));
-                    });
+                              ? "Copies keep their artwork licenses. Select this copy for Artwork, and for Models if it changes barrel texture bindings."
+                              : "This copy contains geometry without artwork.",
+                          "Open profiles folder, edit the copy, and reload resources. Select the copy, then use Save and reload resources."));
+                });
               }
             };
           });
@@ -223,59 +222,54 @@ final class StyleOperations {
     var details = new ArrayList<OperationScreen.Detail>();
     outcome
         .persistence()
-        .ifPresent(
-            receipt ->
-                details.add(
-                    new OperationScreen.Detail(
-                        Component.literal("Settings"),
-                        Component.literal(
-                            switch (receipt.persistence()) {
-                              case SAVED -> "Saved";
-                              case UNCHANGED -> "Unchanged";
-                              case REFUSED -> "Not saved";
-                              case FAILED -> "Save failed";
-                              case UNKNOWN -> "Save state unknown";
-                              case NOT_ATTEMPTED -> "Not attempted";
-                            }))));
+        .ifPresent(receipt ->
+            details.add(
+                new OperationScreen.Detail(
+                    Component.literal("Settings"),
+                    Component.literal(
+                        switch (receipt.persistence()) {
+                          case SAVED -> "Saved";
+                          case UNCHANGED -> "Unchanged";
+                          case REFUSED -> "Not saved";
+                          case FAILED -> "Save failed";
+                          case UNKNOWN -> "Save state unknown";
+                          case NOT_ATTEMPTED -> "Not attempted";
+                        }))));
     outcome
         .application()
-        .ifPresent(
-            result -> {
-              details.add(
-                  new OperationScreen.Detail(
-                      Component.literal("Resources"),
-                      Component.literal(
-                          switch (result.state()) {
-                            case APPLIED -> "Applied";
-                            case REFUSED -> "Needs review";
-                            case FAILED -> "Reload failed";
-                            case CANCELLED -> "Cancelled";
-                            case UNKNOWN -> "Not confirmed";
-                          })));
-              details.add(
-                  OperationScreen.Detail.technical(
-                      Component.literal("Status code"), Component.literal(result.code().name())));
-              if (!outcome.summary().equals(result.message()))
-                details.add(
-                    new OperationScreen.Detail(
-                        Component.literal("Reload result"), Component.literal(result.message())));
-              result
-                  .sourceRevision()
-                  .ifPresent(
-                      revision ->
-                          details.add(
-                              OperationScreen.Detail.technical(
-                                  Component.literal("Saved revision"),
-                                  Component.literal(revision))));
-              result
-                  .generation()
-                  .ifPresent(
-                      generation ->
-                          details.add(
-                              OperationScreen.Detail.technical(
-                                  Component.literal("Resource generation"),
-                                  Component.literal(generation.toString()))));
-            });
+        .ifPresent(result -> {
+          details.add(
+              new OperationScreen.Detail(
+                  Component.literal("Resources"),
+                  Component.literal(
+                      switch (result.state()) {
+                        case APPLIED -> "Applied";
+                        case REFUSED -> "Needs review";
+                        case FAILED -> "Reload failed";
+                        case CANCELLED -> "Cancelled";
+                        case UNKNOWN -> "Not confirmed";
+                      })));
+          details.add(
+              OperationScreen.Detail.technical(
+                  Component.literal("Status code"), Component.literal(result.code().name())));
+          if (!outcome.summary().equals(result.message()))
+            details.add(
+                new OperationScreen.Detail(
+                    Component.literal("Reload result"), Component.literal(result.message())));
+          result
+              .sourceRevision()
+              .ifPresent(revision ->
+                  details.add(
+                      OperationScreen.Detail.technical(
+                          Component.literal("Saved revision"), Component.literal(revision))));
+          result
+              .generation()
+              .ifPresent(generation ->
+                  details.add(
+                      OperationScreen.Detail.technical(
+                          Component.literal("Resource generation"),
+                          Component.literal(generation.toString()))));
+        });
     for (String line : outcome.details())
       details.add(
           outcome.technicalDetails()

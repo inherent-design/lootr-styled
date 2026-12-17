@@ -30,11 +30,10 @@ final class StyleDeveloperInspection {
     // editor(...) may open a document. Admit that lookup only for an already retained live editor.
     boolean retained =
         workflow.documents().stream()
-            .anyMatch(
-                document ->
-                    document.document().equals(StyleSettingsStore.DEFINITION.id())
-                        && document.opened()
-                        && document.available());
+            .anyMatch(document ->
+                document.document().equals(StyleSettingsStore.DEFINITION.id())
+                    && document.opened()
+                    && document.available());
     if (!retained) return Optional.empty();
     return workflow
         .editor(StyleSettingsStore.DEFINITION)

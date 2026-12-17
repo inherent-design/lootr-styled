@@ -231,40 +231,37 @@ final class StylePreviewPlayback implements UiMountLifecycle, AutoCloseable {
     var states = observed.value();
     motions
         .entrySet()
-        .removeIf(
-            entry -> {
-              var port = ports.get(entry.getKey());
-              var branch =
-                  states.branches().stream()
-                      .filter(b -> b.key().equals(entry.getKey()))
-                      .findFirst();
-              boolean preparing =
-                  branch.isPresent()
-                      && switch (branch.orElseThrow().preparation().phase()) {
-                        case DEBOUNCING, WAITING_INSPECTION, QUEUED, PREPARING -> true;
-                        default -> false;
-                      };
-              var owner = entry.getValue();
-              boolean same = port != null && owner.motion.stamp().equals(port.stamp());
-              if (same) owner.admitted = true;
-              boolean terminal =
-                  branch.isPresent()
-                      && switch (branch.orElseThrow().preparation().phase()) {
-                        case CLOSED, UNAVAILABLE, REFUSED, FAILED, CANCELLED, STALE -> true;
-                        default -> false;
-                      };
-              boolean hidden =
-                  branch.isPresent()
-                      && branch.orElseThrow().visibility()
-                          == PreviewCompositionState.Visibility.EQUAL_HIDDEN;
-              boolean retired =
-                  hidden
-                      || terminal
-                      || (same && port.state().closed())
-                      || (owner.admitted && !same && !preparing);
-              if (retired) owner.motion.close();
-              return retired;
-            });
+        .removeIf(entry -> {
+          var port = ports.get(entry.getKey());
+          var branch =
+              states.branches().stream().filter(b -> b.key().equals(entry.getKey())).findFirst();
+          boolean preparing =
+              branch.isPresent()
+                  && switch (branch.orElseThrow().preparation().phase()) {
+                    case DEBOUNCING, WAITING_INSPECTION, QUEUED, PREPARING -> true;
+                    default -> false;
+                  };
+          var owner = entry.getValue();
+          boolean same = port != null && owner.motion.stamp().equals(port.stamp());
+          if (same) owner.admitted = true;
+          boolean terminal =
+              branch.isPresent()
+                  && switch (branch.orElseThrow().preparation().phase()) {
+                    case CLOSED, UNAVAILABLE, REFUSED, FAILED, CANCELLED, STALE -> true;
+                    default -> false;
+                  };
+          boolean hidden =
+              branch.isPresent()
+                  && branch.orElseThrow().visibility()
+                      == PreviewCompositionState.Visibility.EQUAL_HIDDEN;
+          boolean retired =
+              hidden
+                  || terminal
+                  || (same && port.state().closed())
+                  || (owner.admitted && !same && !preparing);
+          if (retired) owner.motion.close();
+          return retired;
+        });
     boolean available =
         subject.container() != StyleGraphicSubject.Container.BARREL
             && !ports.isEmpty()
@@ -345,10 +342,9 @@ final class StylePreviewPlayback implements UiMountLifecycle, AutoCloseable {
         && outcome.report().complete()
         && !outcome.report().issues().isEmpty()
         && outcome.report().issues().stream()
-            .allMatch(
-                issue ->
-                    issue.severity() == design.inherent.reform.validation.Issue.Severity.ERROR
-                        && issue.code().equals("preview.frame_branches"))
+            .allMatch(issue ->
+                issue.severity() == design.inherent.reform.validation.Issue.Severity.ERROR
+                    && issue.code().equals("preview.frame_branches"))
         && sampled.containsKey("current")
         && current.containsKey("current")
         && sampled.get("current") == current.get("current")

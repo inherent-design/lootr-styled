@@ -215,11 +215,10 @@ final class UiProbe {
                     StyleSettingsStore.DEFINITION,
                     design.inherent.reform.presentation.DestinationId.parse(
                         "lootr_styled:profiles_page"))
-                .thenAccept(
-                    opened -> {
-                      profileOwner = opened;
-                      editor = opened;
-                    });
+                .thenAccept(opened -> {
+                  profileOwner = opened;
+                  editor = opened;
+                });
         mountTicks = 0;
         stage = PROFILE_TOOLS;
       }
@@ -495,13 +494,12 @@ final class UiProbe {
                     StyleSettingsStore.DEFINITION,
                     design.inherent.reform.presentation.DestinationId.parse(
                         "lootr_styled:profiles_page"))
-                .thenAccept(
-                    opened -> {
-                      if (opened == discarded || !opened.isOpen())
-                        throw new IllegalStateException("Reopen reused the discarded owner");
-                      profileOwner = opened;
-                      editor = opened;
-                    });
+                .thenAccept(opened -> {
+                  if (opened == discarded || !opened.isOpen())
+                    throw new IllegalStateException("Reopen reused the discarded owner");
+                  profileOwner = opened;
+                  editor = opened;
+                });
         mountTicks = 0;
         stage = PROFILE_REOPEN;
       }
@@ -582,18 +580,17 @@ final class UiProbe {
         NativeBindings.press(button(root, "Settings"));
         pending =
             WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION)
-                .thenAccept(
-                    opened -> {
-                      if (opened != profileOwner)
-                        throw new IllegalStateException(
-                            "Appearance opened a different owner from Profiles");
-                      var models = opened.form().fieldControl(MODELS).orElseThrow();
-                      if (!children(workflow.screen()).contains(models))
-                        throw new IllegalStateException(
-                            "Appearance controls were not mounted when its reveal completed");
-                      editor = opened;
-                      result.addProperty("documentMountedAtReveal", true);
-                    });
+                .thenAccept(opened -> {
+                  if (opened != profileOwner)
+                    throw new IllegalStateException(
+                        "Appearance opened a different owner from Profiles");
+                  var models = opened.form().fieldControl(MODELS).orElseThrow();
+                  if (!children(workflow.screen()).contains(models))
+                    throw new IllegalStateException(
+                        "Appearance controls were not mounted when its reveal completed");
+                  editor = opened;
+                  result.addProperty("documentMountedAtReveal", true);
+                });
         captured = false;
         mountTicks = 0;
         stage = -2;
@@ -707,10 +704,9 @@ final class UiProbe {
                     design.inherent.reform.minecraft.client.NativeNavigationButton.class
                         ::isInstance)
                 .map(design.inherent.reform.minecraft.client.NativeNavigationButton.class::cast)
-                .filter(
-                    control ->
-                        List.of("Styling", "Profile selection")
-                            .contains(control.getMessage().getString()))
+                .filter(control ->
+                    List.of("Styling", "Profile selection")
+                        .contains(control.getMessage().getString()))
                 .sorted(java.util.Comparator.comparingInt(AbstractWidget::getY))
                 .map(control -> control.getMessage().getString())
                 .toList();
@@ -865,33 +861,29 @@ final class UiProbe {
         pending =
             capture
                 .completion()
-                .thenAccept(
-                    input -> {
-                      if (!input.settings().models().toString().equals("missing:kept"))
-                        throw new IllegalStateException(
-                            "Preview capture lost the complete dirty model selection");
-                      if (!StylePreviewCapture.resourceCurrent(input.resourceGeneration()))
-                        throw new IllegalStateException(
-                            "Preview capture returned retired resources");
-                      try {
-                        if (!java.util.Arrays.equals(
-                            originalBytes, Files.readAllBytes(settingsFile)))
-                          throw new IllegalStateException(
-                              "Read-only preview capture wrote settings");
-                      } catch (java.io.IOException error) {
-                        throw new java.util.concurrent.CompletionException(error);
-                      }
-                      result.addProperty("actualReadPreviewCapture", true);
-                      try {
-                        result.add("isolatedChestPreparation", IsolatedChestProbe.inspect(input));
-                      } catch (Exception failure) {
-                        throw new java.util.concurrent.CompletionException(failure);
-                      }
-                      result.addProperty(
-                          "previewResourceGeneration", input.resourceGeneration().toString());
-                      result.addProperty(
-                          "previewNativeInputEpoch", input.input().stamp().nativeInputEpoch());
-                    })
+                .thenAccept(input -> {
+                  if (!input.settings().models().toString().equals("missing:kept"))
+                    throw new IllegalStateException(
+                        "Preview capture lost the complete dirty model selection");
+                  if (!StylePreviewCapture.resourceCurrent(input.resourceGeneration()))
+                    throw new IllegalStateException("Preview capture returned retired resources");
+                  try {
+                    if (!java.util.Arrays.equals(originalBytes, Files.readAllBytes(settingsFile)))
+                      throw new IllegalStateException("Read-only preview capture wrote settings");
+                  } catch (java.io.IOException error) {
+                    throw new java.util.concurrent.CompletionException(error);
+                  }
+                  result.addProperty("actualReadPreviewCapture", true);
+                  try {
+                    result.add("isolatedChestPreparation", IsolatedChestProbe.inspect(input));
+                  } catch (Exception failure) {
+                    throw new java.util.concurrent.CompletionException(failure);
+                  }
+                  result.addProperty(
+                      "previewResourceGeneration", input.resourceGeneration().toString());
+                  result.addProperty(
+                      "previewNativeInputEpoch", input.input().stamp().nativeInputEpoch());
+                })
                 .toCompletableFuture();
         stage = 201;
       }
@@ -1115,15 +1107,12 @@ final class UiProbe {
             children(root).stream()
                 .filter(Button.class::isInstance)
                 .map(Button.class::cast)
-                .filter(
-                    value ->
-                        !(value
-                            instanceof
-                            design.inherent.reform.minecraft.client.NativeNavigationButton))
-                .filter(
-                    value ->
-                        Set.of("Enabled", "Fresh Objects", "Models", "Artwork")
-                            .contains(value.getMessage().getString()))
+                .filter(value ->
+                    !(value
+                        instanceof design.inherent.reform.minecraft.client.NativeNavigationButton))
+                .filter(value ->
+                    Set.of("Enabled", "Fresh Objects", "Models", "Artwork")
+                        .contains(value.getMessage().getString()))
                 .sorted(
                     java.util.Comparator.comparingInt(Button::getY).thenComparingInt(Button::getX))
                 .toList();
@@ -1208,11 +1197,10 @@ final class UiProbe {
                 .navigation()
                 .open(new ClientDestination.Inspection(StyleSettingsStore.DEFINITION.id()))
                 .completion()
-                .thenAccept(
-                    value -> {
-                      if (value.outcome() != NavigationAttempt.Outcome.REVEALED)
-                        throw new IllegalStateException("Typed inspection return failed: " + value);
-                    })
+                .thenAccept(value -> {
+                  if (value.outcome() != NavigationAttempt.Outcome.REVEALED)
+                    throw new IllegalStateException("Typed inspection return failed: " + value);
+                })
                 .toCompletableFuture();
         stage = REVIEW_RETURNED;
       }
@@ -1305,9 +1293,8 @@ final class UiProbe {
                 .filter(Button.class::isInstance)
                 .map(Button.class::cast)
                 .filter(value -> value.getMessage().getString().equals("Inspect result"))
-                .filter(
-                    value ->
-                        NativeBindings.narration(value).startsWith("Save and reload resources: "))
+                .filter(value ->
+                    NativeBindings.narration(value).startsWith("Save and reload resources: "))
                 .findFirst()
                 .orElseThrow();
         NativeBindings.press(inspect);
@@ -1410,10 +1397,8 @@ final class UiProbe {
         try (var files = Files.list(ClientRuntime.configuration().root())) {
           var added =
               files
-                  .filter(
-                      path ->
-                          !existing.contains(path)
-                              && Files.isRegularFile(path.resolve("profile.json")))
+                  .filter(path ->
+                      !existing.contains(path) && Files.isRegularFile(path.resolve("profile.json")))
                   .toList();
           if (added.isEmpty()) return null;
           if (added.size() != 1)
@@ -1472,10 +1457,8 @@ final class UiProbe {
         && workflow
             .operationInspection()
             .flatMap(value -> value.observedOperation())
-            .filter(
-                state ->
-                    state.state()
-                        == design.inherent.reform.operation.OperationSnapshot.State.COMPLETED)
+            .filter(state ->
+                state.state() == design.inherent.reform.operation.OperationSnapshot.State.COMPLETED)
             .isPresent();
   }
 
@@ -1503,11 +1486,10 @@ final class UiProbe {
     workflow
         .operationInspection()
         .flatMap(value -> value.observedOperation())
-        .ifPresent(
-            value -> {
-              facts.addProperty("operation", value.id().toString());
-              facts.addProperty("state", value.state().toString());
-            });
+        .ifPresent(value -> {
+          facts.addProperty("operation", value.id().toString());
+          facts.addProperty("state", value.state().toString());
+        });
     var controls = new com.google.gson.JsonArray();
     for (var child : children(root)) {
       if (child instanceof Button button
@@ -1558,15 +1540,14 @@ final class UiProbe {
     return children(root).stream()
         .filter(Button.class::isInstance)
         .map(Button.class::cast)
-        .filter(
-            value ->
-                value.active
-                    && Set.of(
-                            "Back to settings",
-                            "Back to inspection",
-                            "Back to conflict review",
-                            "Back to workspace")
-                        .contains(value.getMessage().getString()))
+        .filter(value ->
+            value.active
+                && Set.of(
+                        "Back to settings",
+                        "Back to inspection",
+                        "Back to conflict review",
+                        "Back to workspace")
+                    .contains(value.getMessage().getString()))
         .max(java.util.Comparator.comparingInt(Button::getY))
         .orElseThrow();
   }
@@ -1605,12 +1586,11 @@ final class UiProbe {
                 "Preview failed for a reason other than input refusal", failed);
           boolean inputIssue =
               refusal.report().issues().stream()
-                  .anyMatch(
-                      issue ->
-                          allowed.contains(issue.code())
-                              || issue.path().equals(MODELS)
-                              || issue.code().equals("preview.input_invalid")
-                              || issue.code().equals("preview.input_unaccepted"));
+                  .anyMatch(issue ->
+                      allowed.contains(issue.code())
+                          || issue.path().equals(MODELS)
+                          || issue.code().equals("preview.input_invalid")
+                          || issue.code().equals("preview.input_unaccepted"));
           if (!inputIssue)
             throw new IllegalStateException(
                 "Preview refusal did not identify invalid input", failed);
@@ -1631,13 +1611,12 @@ final class UiProbe {
       var capture = StylePreviewCapture.capture(editor, EntryPoint.GUI, DraftRevision.of(snapshot));
       return capture
           .completion()
-          .handle(
-              (input, failed) -> {
-                if (failed == null)
-                  throw new IllegalStateException("Invalid draft produced a preview input");
-                inspect.accept(failed);
-                return (Void) null;
-              })
+          .handle((input, failed) -> {
+            if (failed == null)
+              throw new IllegalStateException("Invalid draft produced a preview input");
+            inspect.accept(failed);
+            return (Void) null;
+          })
           .toCompletableFuture();
     } catch (design.inherent.reform.owner.PolicyRefusal refused) {
       inspect.accept(refused);
@@ -1658,11 +1637,10 @@ final class UiProbe {
         children(root).stream()
             .filter(AbstractWidget.class::isInstance)
             .map(AbstractWidget.class::cast)
-            .filter(
-                widget -> {
-                  var text = NativeBindings.narration(widget);
-                  return text.startsWith("Location:") || text.startsWith("Current location:");
-                })
+            .filter(widget -> {
+              var text = NativeBindings.narration(widget);
+              return text.startsWith("Location:") || text.startsWith("Current location:");
+            })
             .toList();
     if (controls.isEmpty() || NativeUi.current() != root)
       throw new IllegalStateException("Actual header location controls missing at " + phase);
@@ -1778,10 +1756,8 @@ final class UiProbe {
         children(root).stream()
             .filter(Button.class::isInstance)
             .map(Button.class::cast)
-            .filter(
-                value ->
-                    !(value
-                        instanceof design.inherent.reform.minecraft.client.NativeNavigationButton))
+            .filter(value ->
+                !(value instanceof design.inherent.reform.minecraft.client.NativeNavigationButton))
             .filter(value -> value.getMessage().getString().equals("Fresh Objects"))
             .findFirst();
     if (index.isPresent()) {
@@ -1951,12 +1927,11 @@ final class UiProbe {
     return children(screen).stream()
         .filter(net.minecraft.client.gui.components.CycleButton.class::isInstance)
         .map(net.minecraft.client.gui.components.CycleButton.class::cast)
-        .filter(
-            widget ->
-                widget.getValue() instanceof String id
-                    && (id.startsWith("barrel/")
-                        || id.startsWith("chest/")
-                        || id.startsWith("trapped-chest/")))
+        .filter(widget ->
+            widget.getValue() instanceof String id
+                && (id.startsWith("barrel/")
+                    || id.startsWith("chest/")
+                    || id.startsWith("trapped-chest/")))
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("The production preview subject is missing"));
   }
@@ -1980,10 +1955,9 @@ final class UiProbe {
     return children(screen).stream()
         .filter(Button.class::isInstance)
         .map(Button.class::cast)
-        .filter(
-            button ->
-                button.getMessage().getString().equals(label)
-                    || NativeBindings.narration(button).startsWith(label + ": "))
+        .filter(button ->
+            button.getMessage().getString().equals(label)
+                || NativeBindings.narration(button).startsWith(label + ": "))
         .sorted(
             java.util.Comparator.comparingInt(
                 button -> button.getMessage().getString().equals(label) ? 0 : 1))

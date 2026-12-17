@@ -96,31 +96,29 @@ final class StyleGraphicProvider
   CompletionStage<ChestPreviewInputs> captureChest(
       CapturedGraphicRequest<ClientSettings, StyleGraphicSubject> request, ClientGraphicWork work) {
     return work.onClient(() -> captureSource(request))
-        .thenCompose(
-            source ->
-                work.onWorker(
-                    () -> {
-                      Runnable checkpoint = work::checkpoint;
-                      try (var local = LocalFiles.open(source.configuration())) {
-                        var input =
-                            ChestPreviewInputs.capture(
-                                source.targets(),
-                                new ChestPreviewInputs.Subject(
-                                    request.input().candidate().value(),
-                                    request.subject().container()
-                                        == StyleGraphicSubject.Container.TRAPPED_CHEST,
-                                    request.subject().looted(),
-                                    request.subject().lid()),
-                                source.access().guarded(checkpoint),
-                                local,
-                                NativeUi::validateModel,
-                                source.emf(),
-                                source.ordinaryChestIsolated(),
-                                checkpoint);
-                        local.validateCurrent();
-                        return input;
-                      }
-                    }));
+        .thenCompose(source ->
+            work.onWorker(() -> {
+              Runnable checkpoint = work::checkpoint;
+              try (var local = LocalFiles.open(source.configuration())) {
+                var input =
+                    ChestPreviewInputs.capture(
+                        source.targets(),
+                        new ChestPreviewInputs.Subject(
+                            request.input().candidate().value(),
+                            request.subject().container()
+                                == StyleGraphicSubject.Container.TRAPPED_CHEST,
+                            request.subject().looted(),
+                            request.subject().lid()),
+                        source.access().guarded(checkpoint),
+                        local,
+                        NativeUi::validateModel,
+                        source.emf(),
+                        source.ordinaryChestIsolated(),
+                        checkpoint);
+                local.validateCurrent();
+                return input;
+              }
+            }));
   }
 
   record Candidate(GraphicScenePreparation preparation, boolean matchesAppliedInputs) {}
@@ -130,141 +128,120 @@ final class StyleGraphicProvider
       ClientGraphicWork work,
       AppliedAppearance applied) {
     return work.onClient(() -> captureSource(request))
-        .thenCompose(
-            source ->
-                work.onWorker(
-                    () -> {
-                      var checkpoint = (Runnable) work::checkpoint;
-                      checkpoint.run();
-                      var facts = new ArrayList<GraphicSceneData.Fact>();
-                      var settings = request.input().candidate().value();
-                      var subject = request.subject();
-                      StylePreviewMesh mesh;
-                      boolean matchesAppliedInputs = false;
-                      List<String> diagnostics;
-                      // Read-only local scope. Never use ClientRuntime's reload wrapper: it seeds
-                      // files and
-                      // reads saved settings instead of the complete captured candidate.
-                      try (var local = LocalFiles.open(source.configuration())) {
-                        if (subject.container() == StyleGraphicSubject.Container.BARREL) {
-                          var input =
-                              BarrelPreviewInputs.capture(
-                                  source.targets(),
-                                  new BarrelPreviewInputs.Subject(
-                                      settings, subject.looted(), subject.open()),
-                                  source.access().guarded(checkpoint),
-                                  local,
-                                  NativeUi::validateModel,
-                                  source.emf(),
-                                  source.ordinaryChestIsolated(),
-                                  checkpoint);
-                          matchesAppliedInputs =
-                              applied != null && applied.matches(input, checkpoint);
-                          var baked = NativeBarrelPreview.bake(input, work.ledger(), checkpoint);
-                          facts.add(
-                              fact(
-                                  "native_layers",
-                                  "Native model layers",
-                                  baked.faces().stream()
-                                      .map(
-                                          face ->
-                                              face.nativeLayer()
-                                                  .map(Enum::name)
-                                                  .orElse("Unreported"))
-                                      .distinct()
-                                      .sorted()
-                                      .collect(java.util.stream.Collectors.joining(", "))
-                                      .transform(value -> value.isEmpty() ? "No faces" : value)));
-                          mesh =
-                              StylePreviewMesh.convert(
-                                  baked, request.limits(), barrelMaterial, checkpoint);
-                          diagnostics = input.diagnostics();
-                          input.selections().ifPresent(value -> selectionFacts(facts, value));
-                          facts.add(
-                              fact(
-                                  "pose",
-                                  "Pose",
-                                  subject.open() ? "Open barrel" : "Closed barrel"));
-                        } else {
-                          var input =
-                              ChestPreviewInputs.capture(
-                                  source.targets(),
-                                  new ChestPreviewInputs.Subject(
-                                      settings,
-                                      subject.container()
-                                          == StyleGraphicSubject.Container.TRAPPED_CHEST,
-                                      subject.looted(),
-                                      subject.lid()),
-                                  source.access().guarded(checkpoint),
-                                  local,
-                                  NativeUi::validateModel,
-                                  source.emf(),
-                                  source.ordinaryChestIsolated(),
-                                  checkpoint);
-                          matchesAppliedInputs =
-                              applied != null && applied.matches(input, checkpoint);
-                          var baked =
-                              NativeChestPreview.prepare(input, request.limits(), checkpoint);
-                          mesh =
-                              StylePreviewMesh.chest(
-                                  input, baked.mesh(), request.limits(), chestMaterial, checkpoint);
-                          diagnostics = input.diagnostics();
-                          input.selections().ifPresent(value -> selectionFacts(facts, value));
-                          facts.add(
-                              fact(
-                                  "pose",
-                                  "Pose",
-                                  "Static reference; native lid progress " + subject.lid()));
-                          facts.add(
-                              fact(
-                                  "lid_control",
-                                  "Native lid geometry",
-                                  Boolean.toString(baked.nativeControlHasGeometry())));
-                          facts.add(fact("rig_animation", "Rig animations", "Not evaluated"));
-                        }
-                        local.validateCurrent();
-                      }
-                      facts.add(fact("world", "World effects", "Not simulated"));
-                      facts.add(
-                          fact(
-                              "still_policy",
-                              "Still rendering",
-                              "First declared frame; nearest filtering, back-face culling, no world shaders"));
-                      facts.add(fact("models", "Preview models", settings.models().toString()));
-                      facts.add(fact("artwork", "Preview artwork", settings.artwork().toString()));
-                      var scene =
-                          StyleStillMaterials.classify(
-                              mesh.prepare(work.ledger(), METADATA, checkpoint),
-                              request.limits(),
-                              checkpoint);
-                      var reference =
-                          StyleReferenceLighting.prepare(scene, request.limits(), checkpoint);
-                      facts.add(StyleSceneComparison.identity(reference.scene(), checkpoint));
-                      facts.add(
-                          fact(
-                              "native_ambient_occlusion",
-                              "Native ambient occlusion",
-                              reference.nativeAoTriangles() == 0
-                                  ? "Not requested"
-                                  : "Requested on "
-                                      + reference.nativeAoTriangles()
-                                      + " triangles"));
-                      facts.add(
-                          fact(
-                              "reference_lighting",
-                              "Reference lighting",
-                              "Model shading and emission; world ambient occlusion is not simulated"));
-                      resourceFacts(facts, diagnostics);
-                      checkpoint.run();
-                      return new Candidate(
-                          new GraphicScenePreparation.Ready(
-                              new GraphicSceneData(
-                                  request.stamp(),
-                                  reference.scene(),
-                                  GraphicCamera.STANDARD,
-                                  facts)),
-                          matchesAppliedInputs);
-                    }));
+        .thenCompose(source ->
+            work.onWorker(() -> {
+              var checkpoint = (Runnable) work::checkpoint;
+              checkpoint.run();
+              var facts = new ArrayList<GraphicSceneData.Fact>();
+              var settings = request.input().candidate().value();
+              var subject = request.subject();
+              StylePreviewMesh mesh;
+              boolean matchesAppliedInputs = false;
+              List<String> diagnostics;
+              // Read-only local scope. Never use ClientRuntime's reload wrapper: it seeds
+              // files and
+              // reads saved settings instead of the complete captured candidate.
+              try (var local = LocalFiles.open(source.configuration())) {
+                if (subject.container() == StyleGraphicSubject.Container.BARREL) {
+                  var input =
+                      BarrelPreviewInputs.capture(
+                          source.targets(),
+                          new BarrelPreviewInputs.Subject(
+                              settings, subject.looted(), subject.open()),
+                          source.access().guarded(checkpoint),
+                          local,
+                          NativeUi::validateModel,
+                          source.emf(),
+                          source.ordinaryChestIsolated(),
+                          checkpoint);
+                  matchesAppliedInputs = applied != null && applied.matches(input, checkpoint);
+                  var baked = NativeBarrelPreview.bake(input, work.ledger(), checkpoint);
+                  facts.add(
+                      fact(
+                          "native_layers",
+                          "Native model layers",
+                          baked.faces().stream()
+                              .map(face -> face.nativeLayer().map(Enum::name).orElse("Unreported"))
+                              .distinct()
+                              .sorted()
+                              .collect(java.util.stream.Collectors.joining(", "))
+                              .transform(value -> value.isEmpty() ? "No faces" : value)));
+                  mesh =
+                      StylePreviewMesh.convert(baked, request.limits(), barrelMaterial, checkpoint);
+                  diagnostics = input.diagnostics();
+                  input.selections().ifPresent(value -> selectionFacts(facts, value));
+                  facts.add(fact("pose", "Pose", subject.open() ? "Open barrel" : "Closed barrel"));
+                } else {
+                  var input =
+                      ChestPreviewInputs.capture(
+                          source.targets(),
+                          new ChestPreviewInputs.Subject(
+                              settings,
+                              subject.container() == StyleGraphicSubject.Container.TRAPPED_CHEST,
+                              subject.looted(),
+                              subject.lid()),
+                          source.access().guarded(checkpoint),
+                          local,
+                          NativeUi::validateModel,
+                          source.emf(),
+                          source.ordinaryChestIsolated(),
+                          checkpoint);
+                  matchesAppliedInputs = applied != null && applied.matches(input, checkpoint);
+                  var baked = NativeChestPreview.prepare(input, request.limits(), checkpoint);
+                  mesh =
+                      StylePreviewMesh.chest(
+                          input, baked.mesh(), request.limits(), chestMaterial, checkpoint);
+                  diagnostics = input.diagnostics();
+                  input.selections().ifPresent(value -> selectionFacts(facts, value));
+                  facts.add(
+                      fact(
+                          "pose",
+                          "Pose",
+                          "Static reference; native lid progress " + subject.lid()));
+                  facts.add(
+                      fact(
+                          "lid_control",
+                          "Native lid geometry",
+                          Boolean.toString(baked.nativeControlHasGeometry())));
+                  facts.add(fact("rig_animation", "Rig animations", "Not evaluated"));
+                }
+                local.validateCurrent();
+              }
+              facts.add(fact("world", "World effects", "Not simulated"));
+              facts.add(
+                  fact(
+                      "still_policy",
+                      "Still rendering",
+                      "First declared frame; nearest filtering, back-face culling, no world shaders"));
+              facts.add(fact("models", "Preview models", settings.models().toString()));
+              facts.add(fact("artwork", "Preview artwork", settings.artwork().toString()));
+              var scene =
+                  StyleStillMaterials.classify(
+                      mesh.prepare(work.ledger(), METADATA, checkpoint),
+                      request.limits(),
+                      checkpoint);
+              var reference = StyleReferenceLighting.prepare(scene, request.limits(), checkpoint);
+              facts.add(StyleSceneComparison.identity(reference.scene(), checkpoint));
+              facts.add(
+                  fact(
+                      "native_ambient_occlusion",
+                      "Native ambient occlusion",
+                      reference.nativeAoTriangles() == 0
+                          ? "Not requested"
+                          : "Requested on " + reference.nativeAoTriangles() + " triangles"));
+              facts.add(
+                  fact(
+                      "reference_lighting",
+                      "Reference lighting",
+                      "Model shading and emission; world ambient occlusion is not simulated"));
+              resourceFacts(facts, diagnostics);
+              checkpoint.run();
+              return new Candidate(
+                  new GraphicScenePreparation.Ready(
+                      new GraphicSceneData(
+                          request.stamp(), reference.scene(), GraphicCamera.STANDARD, facts)),
+                  matchesAppliedInputs);
+            }));
   }
 
   private Source captureSource(
@@ -277,11 +254,9 @@ final class StyleGraphicProvider
     var pack =
         NativeUi.activePack()
             .filter(value -> value.preparation().isPresent())
-            .orElseThrow(
-                () ->
-                    new PolicyRefusal(
-                        "preview.provider_unavailable",
-                        "Reload resources before preparing a preview"));
+            .orElseThrow(() ->
+                new PolicyRefusal(
+                    "preview.provider_unavailable", "Reload resources before preparing a preview"));
     if (!pack.id().equals(request.stamp().resources().snapshot()))
       throw new PolicyRefusal("preview.stale", "Resources changed; prepare the preview again");
     var profiles = request.input().observedReferences().get(StyleSettingsStore.PROFILES);
@@ -339,13 +314,12 @@ final class StyleGraphicProvider
     resolution
         .source()
         .filter(value -> !value.isBlank())
-        .ifPresent(
-            value ->
-                facts.add(
-                    fact(
-                        id + "_profile_source",
-                        title.equals("model") ? "Model profile source" : "Artwork profile source",
-                        value)));
+        .ifPresent(value ->
+            facts.add(
+                fact(
+                    id + "_profile_source",
+                    title.equals("model") ? "Model profile source" : "Artwork profile source",
+                    value)));
     resolution
         .detail()
         .filter(value -> !value.isBlank())

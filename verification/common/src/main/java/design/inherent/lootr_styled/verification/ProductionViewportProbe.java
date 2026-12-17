@@ -476,15 +476,14 @@ final class ProductionViewportProbe {
     var attempt = workflow.navigation().open(target);
     return attempt
         .completion()
-        .thenApply(
-            value -> {
-              if (!value.id().equals(attempt.id())
-                  || !value.target().equals(target)
-                  || value.outcome() != NavigationAttempt.Outcome.REVEALED)
-                throw new IllegalStateException(
-                    "Actual Home reveal failed: " + value, value.cause().orElse(null));
-              return value;
-            })
+        .thenApply(value -> {
+          if (!value.id().equals(attempt.id())
+              || !value.target().equals(target)
+              || value.outcome() != NavigationAttempt.Outcome.REVEALED)
+            throw new IllegalStateException(
+                "Actual Home reveal failed: " + value, value.cause().orElse(null));
+          return value;
+        })
         .toCompletableFuture();
   }
 
@@ -621,11 +620,10 @@ final class ProductionViewportProbe {
       editor
           .form()
           .fieldControl(MODELS)
-          .ifPresent(
-              widget -> {
-                if (widget instanceof EditBox input)
-                  value.addProperty("nativeModelsText", input.getValue());
-              });
+          .ifPresent(widget -> {
+            if (widget instanceof EditBox input)
+              value.addProperty("nativeModelsText", input.getValue());
+          });
     }
     return value;
   }

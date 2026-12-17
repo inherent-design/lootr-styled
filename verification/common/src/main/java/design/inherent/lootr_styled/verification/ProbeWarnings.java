@@ -27,12 +27,10 @@ final class ProbeWarnings {
           confirmation.children().stream()
               .filter(net.minecraft.client.gui.components.Button.class::isInstance)
               .map(net.minecraft.client.gui.components.Button.class::cast)
-              .filter(
-                  button ->
-                      button.getMessage().getContents()
-                              instanceof
-                              net.minecraft.network.chat.contents.TranslatableContents text
-                          && text.getKey().equals("gui.yes"))
+              .filter(button ->
+                  button.getMessage().getContents()
+                          instanceof net.minecraft.network.chat.contents.TranslatableContents text
+                      && text.getKey().equals("gui.yes"))
               .findFirst()
               .orElseThrow();
       if (!yes.active) return null;
@@ -53,12 +51,10 @@ final class ProbeWarnings {
           nativeScreen.children().stream()
               .filter(net.minecraft.client.gui.components.Button.class::isInstance)
               .map(net.minecraft.client.gui.components.Button.class::cast)
-              .filter(
-                  button ->
-                      button.getMessage().getContents()
-                              instanceof
-                              net.minecraft.network.chat.contents.TranslatableContents text
-                          && text.getKey().equals("gui.analoglib.welcome.decline"))
+              .filter(button ->
+                  button.getMessage().getContents()
+                          instanceof net.minecraft.network.chat.contents.TranslatableContents text
+                      && text.getKey().equals("gui.analoglib.welcome.decline"))
               .findFirst()
               .orElseThrow();
       // The native screen disables every action for its first thirty ticks.

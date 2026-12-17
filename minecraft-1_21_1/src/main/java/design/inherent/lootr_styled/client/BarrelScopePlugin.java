@@ -46,21 +46,18 @@ public final class BarrelScopePlugin implements IMixinConfigPlugin {
     String model = "Lnet/minecraft/client/resources/model/BakedModel;";
     for (String name : List.of("opened", "unopened", "vanilla", "old_opened", "old_unopened")) {
       if (node.fields.stream()
-          .noneMatch(
-              f ->
-                  f.name.equals(name)
-                      && (f.desc.equals(model)
-                          || !neo && f.desc.equals("Lnet/minecraft/class_1087;"))
-                      && (f.access & Opcodes.ACC_STATIC) == 0
-                      && (f.access & Opcodes.ACC_FINAL) != 0)) return false;
+          .noneMatch(f ->
+              f.name.equals(name)
+                  && (f.desc.equals(model) || !neo && f.desc.equals("Lnet/minecraft/class_1087;"))
+                  && (f.access & Opcodes.ACC_STATIC) == 0
+                  && (f.access & Opcodes.ACC_FINAL) != 0)) return false;
     }
     if (neo)
       return node.fields.stream()
-              .anyMatch(
-                  f ->
-                      f.name.equals("ambientOcclusion")
-                          && f.desc.equals("Z")
-                          && (f.access & Opcodes.ACC_STATIC) == 0)
+              .anyMatch(f ->
+                  f.name.equals("ambientOcclusion")
+                      && f.desc.equals("Z")
+                      && (f.access & Opcodes.ACC_STATIC) == 0)
           && node.methods.stream()
               .anyMatch(m -> m.name.equals("useAmbientOcclusion") && m.desc.equals("()Z"))
           && node.methods.stream().anyMatch(m -> m.name.equals("getQuads"))

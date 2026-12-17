@@ -292,10 +292,9 @@ class PresentationCompilerTest {
     assertTrue(result.resources().ids().isEmpty());
     assertTrue(
         result.choices().stream()
-            .anyMatch(
-                c ->
-                    c.id().equals(ClientSettings.VANILLA)
-                        && c.title().equals("Inherit resource packs")));
+            .anyMatch(c ->
+                c.id().equals(ClientSettings.VANILLA)
+                    && c.title().equals("Inherit resource packs")));
     assertTrue(
         result.choices().stream()
             .anyMatch(
@@ -640,10 +639,9 @@ class PresentationCompilerTest {
     @Override
     public Map<ResourceId, Source> list(String directory) {
       var result = new HashMap<ResourceId, Source>();
-      files.forEach(
-          (id, source) -> {
-            if (id.path().startsWith(directory + "/")) result.put(id, source);
-          });
+      files.forEach((id, source) -> {
+        if (id.path().startsWith(directory + "/")) result.put(id, source);
+      });
       return result;
     }
   }

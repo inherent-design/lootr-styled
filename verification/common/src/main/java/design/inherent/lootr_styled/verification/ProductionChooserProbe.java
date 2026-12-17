@@ -300,11 +300,10 @@ final class ProductionChooserProbe {
               UiProbe.children(root).stream()
                   .filter(Button.class::isInstance)
                   .map(Button.class::cast)
-                  .filter(
-                      value ->
-                          !(value
-                              instanceof
-                              design.inherent.reform.minecraft.client.NativeNavigationButton))
+                  .filter(value ->
+                      !(value
+                          instanceof
+                          design.inherent.reform.minecraft.client.NativeNavigationButton))
                   .filter(value -> value.getMessage().getString().equals(FIELD_NAMES.getFirst()))
                   .findFirst();
           if (index.isPresent()) NativeBindings.press(index.orElseThrow());
@@ -520,10 +519,9 @@ final class ProductionChooserProbe {
       }
       case NAV_DRAWER -> {
         if (UiProbe.children(root).stream()
-            .noneMatch(
-                value ->
-                    value instanceof EditBox input
-                        && input.getMessage().getString().equals("Search settings"))) return null;
+            .noneMatch(value ->
+                value instanceof EditBox input
+                    && input.getMessage().getString().equals("Search settings"))) return null;
         // Activating Categories deliberately moved native focus. Retained search data must survive;
         // focus it explicitly before measuring the next wide-layout return.
         assertNavigation(false);
@@ -595,10 +593,9 @@ final class ProductionChooserProbe {
       }
       case ANCESTOR_DRAWER -> {
         if (UiProbe.children(root).stream()
-            .noneMatch(
-                value ->
-                    value instanceof EditBox input
-                        && input.getMessage().getString().equals("Search settings"))) return null;
+            .noneMatch(value ->
+                value instanceof EditBox input
+                    && input.getMessage().getString().equals("Search settings"))) return null;
         assertNavigation(false);
         if (!UiProbe.focusControl(root, navigationQuery()))
           throw new IllegalStateException("Cannot refocus restored native navigation search");
@@ -652,10 +649,9 @@ final class ProductionChooserProbe {
         UiProbe.children(root).stream()
             .filter(Button.class::isInstance)
             .map(Button.class::cast)
-            .filter(
-                button ->
-                    button.getMessage().getString().equals("Models")
-                        && NativeBindings.narration(button).startsWith("Location:"))
+            .filter(button ->
+                button.getMessage().getString().equals("Models")
+                    && NativeBindings.narration(button).startsWith("Location:"))
             .findFirst()
             .orElseThrow(
                 () -> new IllegalStateException("Missing actual compact Location control"));

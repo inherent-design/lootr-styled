@@ -106,11 +106,10 @@ final class PreviewCombinationProbe {
     host = workflow.graphics(limits, 1);
     pending =
         WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION)
-            .thenAccept(
-                opened -> {
-                  editor = opened;
-                  view = host.open(opened, provider);
-                });
+            .thenAccept(opened -> {
+              editor = opened;
+              view = host.open(opened, provider);
+            });
   }
 
   @SuppressWarnings("unchecked") // Only the actual bounded subject codec constructs parameters.
@@ -142,166 +141,150 @@ final class PreviewCombinationProbe {
           GraphicRequest<ClientSettings, Object> request, ClientGraphicWork work) {
         return actual
             .prepare(request, work)
-            .thenApply(
-                result -> {
-                  var value = request.input().candidate().value();
-                  if (value.enabled() != enabled()
-                      || !value.models().toString().equals(models())
-                      || !value.artwork().toString().equals(artwork()))
-                    throw new IllegalStateException(
-                        "Preview did not capture the complete edited selection");
-                  if (result instanceof GraphicScenePreparation.Ready ready) {
-                    var data = new JsonObject();
-                    var mesh = ready.graphic().scene().mesh();
-                    data.addProperty("triangles", mesh.triangles().size());
-                    data.addProperty(
-                        "aoTriangles",
-                        mesh.triangles().stream()
-                            .filter(t -> t.lighting().ambientOcclusion())
-                            .count());
-                    data.addProperty(
-                        "directionalTriangles",
-                        mesh.triangles().stream()
-                            .filter(
-                                t -> t.lighting().shading() == GraphicLighting.Shading.DIRECTIONAL)
-                            .count());
-                    var facts = new JsonArray();
-                    for (var fact : ready.graphic().facts()) {
-                      var f = new JsonObject();
-                      f.addProperty("id", fact.id().toString());
-                      f.addProperty("title", fact.title());
-                      f.addProperty("value", fact.value());
-                      facts.add(f);
-                    }
-                    data.add("facts", facts);
-                    String visual = visualFingerprint(ready.graphic().scene());
-                    data.addProperty("visualFingerprint", visual);
-                    prepared = data; // Preserve actual render inputs if a comparison refuses.
-                    if (selectionStates) {
-                      if (!enabled()) {
-                        // Disabled styling also disables Fresh adaptation; an enabled inherited
-                        // profile with Fresh AUTO is not its native visual reference.
-                        String key = container() + "|" + looted() + "|" + open();
-                        if (index / SUBJECTS.size() == 0) {
-                          disabledVisuals.put(key, visual);
-                          data.addProperty("visualComparison", "Disabled reference captured");
-                        } else {
-                          data.addProperty("expectedVisualFingerprint", disabledVisuals.get(key));
-                          if (!visual.equals(disabledVisuals.get(key)))
-                            throw new IllegalStateException(
-                                "Inactive retained profile IDs changed the disabled container");
-                          data.addProperty("visualComparison", "Disabled reference matched");
-                        }
-                      } else {
-                        String effectiveModels =
-                            models().equals(MISSING_MODELS)
-                                ? ClientSettings.VANILLA.toString()
-                                : models();
-                        String effectiveArtwork =
-                            artwork().equals(MISSING_ARTWORK)
-                                ? ClientSettings.VANILLA.toString()
-                                : artwork();
-                        String expectedVisual =
-                            baselineVisuals.get(
-                                visualKey(
-                                    effectiveModels,
-                                    effectiveArtwork,
-                                    container(),
-                                    looted(),
-                                    open()));
-                        data.addProperty("expectedVisualFingerprint", expectedVisual);
-                        if (!visual.equals(expectedVisual))
-                          throw new IllegalStateException(
-                              "Prepared geometry/material/pixels differ from the effective inherited or Default baseline");
-                        data.addProperty("visualComparison", "Built-in reference matched");
-                      }
-                    }
-                    for (var family : java.util.List.of("models", "artwork")) {
-                      var expected = family.equals("models") ? value.models() : value.artwork();
-                      var effective =
-                          ready.graphic().facts().stream()
-                              .filter(
-                                  f ->
-                                      f.id()
-                                          .toString()
-                                          .equals("lootr_styled:preview/" + family + "_effective"))
-                              .findFirst()
-                              .orElseThrow();
-                      boolean missing = expected.toString().startsWith("lootr_styled_missing:");
-                      String resolved =
-                          !enabled()
-                              ? "None; styling is disabled"
-                              : missing ? ClientSettings.VANILLA.toString() : expected.toString();
-                      if (!effective.value().equals(resolved))
+            .thenApply(result -> {
+              var value = request.input().candidate().value();
+              if (value.enabled() != enabled()
+                  || !value.models().toString().equals(models())
+                  || !value.artwork().toString().equals(artwork()))
+                throw new IllegalStateException(
+                    "Preview did not capture the complete edited selection");
+              if (result instanceof GraphicScenePreparation.Ready ready) {
+                var data = new JsonObject();
+                var mesh = ready.graphic().scene().mesh();
+                data.addProperty("triangles", mesh.triangles().size());
+                data.addProperty(
+                    "aoTriangles",
+                    mesh.triangles().stream().filter(t -> t.lighting().ambientOcclusion()).count());
+                data.addProperty(
+                    "directionalTriangles",
+                    mesh.triangles().stream()
+                        .filter(t -> t.lighting().shading() == GraphicLighting.Shading.DIRECTIONAL)
+                        .count());
+                var facts = new JsonArray();
+                for (var fact : ready.graphic().facts()) {
+                  var f = new JsonObject();
+                  f.addProperty("id", fact.id().toString());
+                  f.addProperty("title", fact.title());
+                  f.addProperty("value", fact.value());
+                  facts.add(f);
+                }
+                data.add("facts", facts);
+                String visual = visualFingerprint(ready.graphic().scene());
+                data.addProperty("visualFingerprint", visual);
+                prepared = data; // Preserve actual render inputs if a comparison refuses.
+                if (selectionStates) {
+                  if (!enabled()) {
+                    // Disabled styling also disables Fresh adaptation; an enabled inherited
+                    // profile with Fresh AUTO is not its native visual reference.
+                    String key = container() + "|" + looted() + "|" + open();
+                    if (index / SUBJECTS.size() == 0) {
+                      disabledVisuals.put(key, visual);
+                      data.addProperty("visualComparison", "Disabled reference captured");
+                    } else {
+                      data.addProperty("expectedVisualFingerprint", disabledVisuals.get(key));
+                      if (!visual.equals(disabledVisuals.get(key)))
                         throw new IllegalStateException(
-                            "Effective profile fact differs from compiled selection");
-                      var source =
-                          ready.graphic().facts().stream()
-                              .filter(
-                                  f ->
-                                      f.id()
-                                          .toString()
-                                          .equals(
-                                              "lootr_styled:preview/" + family + "_profile_source"))
-                              .findFirst();
-                      if (!enabled()
-                          ? source.isPresent()
-                          : source.isEmpty() || !source.orElseThrow().value().equals("Built-in"))
-                        throw new IllegalStateException("Built-in profile source was lost");
-                      var status =
-                          ready.graphic().facts().stream()
-                              .filter(
-                                  f ->
-                                      f.id()
-                                          .toString()
-                                          .equals("lootr_styled:preview/" + family + "_resolution"))
-                              .findFirst()
-                              .orElseThrow()
-                              .value();
-                      if ((!enabled() && !status.contains("disabled"))
-                          || (enabled() && missing && !status.contains("unavailable")))
-                        throw new IllegalStateException(
-                            "Disabled or missing selection lost its resolution: " + status);
+                            "Inactive retained profile IDs changed the disabled container");
+                      data.addProperty("visualComparison", "Disabled reference matched");
                     }
-                    if (data.get("aoTriangles").getAsInt() != 0)
-                      throw new IllegalStateException("Reference lighting still requests world AO");
-                    boolean nativeAo =
-                        actual
-                                .subjectType()
-                                .codec()
-                                .encodeStart(
-                                    com.mojang.serialization.JsonOps.INSTANCE, request.subject())
-                                .getOrThrow()
-                                .getAsJsonObject()
-                                .get("container")
-                                .getAsString()
-                                .equals("BARREL")
-                            && (!enabled()
-                                || value.models().equals(ClientSettings.VANILLA)
-                                || value.models().toString().equals(MISSING_MODELS));
-                    var sourceAo =
-                        ready.graphic().facts().stream()
-                            .filter(
-                                f ->
-                                    f.id()
-                                        .toString()
-                                        .equals("lootr_styled:preview/native_ambient_occlusion"))
-                            .findFirst()
-                            .orElseThrow();
-                    if (nativeAo != sourceAo.value().startsWith("Requested on "))
+                  } else {
+                    String effectiveModels =
+                        models().equals(MISSING_MODELS)
+                            ? ClientSettings.VANILLA.toString()
+                            : models();
+                    String effectiveArtwork =
+                        artwork().equals(MISSING_ARTWORK)
+                            ? ClientSettings.VANILLA.toString()
+                            : artwork();
+                    String expectedVisual =
+                        baselineVisuals.get(
+                            visualKey(
+                                effectiveModels, effectiveArtwork, container(), looted(), open()));
+                    data.addProperty("expectedVisualFingerprint", expectedVisual);
+                    if (!visual.equals(expectedVisual))
                       throw new IllegalStateException(
-                          "Native AO source fact was lost: " + sourceAo);
-                    if (ready.graphic().facts().stream()
-                        .noneMatch(
-                            f ->
-                                f.id().toString().equals("lootr_styled:preview/reference_lighting")
-                                    && f.value()
-                                        .contains("world ambient occlusion is not simulated")))
-                      throw new IllegalStateException("Reference lighting is not disclosed");
-                    prepared = data;
+                          "Prepared geometry/material/pixels differ from the effective inherited or Default baseline");
+                    data.addProperty("visualComparison", "Built-in reference matched");
                   }
-                  return result;
-                });
+                }
+                for (var family : java.util.List.of("models", "artwork")) {
+                  var expected = family.equals("models") ? value.models() : value.artwork();
+                  var effective =
+                      ready.graphic().facts().stream()
+                          .filter(f ->
+                              f.id()
+                                  .toString()
+                                  .equals("lootr_styled:preview/" + family + "_effective"))
+                          .findFirst()
+                          .orElseThrow();
+                  boolean missing = expected.toString().startsWith("lootr_styled_missing:");
+                  String resolved =
+                      !enabled()
+                          ? "None; styling is disabled"
+                          : missing ? ClientSettings.VANILLA.toString() : expected.toString();
+                  if (!effective.value().equals(resolved))
+                    throw new IllegalStateException(
+                        "Effective profile fact differs from compiled selection");
+                  var source =
+                      ready.graphic().facts().stream()
+                          .filter(f ->
+                              f.id()
+                                  .toString()
+                                  .equals("lootr_styled:preview/" + family + "_profile_source"))
+                          .findFirst();
+                  if (!enabled()
+                      ? source.isPresent()
+                      : source.isEmpty() || !source.orElseThrow().value().equals("Built-in"))
+                    throw new IllegalStateException("Built-in profile source was lost");
+                  var status =
+                      ready.graphic().facts().stream()
+                          .filter(f ->
+                              f.id()
+                                  .toString()
+                                  .equals("lootr_styled:preview/" + family + "_resolution"))
+                          .findFirst()
+                          .orElseThrow()
+                          .value();
+                  if ((!enabled() && !status.contains("disabled"))
+                      || (enabled() && missing && !status.contains("unavailable")))
+                    throw new IllegalStateException(
+                        "Disabled or missing selection lost its resolution: " + status);
+                }
+                if (data.get("aoTriangles").getAsInt() != 0)
+                  throw new IllegalStateException("Reference lighting still requests world AO");
+                boolean nativeAo =
+                    actual
+                            .subjectType()
+                            .codec()
+                            .encodeStart(
+                                com.mojang.serialization.JsonOps.INSTANCE, request.subject())
+                            .getOrThrow()
+                            .getAsJsonObject()
+                            .get("container")
+                            .getAsString()
+                            .equals("BARREL")
+                        && (!enabled()
+                            || value.models().equals(ClientSettings.VANILLA)
+                            || value.models().toString().equals(MISSING_MODELS));
+                var sourceAo =
+                    ready.graphic().facts().stream()
+                        .filter(f ->
+                            f.id()
+                                .toString()
+                                .equals("lootr_styled:preview/native_ambient_occlusion"))
+                        .findFirst()
+                        .orElseThrow();
+                if (nativeAo != sourceAo.value().startsWith("Requested on "))
+                  throw new IllegalStateException("Native AO source fact was lost: " + sourceAo);
+                if (ready.graphic().facts().stream()
+                    .noneMatch(f ->
+                        f.id().toString().equals("lootr_styled:preview/reference_lighting")
+                            && f.value().contains("world ambient occlusion is not simulated")))
+                  throw new IllegalStateException("Reference lighting is not disclosed");
+                prepared = data;
+              }
+              return result;
+            });
       }
     };
   }
@@ -481,16 +464,15 @@ final class PreviewCombinationProbe {
           .forEach(e -> text.accept(e.getKey() + "=" + e.getValue()));
       scene.textures().entrySet().stream()
           .sorted(java.util.Map.Entry.comparingByKey(order))
-          .forEach(
-              e -> {
-                var pixels = e.getValue();
-                text.accept(e.getKey() + ":" + pixels.width() + "x" + pixels.height());
-                int[] argb = pixels.argb();
-                var bytes =
-                    java.nio.ByteBuffer.allocate(Math.multiplyExact(argb.length, Integer.BYTES));
-                bytes.asIntBuffer().put(argb);
-                digest.update(bytes.array());
-              });
+          .forEach(e -> {
+            var pixels = e.getValue();
+            text.accept(e.getKey() + ":" + pixels.width() + "x" + pixels.height());
+            int[] argb = pixels.argb();
+            var bytes =
+                java.nio.ByteBuffer.allocate(Math.multiplyExact(argb.length, Integer.BYTES));
+            bytes.asIntBuffer().put(argb);
+            digest.update(bytes.array());
+          });
       return java.util.HexFormat.of().formatHex(digest.digest());
     } catch (java.security.NoSuchAlgorithmException impossible) {
       throw new IllegalStateException(impossible);

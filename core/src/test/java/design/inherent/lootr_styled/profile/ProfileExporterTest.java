@@ -36,9 +36,8 @@ class ProfileExporterTest {
       @Override
       public Optional<Source> find(ResourceId id) {
         return Optional.ofNullable(assets.get(id))
-            .map(
-                bytes ->
-                    new Source(Origin.OTHER, "Test pack", () -> new ByteArrayInputStream(bytes)));
+            .map(bytes ->
+                new Source(Origin.OTHER, "Test pack", () -> new ByteArrayInputStream(bytes)));
       }
 
       @Override

@@ -120,7 +120,7 @@ def verify(path, minecraft, loader, version):
                 raise ValueError(f'{path.name}: wrong Fabric dependency scope')
             if value['depends'].get('reform') != REFORM_RUNTIME['fabric']:
                 raise ValueError(f'{path.name}: wrong re:form dependency')
-            if value['depends'].get('fabricloader') != f'>={VERSIONS["fabric-loader"]}':
+            if value['depends'].get('fabricloader') != f'>={VERSIONS["minimum-fabric-loader"]}':
                 raise ValueError(f'{path.name}: wrong Fabric Loader minimum')
             if minecraft == '1.21.1' and not value['depends'].get('fabric-renderer-api-v1'):
                 raise ValueError(f'{path.name}: missing required renderer API')
@@ -139,7 +139,7 @@ def verify(path, minecraft, loader, version):
                 raise ValueError(f'{path.name}: wrong re:form dependency')
             if dependencies['minecraft']['versionRange'] != f'[{minecraft}]':
                 raise ValueError(f'{path.name}: wrong Minecraft dependency')
-            minimum = VERSIONS['neoforge-modern' if minecraft == '26.3' else 'neoforge-legacy']
+            minimum = VERSIONS['minimum-neoforge-modern' if minecraft == '26.3' else 'minimum-neoforge-legacy']
             if dependencies['neoforge']['versionRange'] != f'[{minimum},)':
                 raise ValueError(f'{path.name}: wrong NeoForge minimum')
             if any(d['side'] != 'CLIENT' for d in dependencies.values()):

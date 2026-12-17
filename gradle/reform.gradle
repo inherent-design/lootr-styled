@@ -72,9 +72,8 @@ configurations.create('reformArtifact') {
     transitive = false
 }
 dependencies {
-    add(project.name == 'fabric-1_21_1' ? 'modImplementation' : 'implementation', coordinate) {
-        transitive = false
-    }
+    // This provider publishes combined archives, not Loom project-source metadata.
+    add(project.name == 'fabric-1_21_1' ? 'modImplementation' : 'implementation', files(configurations.reformArtifact))
     reformArtifact(coordinate) { transitive = false }
 }
 
@@ -98,8 +97,8 @@ tasks.named('processResources') {
     inputs.property 'modVersion', project.version.toString()
     inputs.file pinsFile
     inputs.property 'reformVersion', reformVersion
-    def fabricMinimum = rootProject.libs.versions.fabric.loader.get()
-    def neoMinimum = project.name.endsWith('26_3') ? rootProject.libs.versions.neoforge.modern.get() : rootProject.libs.versions.neoforge.legacy.get()
+    def fabricMinimum = rootProject.libs.versions.minimum.fabric.loader.get()
+    def neoMinimum = project.name.endsWith('26_3') ? rootProject.libs.versions.minimum.neoforge.modern.get() : rootProject.libs.versions.minimum.neoforge.legacy.get()
     inputs.property 'fabricLoaderMinimum', fabricMinimum
     inputs.property 'neoforgeMinimum', neoMinimum
     filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
@@ -114,4 +113,8 @@ tasks.named('processResources') {
         expand reformBuildVersion: reformVersion, reformMinimum: runtimeMinimum,
                 reformMaximumExclusive: runtimeMaximum, reformDevelopment: development.join(',')
     }
+}
+
+tasks.withType(Test).configureEach {
+    systemProperty 'styled.reformBaseline', reformVersion
 }

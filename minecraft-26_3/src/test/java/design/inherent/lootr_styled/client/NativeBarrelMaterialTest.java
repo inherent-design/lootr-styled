@@ -191,10 +191,9 @@ class NativeBarrelMaterialTest {
 
           public Map<ResourceId, Source> list(String directory) {
             var result = new java.util.HashMap<>(base.list(directory));
-            assets.forEach(
-                (id, bytes) -> {
-                  if (id.path().startsWith(directory)) result.put(id, find(id).orElseThrow());
-                });
+            assets.forEach((id, bytes) -> {
+              if (id.path().startsWith(directory)) result.put(id, find(id).orElseThrow());
+            });
             return result;
           }
         };

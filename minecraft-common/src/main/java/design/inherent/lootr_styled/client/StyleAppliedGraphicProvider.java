@@ -39,38 +39,32 @@ final class StyleAppliedGraphicProvider
 
   public CompletionStage<GraphicScenePreparation> prepare(
       LoadedGraphicRequest<StyleGraphicSubject> request, ClientGraphicWork work) {
-    return work.onClient(
-            () ->
-                NativeUi.activePack()
-                    .filter(pack -> pack.id().equals(request.stamp().resources().snapshot()))
-                    .flatMap(GeneratedPack::preparation)
-                    .flatMap(ClientRuntime.Preparation::appliedPreview)
-                    .orElseThrow(
-                        () ->
-                            new PolicyRefusal(
-                                "lootr_styled.preview.current_unavailable",
-                                "Current appearance preview is unavailable. Inspect resource details; the applied appearance is unchanged.")))
-        .thenCompose(
-            applied ->
-                work.onWorker(
-                    () -> {
-                      var scene =
-                          StyleComparisonProvider.prepareCurrent(
-                              applied, request.subject(), work, limits);
-                      var facts =
-                          List.of(
-                              StyleSceneComparison.identity(scene, work::checkpoint),
-                              new GraphicSceneData.Fact(
-                                  DocumentId.parse("lootr_styled:preview/current_models"),
-                                  "Current Models",
-                                  applied.settings().models().toString()),
-                              new GraphicSceneData.Fact(
-                                  DocumentId.parse("lootr_styled:preview/current_artwork"),
-                                  "Current Artwork",
-                                  applied.settings().artwork().toString()));
-                      return new GraphicScenePreparation.Ready(
-                          new GraphicSceneData(
-                              request.stamp(), scene, GraphicCamera.STANDARD, facts));
-                    }));
+    return work.onClient(() ->
+            NativeUi.activePack()
+                .filter(pack -> pack.id().equals(request.stamp().resources().snapshot()))
+                .flatMap(GeneratedPack::preparation)
+                .flatMap(ClientRuntime.Preparation::appliedPreview)
+                .orElseThrow(() ->
+                    new PolicyRefusal(
+                        "lootr_styled.preview.current_unavailable",
+                        "Current appearance preview is unavailable. Inspect resource details; the applied appearance is unchanged.")))
+        .thenCompose(applied ->
+            work.onWorker(() -> {
+              var scene =
+                  StyleComparisonProvider.prepareCurrent(applied, request.subject(), work, limits);
+              var facts =
+                  List.of(
+                      StyleSceneComparison.identity(scene, work::checkpoint),
+                      new GraphicSceneData.Fact(
+                          DocumentId.parse("lootr_styled:preview/current_models"),
+                          "Current Models",
+                          applied.settings().models().toString()),
+                      new GraphicSceneData.Fact(
+                          DocumentId.parse("lootr_styled:preview/current_artwork"),
+                          "Current Artwork",
+                          applied.settings().artwork().toString()));
+              return new GraphicScenePreparation.Ready(
+                  new GraphicSceneData(request.stamp(), scene, GraphicCamera.STANDARD, facts));
+            }));
   }
 }

@@ -59,25 +59,22 @@ final class StyleStartup {
     checking = true;
     context
         .onWorker(source::read)
-        .whenComplete(
-            (saved, error) ->
-                context.onOwner(
-                    () -> {
-                      // One observation only: failures, replacement, and drift require explicit
-                      // recovery.
-                      if (finished || !context.isOpen()) return null;
-                      finished = true;
-                      if (error != null
-                          || !saved.valid()
-                          || !expected.equals(Optional.of(saved.revision()))) return null;
-                      var current = publication.get();
-                      if (current.isEmpty() || !current.orElseThrow().equals(initial)) return null;
-                      var resources = initial.resources();
-                      if (resources.qualified() && resources.revision().equals(expected))
-                        accept.accept(resources);
-                      else if (!resources.revision().equals(expected))
-                        reload.accept(saved.revision());
-                      return null;
-                    }));
+        .whenComplete((saved, error) ->
+            context.onOwner(() -> {
+              // One observation only: failures, replacement, and drift require explicit
+              // recovery.
+              if (finished || !context.isOpen()) return null;
+              finished = true;
+              if (error != null
+                  || !saved.valid()
+                  || !expected.equals(Optional.of(saved.revision()))) return null;
+              var current = publication.get();
+              if (current.isEmpty() || !current.orElseThrow().equals(initial)) return null;
+              var resources = initial.resources();
+              if (resources.qualified() && resources.revision().equals(expected))
+                accept.accept(resources);
+              else if (!resources.revision().equals(expected)) reload.accept(saved.revision());
+              return null;
+            }));
   }
 }

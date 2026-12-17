@@ -149,11 +149,10 @@ public final class ChestPreviewInputs {
     var metadata = new ResourceId(texture.namespace(), texture.path() + ".mcmeta");
     input
         .find(metadata)
-        .ifPresent(
-            source -> {
-              TextureImages.validateMetadata(source.bytes(), size);
-              captured.put(metadata, source.bytes());
-            });
+        .ifPresent(source -> {
+          TextureImages.validateMetadata(source.bytes(), size);
+          captured.put(metadata, source.bytes());
+        });
     Optional<ResourceId> rig = Optional.empty();
     if (emf.admitted()) {
       ResourceId selected = chest.target();

@@ -58,11 +58,10 @@ final class SharedGraphicHostProbe {
     host = workflow.graphics(limits, 1);
     pending =
         WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION)
-            .thenAccept(
-                opened -> {
-                  editor = opened;
-                  view = host.open(opened, provider.provider());
-                });
+            .thenAccept(opened -> {
+              editor = opened;
+              view = host.open(opened, provider.provider());
+            });
   }
 
   JsonObject tick(Minecraft mc) throws Exception {
@@ -138,14 +137,13 @@ final class SharedGraphicHostProbe {
         throw new IllegalStateException("Host has no prepared native lease");
       lease = value.graphic();
       if (lease.facts().stream()
-          .noneMatch(
-              f ->
-                  f.id()
-                          .equals(
-                              design.inherent.reform.definition.DocumentId.parse(
-                                  "lootr_styled:preview/artwork"))
-                      && f.title().equals("Preview artwork")
-                      && f.value().equals(ClientSettings.VANILLA.toString())))
+          .noneMatch(f ->
+              f.id()
+                      .equals(
+                          design.inherent.reform.definition.DocumentId.parse(
+                              "lootr_styled:preview/artwork"))
+                  && f.title().equals("Preview artwork")
+                  && f.value().equals(ClientSettings.VANILLA.toString())))
         throw new IllegalStateException(
             "The worker did not consume the complete unsaved candidate");
       widget =
@@ -396,10 +394,9 @@ final class SharedGraphicHostProbe {
     // must use the library's forthcoming shell slots; no private renderer is installed here.
     var method =
         java.util.Arrays.stream(Screen.class.getDeclaredMethods())
-            .filter(
-                m ->
-                    m.getName().equals(add ? "addRenderableWidget" : "removeWidget")
-                        && m.getParameterCount() == 1)
+            .filter(m ->
+                m.getName().equals(add ? "addRenderableWidget" : "removeWidget")
+                    && m.getParameterCount() == 1)
             .findFirst()
             .orElseThrow();
     try {

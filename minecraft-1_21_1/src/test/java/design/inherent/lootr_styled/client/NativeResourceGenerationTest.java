@@ -450,11 +450,10 @@ class NativeResourceGenerationTest {
     @Override
     public void listResources(PackType type, String namespace, String path, ResourceOutput output) {
       if (type != PackType.CLIENT_RESOURCES) return;
-      entries.forEach(
-          (id, bytes) -> {
-            if (id.getNamespace().equals(namespace) && id.getPath().startsWith(path + "/"))
-              output.accept(id, () -> new ByteArrayInputStream(bytes));
-          });
+      entries.forEach((id, bytes) -> {
+        if (id.getNamespace().equals(namespace) && id.getPath().startsWith(path + "/"))
+          output.accept(id, () -> new ByteArrayInputStream(bytes));
+      });
     }
 
     @Override

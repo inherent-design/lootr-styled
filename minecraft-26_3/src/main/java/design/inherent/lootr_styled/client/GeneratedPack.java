@@ -57,11 +57,10 @@ public final class GeneratedPack implements PackResources {
 
   /** Native completion includes all reload listeners, not just this pack's preparation. */
   public void observeReload(java.util.concurrent.CompletableFuture<?> completion) {
-    completion.whenComplete(
-        (unused, error) -> {
-          reloadFailed = error != null;
-          reloadComplete = true;
-        });
+    completion.whenComplete((unused, error) -> {
+      reloadFailed = error != null;
+      reloadComplete = true;
+    });
   }
 
   boolean reloadComplete() {
@@ -127,17 +126,16 @@ public final class GeneratedPack implements PackResources {
     if (type != PackType.CLIENT_RESOURCES) return;
     generation
         .snapshot()
-        .ifPresent(
-            snapshot -> {
-              if (!generation.isCurrent(snapshot)) return;
-              for (var id : snapshot.resources().ids()) {
-                if (id.namespace().equals(namespace) && id.path().startsWith(directory + "/")) {
-                  var nativeId = Identifier.parse(id.toString());
-                  var supplier = getResource(type, nativeId);
-                  if (supplier != null) output.accept(nativeId, supplier);
-                }
-              }
-            });
+        .ifPresent(snapshot -> {
+          if (!generation.isCurrent(snapshot)) return;
+          for (var id : snapshot.resources().ids()) {
+            if (id.namespace().equals(namespace) && id.path().startsWith(directory + "/")) {
+              var nativeId = Identifier.parse(id.toString());
+              var supplier = getResource(type, nativeId);
+              if (supplier != null) output.accept(nativeId, supplier);
+            }
+          }
+        });
   }
 
   @Override
@@ -146,11 +144,10 @@ public final class GeneratedPack implements PackResources {
     return generation
         .snapshot()
         .filter(generation::isCurrent)
-        .map(
-            snapshot ->
-                snapshot.resources().ids().stream()
-                    .map(ResourceId::namespace)
-                    .collect(java.util.stream.Collectors.toUnmodifiableSet()))
+        .map(snapshot ->
+            snapshot.resources().ids().stream()
+                .map(ResourceId::namespace)
+                .collect(java.util.stream.Collectors.toUnmodifiableSet()))
         .orElse(Set.of());
   }
 

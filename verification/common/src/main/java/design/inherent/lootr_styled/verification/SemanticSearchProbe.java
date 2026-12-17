@@ -359,11 +359,9 @@ final class SemanticSearchProbe {
     return ProfileSearchAudit.events("backendReturn", filter).stream()
         .filter(
             row -> row.get("nanos").getAsLong() >= after && row.get("offset").getAsInt() == offset)
-        .peek(
-            row ->
-                require(
-                    row.get("availability").getAsString().equals("READY"),
-                    "Search source not READY"))
+        .peek(row ->
+            require(
+                row.get("availability").getAsString().equals("READY"), "Search source not READY"))
         .findFirst()
         .orElse(null);
   }

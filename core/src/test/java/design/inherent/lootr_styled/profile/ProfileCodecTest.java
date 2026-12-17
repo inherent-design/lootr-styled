@@ -30,10 +30,10 @@ class ProfileCodecTest {
     var profile =
         decode(
             """
-        {"format":1,"title":"箱子",
-         "models":{"lootr:models/block/barrel_unopened.json":"example:models/barrel.json"},
-         "artwork":{"lootr:textures/chest.png":"example:textures/chest.png"}}
-        """);
+            {"format":1,"title":"箱子",
+             "models":{"lootr:models/block/barrel_unopened.json":"example:models/barrel.json"},
+             "artwork":{"lootr:textures/chest.png":"example:textures/chest.png"}}
+            """);
     assertEquals("箱子", profile.title());
     assertEquals(
         ResourceId.parse("example:models/barrel.json"),
@@ -64,9 +64,9 @@ class ProfileCodecTest {
         () ->
             decode(
                 """
-        {"format":1,"models":{"lootr:models/a.json":"a:models/a.json",
-                               "lootr:models/a.json":"b:models/b.json"}}
-        """));
+                {"format":1,"models":{"lootr:models/a.json":"a:models/a.json",
+                                       "lootr:models/a.json":"b:models/b.json"}}
+                """));
   }
 
   @Test

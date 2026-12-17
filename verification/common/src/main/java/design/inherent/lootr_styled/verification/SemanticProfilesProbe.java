@@ -655,9 +655,8 @@ final class SemanticProfilesProbe {
         values.stream().mapToInt(AbstractWidget::getX).max().orElse(0)
                 - values.stream().mapToInt(AbstractWidget::getX).min().orElse(0)
             > 32;
-    result.sort(
-        (a, b) ->
-            columns ? Integer.compare(a.getX(), b.getX()) : Integer.compare(a.getY(), b.getY()));
+    result.sort((a, b) ->
+        columns ? Integer.compare(a.getX(), b.getX()) : Integer.compare(a.getY(), b.getY()));
     return List.copyOf(result);
   }
 
@@ -781,15 +780,14 @@ final class SemanticProfilesProbe {
         UiProbe.children(root).stream()
             .filter(AbstractWidget.class::isInstance)
             .map(AbstractWidget.class::cast)
-            .filter(
-                value ->
-                    value
-                        .getMessage()
-                        .getString()
-                        .equals(
-                            stage < 8 || stage == 17 || stage >= 23
-                                ? "Appearance preview"
-                                : "Profile preview"))
+            .filter(value ->
+                value
+                    .getMessage()
+                    .getString()
+                    .equals(
+                        stage < 8 || stage == 17 || stage >= 23
+                            ? "Appearance preview"
+                            : "Profile preview"))
             .findFirst();
     if (viewport.isEmpty()) return false;
     var widget = viewport.orElseThrow();
@@ -893,14 +891,12 @@ final class SemanticProfilesProbe {
     pending =
         attempt
             .completion()
-            .thenApply(
-                result -> {
-                  if (!result.id().equals(attempt.id())
-                      || result.outcome() != NavigationAttempt.Outcome.REVEALED)
-                    throw new IllegalStateException(
-                        "Semantic navigation did not reveal: " + result);
-                  return result;
-                })
+            .thenApply(result -> {
+              if (!result.id().equals(attempt.id())
+                  || result.outcome() != NavigationAttempt.Outcome.REVEALED)
+                throw new IllegalStateException("Semantic navigation did not reveal: " + result);
+              return result;
+            })
             .toCompletableFuture();
   }
 

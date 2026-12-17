@@ -112,14 +112,13 @@ class InstalledPotTextureTest {
     return new ResourceAccess() {
       public Optional<Source> find(ResourceId id) {
         return Optional.ofNullable(bytes.get(id))
-            .map(
-                b ->
-                    new Source(
-                        id.namespace().equals("lootr") && !id.equals(explicit)
-                            ? Origin.LOOTR
-                            : Origin.OTHER,
-                        "Installed Redecorated Pot/native archive",
-                        () -> new ByteArrayInputStream(b)));
+            .map(b ->
+                new Source(
+                    id.namespace().equals("lootr") && !id.equals(explicit)
+                        ? Origin.LOOTR
+                        : Origin.OTHER,
+                    "Installed Redecorated Pot/native archive",
+                    () -> new ByteArrayInputStream(b)));
       }
 
       public Map<ResourceId, Source> list(String prefix) {

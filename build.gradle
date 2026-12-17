@@ -13,7 +13,7 @@ repositories { mavenCentral() }
 spotless {
     java {
         target 'platform/**/src/**/*.java', 'minecraft-*/src/**/*.java', 'verification/**/src/**/*.java'
-        googleJavaFormat(libs.versions.google.java.format.get())
+        googleJavaFormat(libs.versions.google.java.format.get()).cleanup(false)
         removeUnusedImports()
         trimTrailingWhitespace()
         endWithNewline()
@@ -54,7 +54,7 @@ subprojects {
         spotless {
             java {
                 target 'src/**/*.java'
-                googleJavaFormat(rootProject.libs.versions.google.java.format.get())
+                googleJavaFormat(rootProject.libs.versions.google.java.format.get()).cleanup(false)
                 removeUnusedImports()
                 trimTrailingWhitespace()
                 endWithNewline()

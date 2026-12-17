@@ -642,16 +642,15 @@ final class ProductionInputProbe {
     editor
         .form()
         .fieldControl(MODELS)
-        .ifPresent(
-            control -> {
-              value.addProperty("modelControl", control.getClass().getSimpleName());
-              value.addProperty("modelFocus", UiProbe.focusedPath(root, control));
-              if (control instanceof EditBox input) {
-                value.addProperty("text", input.getValue());
-                value.addProperty("caret", input.getCursorPosition());
-                value.addProperty("selection", input.getHighlighted());
-              }
-            });
+        .ifPresent(control -> {
+          value.addProperty("modelControl", control.getClass().getSimpleName());
+          value.addProperty("modelFocus", UiProbe.focusedPath(root, control));
+          if (control instanceof EditBox input) {
+            value.addProperty("text", input.getValue());
+            value.addProperty("caret", input.getCursorPosition());
+            value.addProperty("selection", input.getHighlighted());
+          }
+        });
     return value;
   }
 }

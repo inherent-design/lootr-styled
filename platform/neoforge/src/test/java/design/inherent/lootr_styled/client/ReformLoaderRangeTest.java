@@ -10,7 +10,9 @@ final class ReformLoaderRangeTest {
   void actualLoaderEnvelopeAndEarlyQualifierGuardAgree() throws Exception {
     try (var input = ReformRuntime.class.getResourceAsStream(ReformRuntime.RESOURCE)) {
       var policy = ReformRuntime.read(input);
-      assertEquals("0.8.0", policy.baseline());
+      assertEquals(
+          java.util.Objects.requireNonNull(System.getProperty("styled.reformBaseline")),
+          policy.baseline());
       assertEquals("0.8.0", policy.minimum());
       assertEquals(java.util.Set.of(), policy.development());
       String metadata;

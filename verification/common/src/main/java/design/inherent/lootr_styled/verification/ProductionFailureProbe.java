@@ -199,12 +199,11 @@ final class ProductionFailureProbe {
           var graphic =
               ((GraphicPreparation.Ready) recovery.view().preparation().orElseThrow()).graphic();
           release = graphic.releaseCompletion().toCompletableFuture();
-          GraphicDrawAudit.afterNextRenderedGraphic(
-              value -> {
-                if (value.state().outstandingUses() < 1 || !value.state().equals(graphic.state()))
-                  throw new IllegalStateException("Recovery draw did not match its prepared lease");
-                drawn = true;
-              });
+          GraphicDrawAudit.afterNextRenderedGraphic(value -> {
+            if (value.state().outstandingUses() < 1 || !value.state().equals(graphic.state()))
+              throw new IllegalStateException("Recovery draw did not match its prepared lease");
+            drawn = true;
+          });
         }
         if (!drawn) return null;
         navigation =
@@ -212,13 +211,11 @@ final class ProductionFailureProbe {
                 .navigation()
                 .open(new ClientDestination.Home())
                 .completion()
-                .thenAccept(
-                    value -> {
-                      if (value.outcome()
-                          != design.inherent.reform.minecraft.client.NavigationAttempt.Outcome
-                              .REVEALED)
-                        throw new IllegalStateException("Recovery Home was not revealed");
-                    })
+                .thenAccept(value -> {
+                  if (value.outcome()
+                      != design.inherent.reform.minecraft.client.NavigationAttempt.Outcome.REVEALED)
+                    throw new IllegalStateException("Recovery Home was not revealed");
+                })
                 .toCompletableFuture();
         next(Phase.HIDDEN);
       }

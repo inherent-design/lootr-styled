@@ -77,19 +77,18 @@ final class ChestReferenceOracle {
 
   static List<String> vertices(GraphicMesh mesh) {
     return mesh.vertices().stream()
-        .map(
-            vertex ->
-                String.format(
-                    Locale.ROOT,
-                    "%.6f/%.6f/%.6f/%.6f/%.6f/%.6f/%.6f/%.6f",
-                    clean(vertex.x()),
-                    clean(vertex.y()),
-                    clean(vertex.z()),
-                    clean(vertex.u()),
-                    clean(vertex.v()),
-                    clean(vertex.nx()),
-                    clean(vertex.ny()),
-                    clean(vertex.nz())))
+        .map(vertex ->
+            String.format(
+                Locale.ROOT,
+                "%.6f/%.6f/%.6f/%.6f/%.6f/%.6f/%.6f/%.6f",
+                clean(vertex.x()),
+                clean(vertex.y()),
+                clean(vertex.z()),
+                clean(vertex.u()),
+                clean(vertex.v()),
+                clean(vertex.nx()),
+                clean(vertex.ny()),
+                clean(vertex.nz())))
         .sorted()
         .toList();
   }

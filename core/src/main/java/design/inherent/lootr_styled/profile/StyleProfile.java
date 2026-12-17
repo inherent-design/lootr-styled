@@ -43,9 +43,8 @@ public record StyleProfile(
   private static Map<ResourceId, ResourceId> immutable(Map<ResourceId, ResourceId> value) {
     Objects.requireNonNull(value, "resources");
     var sorted = new TreeMap<ResourceId, ResourceId>(Comparator.comparing(ResourceId::toString));
-    value.forEach(
-        (target, source) ->
-            sorted.put(Objects.requireNonNull(target), Objects.requireNonNull(source)));
+    value.forEach((target, source) ->
+        sorted.put(Objects.requireNonNull(target), Objects.requireNonNull(source)));
     return Collections.unmodifiableMap(sorted);
   }
 }

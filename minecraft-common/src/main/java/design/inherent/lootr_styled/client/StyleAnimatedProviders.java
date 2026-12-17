@@ -86,22 +86,19 @@ final class StyleAnimatedProviders {
       if (request.subject().container() == StyleGraphicSubject.Container.BARREL)
         return original.prepare(request, work);
       var input =
-          work.onClient(
-              () ->
-                  NativeUi.activePack()
-                      .filter(pack -> pack.id().equals(request.stamp().resources().snapshot()))
-                      .flatMap(GeneratedPack::preparation)
-                      .flatMap(ClientRuntime.Preparation::appliedPreview)
-                      .orElseThrow(
-                          () ->
-                              new PolicyRefusal(
-                                  "lootr_styled.preview.current_unavailable",
-                                  "Current appearance preview is unavailable. Inspect resource details; the applied appearance is unchanged."))
-                      .chest(
-                          request.subject().container()
-                              == StyleGraphicSubject.Container.TRAPPED_CHEST,
-                          request.subject().looted(),
-                          request.subject().lid()));
+          work.onClient(() ->
+              NativeUi.activePack()
+                  .filter(pack -> pack.id().equals(request.stamp().resources().snapshot()))
+                  .flatMap(GeneratedPack::preparation)
+                  .flatMap(ClientRuntime.Preparation::appliedPreview)
+                  .orElseThrow(() ->
+                      new PolicyRefusal(
+                          "lootr_styled.preview.current_unavailable",
+                          "Current appearance preview is unavailable. Inspect resource details; the applied appearance is unchanged."))
+                  .chest(
+                      request.subject().container() == StyleGraphicSubject.Container.TRAPPED_CHEST,
+                      request.subject().looted(),
+                      request.subject().lid()));
       return StyleAnimatedProviders.prepare(playback, "current", request.stamp(), work, input);
     }
   }
@@ -119,53 +116,45 @@ final class StyleAnimatedProviders {
     var owned = new AtomicReference<StyleChangingChest>();
     return captured
         .thenCompose(input -> work.onClient(() -> new Input(input, playback.activation())))
-        .thenCompose(
-            input ->
-                work.onWorker(
-                    () -> {
-                      var motion =
-                          StyleChangingChest.prepare(
-                              input.input(), stamp, work.ledger(), work::checkpoint);
-                      owned.set(motion.owner());
-                      var data = motion.data();
-                      var facts = new ArrayList<>(data.facts());
-                      facts.add(
-                          new GraphicSceneData.Fact(
-                              StyleSceneComparison.IDENTITY,
-                              "Complete captured motion inputs",
-                              identity(input.input(), work)));
-                      input
-                          .input()
-                          .selections()
-                          .ifPresent(
-                              selection -> StyleGraphicProvider.selectionFacts(facts, selection));
-                      StyleGraphicProvider.resourceFacts(facts, input.input().diagnostics());
-                      var result =
-                          new GraphicMotionData(
-                              data.stamp(),
-                              data.initialMesh(),
-                              data.materials(),
-                              data.textures(),
-                              data.capacity(),
-                              data.camera(),
-                              facts);
-                      result.requireBudget(work.ledger().limits());
-                      return new Prepared(
-                          new StyleChangingChest.Prepared(motion.owner(), result),
-                          input.activation());
-                    }))
-        .thenCompose(
-            prepared ->
-                work.onClient(
-                    () -> {
-                      playback.install(branch, prepared.motion().owner(), prepared.activation());
-                      return (GraphicScenePreparation)
-                          new GraphicScenePreparation.ChangingReady(prepared.motion().data());
-                    }))
-        .whenComplete(
-            (result, failure) -> {
-              if (failure != null && owned.get() != null) owned.get().close();
-            });
+        .thenCompose(input ->
+            work.onWorker(() -> {
+              var motion =
+                  StyleChangingChest.prepare(input.input(), stamp, work.ledger(), work::checkpoint);
+              owned.set(motion.owner());
+              var data = motion.data();
+              var facts = new ArrayList<>(data.facts());
+              facts.add(
+                  new GraphicSceneData.Fact(
+                      StyleSceneComparison.IDENTITY,
+                      "Complete captured motion inputs",
+                      identity(input.input(), work)));
+              input
+                  .input()
+                  .selections()
+                  .ifPresent(selection -> StyleGraphicProvider.selectionFacts(facts, selection));
+              StyleGraphicProvider.resourceFacts(facts, input.input().diagnostics());
+              var result =
+                  new GraphicMotionData(
+                      data.stamp(),
+                      data.initialMesh(),
+                      data.materials(),
+                      data.textures(),
+                      data.capacity(),
+                      data.camera(),
+                      facts);
+              result.requireBudget(work.ledger().limits());
+              return new Prepared(
+                  new StyleChangingChest.Prepared(motion.owner(), result), input.activation());
+            }))
+        .thenCompose(prepared ->
+            work.onClient(() -> {
+              playback.install(branch, prepared.motion().owner(), prepared.activation());
+              return (GraphicScenePreparation)
+                  new GraphicScenePreparation.ChangingReady(prepared.motion().data());
+            }))
+        .whenComplete((result, failure) -> {
+          if (failure != null && owned.get() != null) owned.get().close();
+        });
   }
 
   /** Full captured dependency bytes, not a first-pose image or profile-name comparison. */

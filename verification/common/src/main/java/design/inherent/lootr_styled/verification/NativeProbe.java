@@ -159,11 +159,10 @@ public final class NativeProbe {
         snapshots.add(NativeBindings.capture(mc, mode));
         stage = 1;
         mc.reloadResourcePacks()
-            .whenComplete(
-                (unused, error) -> {
-                  if (error != null) finish(mc, error);
-                  else reloaded = true;
-                });
+            .whenComplete((unused, error) -> {
+              if (error != null) finish(mc, error);
+              else reloaded = true;
+            });
       } else if (stage == 1 && reloaded) {
         snapshots.add(NativeBindings.capture(mc, mode));
         REPORT.add("snapshots", snapshots);
@@ -480,11 +479,10 @@ public final class NativeProbe {
           reloaded = false;
           stage = 3;
           mc.reloadResourcePacks()
-              .whenComplete(
-                  (unused, error) -> {
-                    if (error != null) finish(mc, error);
-                    else reloaded = true;
-                  });
+              .whenComplete((unused, error) -> {
+                if (error != null) finish(mc, error);
+                else reloaded = true;
+              });
         }
       } else if (stage == 3 && reloaded) {
         REPORT.add("secondReloadInWorld", NativeBindings.capture(mc, mode));

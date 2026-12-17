@@ -359,10 +359,8 @@ final class NativeBindings {
           var part = parts.getFirst();
           var target =
               ContainerTargets.MODERN.barrels().stream()
-                  .filter(
-                      t ->
-                          t.open() == open
-                              && t.material().equals(looted ? "opened_barrel" : "barrel"))
+                  .filter(t ->
+                      t.open() == open && t.material().equals(looted ? "opened_barrel" : "barrel"))
                   .findFirst()
                   .orElseThrow();
           var source =

@@ -42,11 +42,10 @@ public final class ReloadGate {
     try {
       reload
           .get()
-          .whenComplete(
-              (unused, error) -> {
-                if (error == null) target.complete(null);
-                else target.completeExceptionally(error);
-              });
+          .whenComplete((unused, error) -> {
+            if (error == null) target.complete(null);
+            else target.completeExceptionally(error);
+          });
     } catch (RuntimeException | Error error) {
       target.completeExceptionally(error);
     }

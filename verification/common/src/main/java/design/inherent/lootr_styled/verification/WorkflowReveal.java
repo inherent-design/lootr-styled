@@ -33,16 +33,14 @@ final class WorkflowReveal {
     var attempt = workflow.navigation().open(target);
     return attempt
         .completion()
-        .thenApply(
-            result -> {
-              if (!result.id().equals(attempt.id())
-                  || !result.target().equals(target)
-                  || result.outcome() != NavigationAttempt.Outcome.REVEALED)
-                throw new IllegalStateException(
-                    "The native destination was not revealed: " + result,
-                    result.cause().orElse(null));
-              return workflow.editor(definition);
-            })
+        .thenApply(result -> {
+          if (!result.id().equals(attempt.id())
+              || !result.target().equals(target)
+              || result.outcome() != NavigationAttempt.Outcome.REVEALED)
+            throw new IllegalStateException(
+                "The native destination was not revealed: " + result, result.cause().orElse(null));
+          return workflow.editor(definition);
+        })
         .toCompletableFuture();
   }
 }

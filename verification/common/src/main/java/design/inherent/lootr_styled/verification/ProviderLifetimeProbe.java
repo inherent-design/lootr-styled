@@ -166,12 +166,11 @@ final class ProviderLifetimeProbe {
           throw new IllegalStateException(
               "Fresh-generation native draw failed", view.failure().orElseThrow());
         if (ticks == 8) {
-          GraphicDrawAudit.afterNextRendered(
-              () -> {
-                result.addProperty("pendingUsesAtDrawClose", lease.state().outstandingUses());
-                view.close();
-                closedAtDrawReturn = true;
-              });
+          GraphicDrawAudit.afterNextRendered(() -> {
+            result.addProperty("pendingUsesAtDrawClose", lease.state().outstandingUses());
+            view.close();
+            closedAtDrawReturn = true;
+          });
         }
         if (!closedAtDrawReturn || GraphicDrawAudit.state().rendered() <= drawsBefore) return null;
         SharedGraphicHostProbe.mount(workflow.screen(), widget, false);

@@ -51,12 +51,11 @@ class InstalledArtworkTest {
           new ResourceAccess() {
             public Optional<Source> find(ResourceId id) {
               return Optional.ofNullable(inputs.get(id))
-                  .map(
-                      bytes ->
-                          new Source(
-                              id.namespace().equals("lootr") ? Origin.LOOTR : Origin.OTHER,
-                              "Installed archive",
-                              () -> new ByteArrayInputStream(bytes)));
+                  .map(bytes ->
+                      new Source(
+                          id.namespace().equals("lootr") ? Origin.LOOTR : Origin.OTHER,
+                          "Installed archive",
+                          () -> new ByteArrayInputStream(bytes)));
             }
 
             public Map<ResourceId, Source> list(String prefix) {

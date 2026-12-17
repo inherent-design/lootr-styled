@@ -40,10 +40,9 @@ class ResourceAccessTest {
           }
         };
     var scoped =
-        access.guarded(
-            () -> {
-              if (!current.get()) throw new CancellationException("retired");
-            });
+        access.guarded(() -> {
+          if (!current.get()) throw new CancellationException("retired");
+        });
     var found = scoped.find(id).orElseThrow();
     var listed = scoped.list("models").get(id);
     assertEquals(ResourceAccess.Origin.LOOTR, found.origin());

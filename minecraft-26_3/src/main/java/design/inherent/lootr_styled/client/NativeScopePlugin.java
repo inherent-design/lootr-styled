@@ -51,17 +51,15 @@ public final class NativeScopePlugin implements IMixinConfigPlugin {
       ClassNode renderer, ClassNode state, ClassNode context, ClassNode modelSet) {
     boolean field =
         renderer.fields.stream()
-            .anyMatch(
-                f ->
-                    f.name.equals("singleModel")
-                        && f.desc.equals(NativeScopeCapabilities.MODEL)
-                        && (f.access & Opcodes.ACC_STATIC) == 0);
+            .anyMatch(f ->
+                f.name.equals("singleModel")
+                    && f.desc.equals(NativeScopeCapabilities.MODEL)
+                    && (f.access & Opcodes.ACC_STATIC) == 0);
     boolean constructor =
         renderer.methods.stream()
-            .anyMatch(
-                m ->
-                    m.name.equals("<init>")
-                        && m.desc.equals("(L" + NativeScopeCapabilities.CONTEXT + ";)V"));
+            .anyMatch(m ->
+                m.name.equals("<init>")
+                    && m.desc.equals("(L" + NativeScopeCapabilities.CONTEXT + ";)V"));
     var submit =
         renderer.methods.stream()
             .filter(m -> m.name.equals("submit") && m.desc.equals(NativeScopeCapabilities.SUBMIT))
@@ -77,15 +75,13 @@ public final class NativeScopePlugin implements IMixinConfigPlugin {
     }
     return reads == 3
         && state.fields.stream()
-            .anyMatch(
-                f ->
-                    f.name.equals("chestType")
-                        && f.desc.equals("Lnoobanidus/mods/lootr/common/api/LootrChestType;"))
+            .anyMatch(f ->
+                f.name.equals("chestType")
+                    && f.desc.equals("Lnoobanidus/mods/lootr/common/api/LootrChestType;"))
         && context.methods.stream()
-            .anyMatch(
-                m ->
-                    m.name.equals("entityModelSet")
-                        && m.desc.equals("()L" + NativeScopeCapabilities.SET + ";"))
+            .anyMatch(m ->
+                m.name.equals("entityModelSet")
+                    && m.desc.equals("()L" + NativeScopeCapabilities.SET + ";"))
         && modelSet.fields.stream()
             .anyMatch(f -> f.name.equals("roots") && f.desc.equals("Ljava/util/Map;"));
   }

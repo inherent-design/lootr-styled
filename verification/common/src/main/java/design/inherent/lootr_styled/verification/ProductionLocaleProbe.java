@@ -365,19 +365,18 @@ final class ProductionLocaleProbe {
     editor
         .form()
         .fieldControl(MODELS)
-        .ifPresent(
-            control -> {
-              value.addProperty("modelFocus", UiProbe.focusedPath(root, control));
-              if (control instanceof EditBox box) {
-                value.addProperty("inputX", box.getX());
-                value.addProperty("inputY", box.getY());
-                value.addProperty("inputWidth", box.getWidth());
-                value.addProperty("inputHeight", box.getHeight());
-                value.addProperty("text", box.getValue());
-                value.addProperty("caret", box.getCursorPosition());
-                value.addProperty("selection", box.getHighlighted());
-              }
-            });
+        .ifPresent(control -> {
+          value.addProperty("modelFocus", UiProbe.focusedPath(root, control));
+          if (control instanceof EditBox box) {
+            value.addProperty("inputX", box.getX());
+            value.addProperty("inputY", box.getY());
+            value.addProperty("inputWidth", box.getWidth());
+            value.addProperty("inputHeight", box.getHeight());
+            value.addProperty("text", box.getValue());
+            value.addProperty("caret", box.getCursorPosition());
+            value.addProperty("selection", box.getHighlighted());
+          }
+        });
     return value;
   }
 

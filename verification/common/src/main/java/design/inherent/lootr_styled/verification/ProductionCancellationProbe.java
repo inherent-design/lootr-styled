@@ -158,14 +158,13 @@ final class ProductionCancellationProbe {
         pending =
             attempt
                 .completion()
-                .thenAccept(
-                    value -> {
-                      if (!value.id().equals(attempt.id())
-                          || !value.target().equals(destination)
-                          || value.outcome() != NavigationAttempt.Outcome.REVEALED)
-                        throw new IllegalStateException(
-                            "Pending result was not actually revealed: " + value);
-                    })
+                .thenAccept(value -> {
+                  if (!value.id().equals(attempt.id())
+                      || !value.target().equals(destination)
+                      || value.outcome() != NavigationAttempt.Outcome.REVEALED)
+                    throw new IllegalStateException(
+                        "Pending result was not actually revealed: " + value);
+                })
                 .toCompletableFuture();
         next(Phase.REVEALED);
       }

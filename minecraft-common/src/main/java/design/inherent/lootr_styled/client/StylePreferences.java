@@ -63,22 +63,20 @@ public final class StylePreferences {
           public <S> com.mojang.brigadier.builder.LiteralArgumentBuilder<S> bind(
               ClientRegistration.CommandSource<S> source) {
             return com.mojang.brigadier.builder.LiteralArgumentBuilder.<S>literal("lootrstyled")
-                .executes(
-                    command -> {
-                      source.requireLocalInvocation(command.getSource());
-                      if (!source.current(command.getSource())) return 0;
-                      NativeUi.open(screen(NativeUi.current()));
-                      return 1;
-                    })
+                .executes(command -> {
+                  source.requireLocalInvocation(command.getSource());
+                  if (!source.current(command.getSource())) return 0;
+                  NativeUi.open(screen(NativeUi.current()));
+                  return 1;
+                })
                 .then(
                     com.mojang.brigadier.builder.LiteralArgumentBuilder.<S>literal("inspect")
-                        .executes(
-                            command -> {
-                              source.requireLocalInvocation(command.getSource());
-                              if (!source.current(command.getSource())) return 0;
-                              openDeveloperInspection(NativeUi.current());
-                              return 1;
-                            }))
+                        .executes(command -> {
+                          source.requireLocalInvocation(command.getSource());
+                          if (!source.current(command.getSource())) return 0;
+                          openDeveloperInspection(NativeUi.current());
+                          return 1;
+                        }))
                 .then(
                     preferences.commandBranch(
                         "settings",
@@ -86,50 +84,44 @@ public final class StylePreferences {
                         design.inherent.reform.minecraft.client.ClientCommands::chat));
           }
         });
-    registration.onSetup(
-        () -> {
-          context =
-              new OwnerContext(
-                  Minecraft.getInstance()::execute,
-                  ClientRuntime.workers(),
-                  StylePreferences::requireClient,
-                  OwnerContext.Limits.STANDARD);
-          operations = new StyleOperations(context);
-          startup = operations.application().startup();
-          tick =
-              registration.onTick(
-                  () -> {
-                    startup.tick(
-                        operations.application().reloading()
-                            || operations.application().last().code()
-                                != StyleApplication.Code.NOT_RELOADED);
-                    refreshProfiles();
-                    workflows.removeIf(
-                        workflow -> {
-                          if (workflow.isOpen()) return false;
-                          workflow.close();
-                          return true;
-                        });
-                  });
-          preferences
-              .initialization()
-              .whenComplete(
-                  (state, failed) ->
-                      Minecraft.getInstance()
-                          .execute(
-                              () -> {
-                                if (context != null
-                                    && context.isOpen()
-                                    && failed == null
-                                    && state.lifecycle() == ClientFileSettings.Lifecycle.READY)
-                                  startup.ready(
-                                      state
-                                          .initializationReceipt()
-                                          .flatMap(
-                                              design.inherent.reform.owner.FileOwner.Receipt
-                                                  ::savedRevision));
-                              }));
-        });
+    registration.onSetup(() -> {
+      context =
+          new OwnerContext(
+              Minecraft.getInstance()::execute,
+              ClientRuntime.workers(),
+              StylePreferences::requireClient,
+              OwnerContext.Limits.STANDARD);
+      operations = new StyleOperations(context);
+      startup = operations.application().startup();
+      tick =
+          registration.onTick(() -> {
+            startup.tick(
+                operations.application().reloading()
+                    || operations.application().last().code()
+                        != StyleApplication.Code.NOT_RELOADED);
+            refreshProfiles();
+            workflows.removeIf(workflow -> {
+              if (workflow.isOpen()) return false;
+              workflow.close();
+              return true;
+            });
+          });
+      preferences
+          .initialization()
+          .whenComplete((state, failed) ->
+              Minecraft.getInstance()
+                  .execute(() -> {
+                    if (context != null
+                        && context.isOpen()
+                        && failed == null
+                        && state.lifecycle() == ClientFileSettings.Lifecycle.READY)
+                      startup.ready(
+                          state
+                              .initializationReceipt()
+                              .flatMap(
+                                  design.inherent.reform.owner.FileOwner.Receipt::savedRevision));
+                  }));
+    });
   }
 
   public static ClientFileSettings<ClientSettings> settings() {
@@ -147,12 +139,11 @@ public final class StylePreferences {
     requireClient();
     if (operations == null)
       throw new IllegalStateException("Client settings are still initializing");
-    workflows.removeIf(
-        workflow -> {
-          if (workflow.isOpen()) return false;
-          workflow.close();
-          return true;
-        });
+    workflows.removeIf(workflow -> {
+      if (workflow.isOpen()) return false;
+      workflow.close();
+      return true;
+    });
     if (workflows.size() >= 16)
       throw new IllegalStateException("Close another Lootr: Styled editor before opening one");
     var workflow = new StyleWorkflow(parent, form(), operations, context);
@@ -240,39 +231,36 @@ public final class StylePreferences {
         .withSection(
             new design.inherent.reform.presentation.FormTarget.Section("group:selection"),
             StyleProfileViews::appearance)
-        .withInformation(
-            definition ->
-                Optional.of(
-                    FormInformation.of(
+        .withInformation(definition ->
+            Optional.of(
+                FormInformation.of(
+                        definition,
+                        info ->
+                            new FormInformation.Subject(
+                                    Component.literal(help(info.path())),
+                                    List.of(
+                                        new FormInformation.Fact(
+                                            Component.literal("Last reload"),
+                                            Component.literal(
+                                                operations.application().last().message()))),
+                                    List.of(),
+                                    Optional.of("settings.json"))
+                                .withTechnicalDetails(FormInformation.TechnicalDetails.DISCLOSURE))
+                    .withEntryFacts(
+                        FormEntryFacts.of(
                             definition,
-                            info ->
-                                new FormInformation.Subject(
-                                        Component.literal(help(info.path())),
-                                        List.of(
-                                            new FormInformation.Fact(
-                                                Component.literal("Last reload"),
-                                                Component.literal(
-                                                    operations.application().last().message()))),
-                                        List.of(),
-                                        Optional.of("settings.json"))
-                                    .withTechnicalDetails(
-                                        FormInformation.TechnicalDetails.DISCLOSURE))
-                        .withEntryFacts(
-                            FormEntryFacts.of(
-                                definition,
-                                StyleEntryFacts.PATHS,
-                                (path, view) ->
-                                    StyleEntryFacts.describe(
-                                        path,
-                                        view,
-                                        operations.application().last(),
-                                        operations.application().reloading(),
-                                        ClientRuntime.settingsStore().observedSavedRevision(),
-                                        NativeUi.activePack()
-                                            .flatMap(GeneratedPack::preparation)
-                                            .filter(ClientRuntime.Preparation::qualified)
-                                            .flatMap(
-                                                ClientRuntime.Preparation::settingsRevision))))));
+                            StyleEntryFacts.PATHS,
+                            (path, view) ->
+                                StyleEntryFacts.describe(
+                                    path,
+                                    view,
+                                    operations.application().last(),
+                                    operations.application().reloading(),
+                                    ClientRuntime.settingsStore().observedSavedRevision(),
+                                    NativeUi.activePack()
+                                        .flatMap(GeneratedPack::preparation)
+                                        .filter(ClientRuntime.Preparation::qualified)
+                                        .flatMap(ClientRuntime.Preparation::settingsRevision))))));
   }
 
   /** Borrow the same generation-bound catalogue used by the two settings fields. */
@@ -392,11 +380,10 @@ public final class StylePreferences {
     facts.put("Source", choice.source());
     choice
         .declarations()
-        .ifPresent(
-            counts -> {
-              facts.put("Declared model entries", Integer.toString(counts.models()));
-              facts.put("Declared artwork entries", Integer.toString(counts.artwork()));
-            });
+        .ifPresent(counts -> {
+          facts.put("Declared model entries", Integer.toString(counts.models()));
+          facts.put("Declared artwork entries", Integer.toString(counts.artwork()));
+        });
     return new ReferenceIndex.Entry<>(
         choice.id().toString(),
         choice.id().toString(),

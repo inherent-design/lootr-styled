@@ -62,11 +62,10 @@ final class PreviewCleanupFailureProbe {
     host = workflow.graphics(limits, 1);
     pending =
         WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION)
-            .thenAccept(
-                opened -> {
-                  editor = opened;
-                  view = host.open(opened, provider);
-                });
+            .thenAccept(opened -> {
+              editor = opened;
+              view = host.open(opened, provider);
+            });
   }
 
   JsonObject tick(Minecraft mc) throws Exception {
@@ -137,15 +136,14 @@ final class PreviewCleanupFailureProbe {
       if (!workflow.screen().children().contains(widget))
         SharedGraphicHostProbe.mount(workflow.screen(), widget, true);
       if (ticks < 8 || closeSubmitted) return null;
-      GraphicDrawAudit.afterNextRendered(
-          () -> {
-            result.addProperty("pendingUsesAtClose", lease.state().outstandingUses());
-            if (lease.state().outstandingUses() < 1)
-              throw new IllegalStateException("No submitted use for asynchronous cleanup");
-            if (mode == Mode.REPLACED) attempt = view.request(subject);
-            else view.close();
-            closeSubmitted = true;
-          });
+      GraphicDrawAudit.afterNextRendered(() -> {
+        result.addProperty("pendingUsesAtClose", lease.state().outstandingUses());
+        if (lease.state().outstandingUses() < 1)
+          throw new IllegalStateException("No submitted use for asynchronous cleanup");
+        if (mode == Mode.REPLACED) attempt = view.request(subject);
+        else view.close();
+        closeSubmitted = true;
+      });
       stage = 3;
       return null;
     }

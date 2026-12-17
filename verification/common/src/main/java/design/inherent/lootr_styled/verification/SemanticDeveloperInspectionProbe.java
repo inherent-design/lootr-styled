@@ -344,15 +344,14 @@ final class SemanticDeveloperInspectionProbe {
       result.addProperty("currentNativeParentNarration", NativeBindings.narration(panel));
       panel
           .lastAction()
-          .ifPresent(
-              action -> {
-                result.addProperty("lastActionType", action.getClass().getSimpleName());
-                if (action instanceof UiActionResult.Refused refused) {
-                  var codes = new JsonArray();
-                  refused.report().issues().forEach(issue -> codes.add(issue.code()));
-                  result.add("lastActionRefusalCodes", codes);
-                }
-              });
+          .ifPresent(action -> {
+            result.addProperty("lastActionType", action.getClass().getSimpleName());
+            if (action instanceof UiActionResult.Refused refused) {
+              var codes = new JsonArray();
+              refused.report().issues().forEach(issue -> codes.add(issue.code()));
+              result.add("lastActionRefusalCodes", codes);
+            }
+          });
     }
     if (workflow.isOpen())
       result.addProperty(

@@ -116,14 +116,11 @@ final class SemanticViewportProbe {
           UiProbe.children(root).stream()
               .filter(AbstractWidget.class::isInstance)
               .map(AbstractWidget.class::cast)
-              .filter(
-                  w ->
-                      w.getMessage()
-                          .getString()
-                          .equals(
-                              location.equals("appearance")
-                                  ? "Appearance preview"
-                                  : "Profile preview"))
+              .filter(w ->
+                  w.getMessage()
+                      .getString()
+                      .equals(
+                          location.equals("appearance") ? "Appearance preview" : "Profile preview"))
               .findFirst()
               .orElseThrow();
       var sample = GraphicDrawAudit.lastRendered();

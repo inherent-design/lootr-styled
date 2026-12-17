@@ -78,11 +78,9 @@ record StyleSceneClip(List<Pane> panes) {
     if (!Double.isFinite(minX)) return panes;
     var shared = new GraphicMesh.Bounds(minX, minY, minZ, maxX, maxY, maxZ);
     return panes.stream()
-        .map(
-            pane ->
-                new Pane(
-                    pane.title(),
-                    pane.frames().stream().map(frame -> framed(frame, shared)).toList()))
+        .map(pane ->
+            new Pane(
+                pane.title(), pane.frames().stream().map(frame -> framed(frame, shared)).toList()))
         .toList();
   }
 

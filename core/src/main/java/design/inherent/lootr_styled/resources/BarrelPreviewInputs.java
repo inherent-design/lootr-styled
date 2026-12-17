@@ -110,10 +110,9 @@ public final class BarrelPreviewInputs {
     var sources = lower.guarded(checkpoint);
     var barrel =
         targets.barrels().stream()
-            .filter(
-                entry ->
-                    entry.open() == subject.open()
-                        && entry.material().equals(subject.looted() ? "opened_barrel" : "barrel"))
+            .filter(entry ->
+                entry.open() == subject.open()
+                    && entry.material().equals(subject.looted() ? "opened_barrel" : "barrel"))
             .findFirst()
             .orElseThrow();
     var inputs =
@@ -142,12 +141,11 @@ public final class BarrelPreviewInputs {
         var metadata = new ResourceId(image.namespace(), image.path() + ".mcmeta");
         inputs
             .find(metadata)
-            .ifPresent(
-                source -> {
-                  byte[] data = source.bytes();
-                  TextureImages.validateMetadata(data, size);
-                  captured.put(metadata, data);
-                });
+            .ifPresent(source -> {
+              byte[] data = source.bytes();
+              TextureImages.validateMetadata(data, size);
+              captured.put(metadata, data);
+            });
       }
     }
     checkpoint.run();

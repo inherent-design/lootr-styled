@@ -51,80 +51,73 @@ final class StyleComparisonProvider
               return pack.flatMap(GeneratedPack::preparation)
                   .flatMap(ClientRuntime.Preparation::appliedPreview);
             })
-        .thenCompose(
-            applied -> {
-              if (applied.isEmpty())
-                return java.util.concurrent.CompletableFuture.completedFuture(
-                    new GraphicScenePreparation.Unavailable(
-                        new ValidationReport(
-                            List.of(
-                                Issue.error(
-                                    "lootr_styled.preview.current_unavailable",
-                                    FieldPath.ROOT,
-                                    "Current appearance preview is unavailable. Inspect resource details; the applied appearance is unchanged.")),
-                            true)));
-              return selected
-                  .prepareCaptured(request, work, applied.orElseThrow())
-                  .thenCompose(
-                      result -> {
-                        if (!(result.preparation() instanceof GraphicScenePreparation.Ready ready))
-                          return java.util.concurrent.CompletableFuture.completedFuture(
-                              result.preparation());
-                        return work.onWorker(
-                            () -> {
-                              var candidate = ready.graphic().scene();
-                              var current =
-                                  result.matchesAppliedInputs()
-                                      ? candidate
-                                      : prepareCurrent(
-                                          applied.orElseThrow(), request.subject(), work, limits);
-                              boolean same =
-                                  result.matchesAppliedInputs()
-                                      || StyleSceneComparison.equivalent(current, candidate);
-                              var panes = new ArrayList<StyleSceneClip.Pane>();
-                              panes.add(
-                                  new StyleSceneClip.Pane(
-                                      "A: Current appearance", List.of(current)));
-                              if (!same)
-                                panes.add(
-                                    new StyleSceneClip.Pane(
-                                        "B: Selected appearance", List.of(candidate)));
-                              var facts = new ArrayList<>(ready.graphic().facts());
-                              facts.add(
-                                  fact(
-                                      "current_scene_reused",
-                                      "Shared comparison input",
-                                      result.matchesAppliedInputs()
-                                          ? "Current and selected inputs match exactly; one scene is prepared"
-                                          : "Inputs differ; prepared appearances are compared"));
-                              facts.add(
-                                  fact(
-                                      "comparison",
-                                      "Comparison",
-                                      same
-                                          ? "Current and selected appearances match; B is hidden"
-                                          : "A is applied; B is the selected preview. Previewing does not save or apply."));
-                              facts.add(
-                                  fact(
-                                      "current_models",
-                                      "Current Models",
-                                      applied.orElseThrow().settings().models().toString()));
-                              facts.add(
-                                  fact(
-                                      "current_artwork",
-                                      "Current Artwork",
-                                      applied.orElseThrow().settings().artwork().toString()));
-                              work.checkpoint();
-                              return (GraphicScenePreparation)
-                                  new NativeGraphicContribution<>(
-                                      StyleNativePreview.INSTANCE,
-                                      new StyleSceneClip(panes).encode(),
-                                      request.stamp(),
-                                      GraphicCamera.STANDARD,
-                                      facts);
-                            });
-                      });
-            });
+        .thenCompose(applied -> {
+          if (applied.isEmpty())
+            return java.util.concurrent.CompletableFuture.completedFuture(
+                new GraphicScenePreparation.Unavailable(
+                    new ValidationReport(
+                        List.of(
+                            Issue.error(
+                                "lootr_styled.preview.current_unavailable",
+                                FieldPath.ROOT,
+                                "Current appearance preview is unavailable. Inspect resource details; the applied appearance is unchanged.")),
+                        true)));
+          return selected
+              .prepareCaptured(request, work, applied.orElseThrow())
+              .thenCompose(result -> {
+                if (!(result.preparation() instanceof GraphicScenePreparation.Ready ready))
+                  return java.util.concurrent.CompletableFuture.completedFuture(
+                      result.preparation());
+                return work.onWorker(() -> {
+                  var candidate = ready.graphic().scene();
+                  var current =
+                      result.matchesAppliedInputs()
+                          ? candidate
+                          : prepareCurrent(applied.orElseThrow(), request.subject(), work, limits);
+                  boolean same =
+                      result.matchesAppliedInputs()
+                          || StyleSceneComparison.equivalent(current, candidate);
+                  var panes = new ArrayList<StyleSceneClip.Pane>();
+                  panes.add(new StyleSceneClip.Pane("A: Current appearance", List.of(current)));
+                  if (!same)
+                    panes.add(
+                        new StyleSceneClip.Pane("B: Selected appearance", List.of(candidate)));
+                  var facts = new ArrayList<>(ready.graphic().facts());
+                  facts.add(
+                      fact(
+                          "current_scene_reused",
+                          "Shared comparison input",
+                          result.matchesAppliedInputs()
+                              ? "Current and selected inputs match exactly; one scene is prepared"
+                              : "Inputs differ; prepared appearances are compared"));
+                  facts.add(
+                      fact(
+                          "comparison",
+                          "Comparison",
+                          same
+                              ? "Current and selected appearances match; B is hidden"
+                              : "A is applied; B is the selected preview. Previewing does not save or apply."));
+                  facts.add(
+                      fact(
+                          "current_models",
+                          "Current Models",
+                          applied.orElseThrow().settings().models().toString()));
+                  facts.add(
+                      fact(
+                          "current_artwork",
+                          "Current Artwork",
+                          applied.orElseThrow().settings().artwork().toString()));
+                  work.checkpoint();
+                  return (GraphicScenePreparation)
+                      new NativeGraphicContribution<>(
+                          StyleNativePreview.INSTANCE,
+                          new StyleSceneClip(panes).encode(),
+                          request.stamp(),
+                          GraphicCamera.STANDARD,
+                          facts);
+                });
+              });
+        });
   }
 
   static GraphicScene prepareCurrent(

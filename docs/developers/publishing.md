@@ -66,7 +66,7 @@ For initial staging, select the existing tag with `mode=plan`, inspect all targe
 
 File delivery leaves project visibility, descriptions, logos, and other page settings unchanged. The workflow creates file/version records rather than publishing the project page. Authenticated file verification, moderation approval, and anonymous visibility are separate outcomes. If an accepted file is not anonymously visible, keep its original ID and reconcile it; do not re-upload it or change page visibility to make verification pass.
 
-Keep the `provider-publications` branch and per-target receipts. If an upload may have begun, use reconciliation and inspect the recorded ID before retrying; do not delete the receipt or remove rejected dependency metadata to force success. The [shared provider reference](https://github.com/inherent-design/mc-mod-workflows/blob/v0.2.1/docs/reference.md#optional-mod-provider-delivery) explains the commands and recovery procedure.
+Keep the `provider-publications` branch and per-target receipts. If an upload may have begun, use reconciliation and inspect the recorded ID before retrying; do not delete the receipt or remove rejected dependency metadata to force success. The [shared provider reference](https://github.com/inherent-design/mc-mod-workflows/blob/v0.2.3/docs/reference.md#optional-mod-provider-delivery) explains the commands and recovery procedure.
 
 ## Distribution listings
 

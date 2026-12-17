@@ -797,12 +797,11 @@ final class ComposedBranchesProbe {
     return UiProbe.children(root).stream()
         .filter(AbstractWidget.class::isInstance)
         .map(AbstractWidget.class::cast)
-        .filter(
-            widget ->
-                widget
-                    .getClass()
-                    .getName()
-                    .equals("design.inherent.reform.minecraft.client.ScalarSliderWidget"))
+        .filter(widget ->
+            widget
+                .getClass()
+                .getName()
+                .equals("design.inherent.reform.minecraft.client.ScalarSliderWidget"))
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("The original lid slider is absent"));
   }
@@ -875,16 +874,15 @@ final class ComposedBranchesProbe {
     var ports = new JsonArray();
     composition
         .framePorts()
-        .forEach(
-            (key, port) -> {
-              var p = new JsonObject();
-              p.addProperty("key", key);
-              p.addProperty("request", port.stamp().request().toString());
-              p.addProperty("installed", port.state().installed());
-              p.addProperty("submitted", port.state().submitted());
-              p.addProperty("closed", port.state().closed());
-              ports.add(p);
-            });
+        .forEach((key, port) -> {
+          var p = new JsonObject();
+          p.addProperty("key", key);
+          p.addProperty("request", port.stamp().request().toString());
+          p.addProperty("installed", port.state().installed());
+          p.addProperty("submitted", port.state().submitted());
+          p.addProperty("closed", port.state().closed());
+          ports.add(p);
+        });
     row.add("ports", ports);
     var facts = new JsonArray();
     for (var branch : state.branches())
@@ -951,13 +949,12 @@ final class ComposedBranchesProbe {
       item.addProperty("report", branch.preparation().report().toString());
       branch
           .stamp()
-          .ifPresent(
-              stamp -> {
-                item.addProperty("kind", stamp.kind().toString());
-                item.addProperty("provider", stamp.provider().toString());
-                item.addProperty("request", stamp.request().toString());
-                item.addProperty("resources", stamp.resources().snapshot().toString());
-              });
+          .ifPresent(stamp -> {
+            item.addProperty("kind", stamp.kind().toString());
+            item.addProperty("provider", stamp.provider().toString());
+            item.addProperty("request", stamp.request().toString());
+            item.addProperty("resources", stamp.resources().snapshot().toString());
+          });
       branches.add(item);
     }
     row.add("branches", branches);

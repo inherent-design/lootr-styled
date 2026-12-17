@@ -23,6 +23,8 @@ Keep exact engineering inputs separate from a compatible installed family. Prefe
 
 For an unpublished candidate, use an explicit staged Maven repository. Never substitute sibling source, a public predecessor, or changed bytes under an already-consumed candidate identity.
 
+The build resolves the combined archive through its exclusive public coordinate and checksum configuration, then supplies that archive as a file dependency. Loom's project-source metadata resolution remains separate; an artifact-only JAR does not provide project-source metadata.
+
 A remapping consumer can cache an earlier implementation; retain original and actually loaded archive identities separately. Public release builds require public resolution and independent verification.
 
 Review the selected library's metadata even when its API remains compatible. Lootr's transitive prerequisites and Fabric API/loader minimums survive a settings-library replacement. Consumers in the same pack must admit one coherent library tuple through both metadata and early guards; do not install a second library or bypass a private-candidate refusal.
@@ -47,7 +49,11 @@ Retire a patch only after inspecting its runtime readers, generated resources, m
 
 ## Toolchains and configured security
 
-The [catalogue](../../gradle/libs.versions.toml), [wrapper](../../gradle/wrapper/gradle-wrapper.properties), [mise tools](../../mise.toml), and [proof toolchain](../../proofs/toolchain.json) record exact tool pins. Java 25 runs Gradle; core/1.21.1 outputs target Java 21, and 26.3 permits Java 25. Legacy Fabric uses official mappings and remapping Loom; unobfuscated 26.3 uses non-remapping Loom and ordinary implementation dependencies.
+The [catalogue](../../gradle/libs.versions.toml), [wrapper](../../gradle/wrapper/gradle-wrapper.properties), [mise tools](../../mise.toml), and [proof toolchain](../../proofs/toolchain.json) record exact tool pins. The catalogue keeps loader engineering versions separate from their `minimum-*` runtime API floors. A newer compile/test loader does not raise an existing floor without a demonstrated API requirement; distribution checks enforce the declared floor.
+
+Java 25 runs Gradle; core/1.21.1 outputs target Java 21, and 26.3 permits Java 25. Legacy Fabric uses official mappings and remapping Loom; unobfuscated 26.3 uses non-remapping Loom and ordinary implementation dependencies.
+
+JUnit 6 and google-java-format 2 are build-only upgrades. The formatter uses its new layout engine with non-whitespace cleanups disabled; no JUnit 5 compatibility layer is kept.
 
 Bend/Lean are build-only. [Proof setup](../../tools/setup_proofs.py) verifies downloaded archives independently of sibling checkouts. [Proof checks](../../tools/check_proofs.py) require separate kernel and bounds verdicts; broken precedence must fail.
 

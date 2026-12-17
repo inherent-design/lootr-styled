@@ -54,15 +54,14 @@ public final class PresentationCompiler {
     var status = new ArrayList<>(catalogue.diagnostics());
     var choices =
         catalogue.entries().stream()
-            .map(
-                e ->
-                    new Choice(
-                        e.profile().id(),
-                        e.profile().title(),
-                        e.description(),
-                        java.util.Optional.of(
-                            new ContributionCounts(
-                                e.profile().models().size(), e.profile().artwork().size()))))
+            .map(e ->
+                new Choice(
+                    e.profile().id(),
+                    e.profile().title(),
+                    e.description(),
+                    java.util.Optional.of(
+                        new ContributionCounts(
+                            e.profile().models().size(), e.profile().artwork().size()))))
             .toList();
     if (!settings.enabled()) {
       status.add("Disabled");

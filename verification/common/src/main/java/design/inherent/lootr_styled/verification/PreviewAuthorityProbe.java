@@ -118,14 +118,13 @@ final class PreviewAuthorityProbe {
             referenceLimits);
     var entries =
         ClientRuntime.choices().stream()
-            .map(
-                c ->
-                    new ReferenceIndex.Entry<>(
-                        c.id().toString(),
-                        c.id().toString(),
-                        c.title(),
-                        c.id() + " " + c.title(),
-                        Map.of("Source", c.source())))
+            .map(c ->
+                new ReferenceIndex.Entry<>(
+                    c.id().toString(),
+                    c.id().toString(),
+                    c.title(),
+                    c.id() + " " + c.title(),
+                    Map.of("Source", c.source())))
             .toList();
     references.bind(
         PreviewProbeAccess.generation(PreviewProbeAccess.activePack()).toString(),
@@ -205,11 +204,10 @@ final class PreviewAuthorityProbe {
     host = workflow.graphics(limits, 1);
     pending =
         WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION)
-            .thenAccept(
-                opened -> {
-                  editor = opened;
-                  view = host.open(opened, provider);
-                });
+            .thenAccept(opened -> {
+              editor = opened;
+              view = host.open(opened, provider);
+            });
   }
 
   @SuppressWarnings("unchecked") // The bounded provider codec is the sole subject constructor.
@@ -241,20 +239,17 @@ final class PreviewAuthorityProbe {
           GraphicRequest<ClientSettings, Object> request, ClientGraphicWork work) {
         return actual
             .prepare(request, work)
-            .thenCompose(
-                value ->
-                    work.onWorker(
-                        () -> {
-                          if (!(value instanceof GraphicScenePreparation.Ready))
-                            throw new IllegalStateException(
-                                "The actual domain provider was not ready");
-                          if (!request.input().candidate().value().equals(expected))
-                            throw new IllegalStateException(
-                                "Read-only capture lost part of its saved candidate");
-                          prepared.incrementAndGet();
-                          gate.run();
-                          return value;
-                        }));
+            .thenCompose(value ->
+                work.onWorker(() -> {
+                  if (!(value instanceof GraphicScenePreparation.Ready))
+                    throw new IllegalStateException("The actual domain provider was not ready");
+                  if (!request.input().candidate().value().equals(expected))
+                    throw new IllegalStateException(
+                        "Read-only capture lost part of its saved candidate");
+                  prepared.incrementAndGet();
+                  gate.run();
+                  return value;
+                }));
       }
     };
   }
@@ -423,25 +418,23 @@ final class PreviewAuthorityProbe {
     if (stage == 8) {
       remount();
       if (ticks < 8 || closedAtDraw) return null;
-      GraphicDrawAudit.afterNextRendered(
-          () -> {
-            if (closedAtDraw) return;
-            result.addProperty("pendingUsesAtEditorRetirement", lease.state().outstandingUses());
-            if (lease.state().outstandingUses() < 1)
-              throw new IllegalStateException("No submitted native use at context retirement");
-            accepting.set(false);
-            try {
-              ownerExecutor.execute(
-                  () -> {
-                    throw new IllegalStateException("Stopped executor ran work");
-                  });
-              throw new IllegalStateException("Stopped executor accepted work");
-            } catch (RejectedExecutionException expected) {
-              result.addProperty("oldExecutorActuallyRejects", true);
-            }
-            context.close();
-            closedAtDraw = true;
+      GraphicDrawAudit.afterNextRendered(() -> {
+        if (closedAtDraw) return;
+        result.addProperty("pendingUsesAtEditorRetirement", lease.state().outstandingUses());
+        if (lease.state().outstandingUses() < 1)
+          throw new IllegalStateException("No submitted native use at context retirement");
+        accepting.set(false);
+        try {
+          ownerExecutor.execute(() -> {
+            throw new IllegalStateException("Stopped executor ran work");
           });
+          throw new IllegalStateException("Stopped executor accepted work");
+        } catch (RejectedExecutionException expected) {
+          result.addProperty("oldExecutorActuallyRejects", true);
+        }
+        context.close();
+        closedAtDraw = true;
+      });
       stage = 9;
       ticks = 0;
       return null;

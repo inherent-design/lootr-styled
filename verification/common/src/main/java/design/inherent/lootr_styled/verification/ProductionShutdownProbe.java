@@ -92,14 +92,12 @@ final class ProductionShutdownProbe {
                   workflow,
                   StyleSettingsStore.DEFINITION,
                   DestinationId.parse("lootr_styled:profiles_page"))
-              .thenAccept(
-                  value -> {
-                    if (value == retiredEditor || !value.isOpen())
-                      throw new IllegalStateException(
-                          "Production recovery reused its discarded owner");
-                    editor = value;
-                    retirement.addProperty("freshOwner", true);
-                  });
+              .thenAccept(value -> {
+                if (value == retiredEditor || !value.isOpen())
+                  throw new IllegalStateException("Production recovery reused its discarded owner");
+                editor = value;
+                retirement.addProperty("freshOwner", true);
+              });
       return;
     }
     if (!admission.isDone()) return;
@@ -128,47 +126,45 @@ final class ProductionShutdownProbe {
     if (!UiProbe.focusControl(workflow.screen(), viewport))
       throw new IllegalStateException("Production shutdown viewport lost its native focus path");
     requested = true;
-    GraphicDrawAudit.afterNextRenderedGraphic(
-        graphic -> {
-          var state = graphic.state();
-          if (!workflow.isOpen()
-              || !editor.isOpen()
-              || state.outstandingUses() < 1
-              || host.nativeOwnership().bytes() == 0
-              || host.retainedOutput().bytes() == 0)
-            throw new IllegalStateException(
-                "Production stop lacks a live submitted native graphic");
-          if (retiredEditor == null) {
-            retirement.addProperty("pendingUsesAtDiscard", state.outstandingUses());
-            retirement.addProperty("nativeBytesAtDiscard", host.nativeOwnership().bytes());
-            retirement.addProperty("sceneBytesAtDiscard", host.retainedOutput().bytes());
-            retiredEditor = editor;
-            discardRelease = graphic.releaseCompletion().toCompletableFuture();
-            workflow.discard(StyleSettingsStore.DEFINITION.id());
-            if (retiredEditor.isOpen())
-              throw new IllegalStateException("Discard left its old owner open");
-            requested = false;
-            ticks = 0;
-            return;
-          }
-          var initial = new JsonObject();
-          initial.addProperty("productionTask", true);
-          initial.add("productionDiscard", retirement.deepCopy());
-          initial.addProperty("workflowOpenAtStop", workflow.isOpen());
-          initial.addProperty("editorOpenAtStop", editor.isOpen());
-          initial.addProperty("pendingUsesAtStop", state.outstandingUses());
-          initial.addProperty("nativeBytesAtStop", host.nativeOwnership().bytes());
-          initial.addProperty("sceneBytesAtStop", host.retainedOutput().bytes());
-          NativeProbe.requestLiveShutdown(
-              mc,
-              host,
-              graphic.releaseCompletion(),
-              settings,
-              original,
-              initial,
-              workflow::isOpen,
-              editor::isOpen);
-        });
+    GraphicDrawAudit.afterNextRenderedGraphic(graphic -> {
+      var state = graphic.state();
+      if (!workflow.isOpen()
+          || !editor.isOpen()
+          || state.outstandingUses() < 1
+          || host.nativeOwnership().bytes() == 0
+          || host.retainedOutput().bytes() == 0)
+        throw new IllegalStateException("Production stop lacks a live submitted native graphic");
+      if (retiredEditor == null) {
+        retirement.addProperty("pendingUsesAtDiscard", state.outstandingUses());
+        retirement.addProperty("nativeBytesAtDiscard", host.nativeOwnership().bytes());
+        retirement.addProperty("sceneBytesAtDiscard", host.retainedOutput().bytes());
+        retiredEditor = editor;
+        discardRelease = graphic.releaseCompletion().toCompletableFuture();
+        workflow.discard(StyleSettingsStore.DEFINITION.id());
+        if (retiredEditor.isOpen())
+          throw new IllegalStateException("Discard left its old owner open");
+        requested = false;
+        ticks = 0;
+        return;
+      }
+      var initial = new JsonObject();
+      initial.addProperty("productionTask", true);
+      initial.add("productionDiscard", retirement.deepCopy());
+      initial.addProperty("workflowOpenAtStop", workflow.isOpen());
+      initial.addProperty("editorOpenAtStop", editor.isOpen());
+      initial.addProperty("pendingUsesAtStop", state.outstandingUses());
+      initial.addProperty("nativeBytesAtStop", host.nativeOwnership().bytes());
+      initial.addProperty("sceneBytesAtStop", host.retainedOutput().bytes());
+      NativeProbe.requestLiveShutdown(
+          mc,
+          host,
+          graphic.releaseCompletion(),
+          settings,
+          original,
+          initial,
+          workflow::isOpen,
+          editor::isOpen);
+    });
     NativeBindings.press(prepare.orElseThrow());
   }
 

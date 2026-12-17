@@ -42,51 +42,42 @@ final class StyleWorkflow implements AutoCloseable {
         (execution, request) ->
             workflow
                 .openEditor(form.route())
-                .thenCompose(
-                    editor ->
-                        DocumentActions.result(
-                                editor.actions().ensureLoaded(OperationDescriptor.EntryPoint.GUI))
-                            .thenCompose(
-                                loaded ->
-                                    context.onOwner(
-                                        () -> {
-                                          requireSubmission(editor);
-                                          execution.checkpoint();
-                                          return editor
-                                              .actions()
-                                              .commit(OperationDescriptor.EntryPoint.GUI);
-                                        }))
-                            .thenCompose(DocumentActions::result))
-                .thenCompose(
-                    committed ->
-                        context
-                            .onOwner(
-                                () -> {
-                                  var receipt = committed.receipt();
-                                  if (receipt.isEmpty()
-                                      || !receipt.orElseThrow().acknowledgesBaseline()
-                                      || receipt.orElseThrow().savedRevision().isEmpty()) {
-                                    return CompletableFuture.completedStage(
-                                        new StyleOperations.Outcome(
-                                            "Settings were not confirmed saved",
-                                            receipt.map(value -> (CommitReceipt<?>) value),
-                                            Optional.empty(),
-                                            List.of(
-                                                "Review the settings result before retrying.")));
-                                  }
-                                  var saved = receipt.orElseThrow();
-                                  return operations
-                                      .application()
-                                      .reload(saved.savedRevision(), execution::checkpoint)
-                                      .thenApply(
-                                          applied ->
-                                              StyleOperations.Outcome.application(
-                                                  StyleSaveSummary.describe(
-                                                      saved.persistence(), applied.state()),
-                                                  Optional.of(saved),
-                                                  applied));
-                                })
-                            .thenCompose(stage -> stage)));
+                .thenCompose(editor ->
+                    DocumentActions.result(
+                            editor.actions().ensureLoaded(OperationDescriptor.EntryPoint.GUI))
+                        .thenCompose(loaded ->
+                            context.onOwner(() -> {
+                              requireSubmission(editor);
+                              execution.checkpoint();
+                              return editor.actions().commit(OperationDescriptor.EntryPoint.GUI);
+                            }))
+                        .thenCompose(DocumentActions::result))
+                .thenCompose(committed ->
+                    context
+                        .onOwner(() -> {
+                          var receipt = committed.receipt();
+                          if (receipt.isEmpty()
+                              || !receipt.orElseThrow().acknowledgesBaseline()
+                              || receipt.orElseThrow().savedRevision().isEmpty()) {
+                            return CompletableFuture.completedStage(
+                                new StyleOperations.Outcome(
+                                    "Settings were not confirmed saved",
+                                    receipt.map(value -> (CommitReceipt<?>) value),
+                                    Optional.empty(),
+                                    List.of("Review the settings result before retrying.")));
+                          }
+                          var saved = receipt.orElseThrow();
+                          return operations
+                              .application()
+                              .reload(saved.savedRevision(), execution::checkpoint)
+                              .thenApply(applied ->
+                                  StyleOperations.Outcome.application(
+                                      StyleSaveSummary.describe(
+                                          saved.persistence(), applied.state()),
+                                      Optional.of(saved),
+                                      applied));
+                        })
+                        .thenCompose(stage -> stage)));
     scope.freeze();
     var saveAction =
         new ClientWorkflowLayout.Action<>(

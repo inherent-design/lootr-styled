@@ -160,10 +160,9 @@ class ContainerArtworkTest {
 
       public Map<ResourceId, Source> list(String directory) {
         var found = new HashMap<ResourceId, Source>();
-        assets.forEach(
-            (id, b) -> {
-              if (id.path().startsWith(directory)) found.put(id, find(id).orElseThrow());
-            });
+        assets.forEach((id, b) -> {
+          if (id.path().startsWith(directory)) found.put(id, find(id).orElseThrow());
+        });
         return found;
       }
     };

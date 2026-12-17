@@ -70,11 +70,10 @@ final class StyleApplicationTest {
     try (var f = new Fixture()) {
       var first = f.application.reload(Optional.of("r1"), () -> {});
       var observedLast = new AtomicReference<StyleApplication.Result>();
-      first.thenAccept(
-          result -> {
-            observedLast.set(f.application.last());
-            f.application.reload(Optional.of("r1"), () -> {});
-          });
+      first.thenAccept(result -> {
+        observedLast.set(f.application.last());
+        f.application.reload(Optional.of("r1"), () -> {});
+      });
       f.finish(0, "r1");
       assertEquals(StyleApplication.State.APPLIED, observedLast.get().state());
       assertEquals(

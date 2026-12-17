@@ -35,9 +35,8 @@ record StyleGraphicSubject(Container container, boolean looted, boolean open, fl
               .withSlider());
   private static final FieldKey<Float> LID = FieldKey.of("lid", LID_TYPE);
   static final RecordType<StyleGraphicSubject> TYPE =
-      RecordType.<StyleGraphicSubject>builder(
-              v ->
-                  new StyleGraphicSubject(v.get(CONTAINER), v.get(LOOTED), v.get(OPEN), v.get(LID)))
+      RecordType.<StyleGraphicSubject>builder(v ->
+              new StyleGraphicSubject(v.get(CONTAINER), v.get(LOOTED), v.get(OPEN), v.get(LID)))
           .field(CONTAINER, StyleGraphicSubject::container)
           .field(LOOTED, StyleGraphicSubject::looted)
           .field(OPEN, StyleGraphicSubject::open)

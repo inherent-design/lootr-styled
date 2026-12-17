@@ -112,10 +112,9 @@ public final class StyleApplication {
         source,
         () ->
             NativeUi.activePack()
-                .map(
-                    pack ->
-                        new StyleStartup.Publication(
-                            publication.get(), pack.reloadComplete(), pack.reloadFailed())),
+                .map(pack ->
+                    new StyleStartup.Publication(
+                        publication.get(), pack.reloadComplete(), pack.reloadFailed())),
         applied -> {
           if (last.code() != Code.NOT_RELOADED || reloading()) return;
           last =
@@ -155,159 +154,142 @@ public final class StyleApplication {
     var confirmed = new java.util.concurrent.atomic.AtomicReference<Result>();
     var result =
         context
-            .onWorker(
-                () -> {
-                  checkpoint.run();
-                  Source selected;
-                  try {
-                    selected = source.read();
-                  } catch (IOException unavailable) {
-                    throw new Refusal(
-                        Code.SOURCE_UNAVAILABLE,
-                        "Couldn't read settings.json; check the file and its permissions before reloading",
-                        unavailable);
-                  }
-                  if (!selected.valid())
-                    throw new Refusal(
-                        Code.SOURCE_UNAVAILABLE, "Check settings.json before reloading resources");
-                  if (expected.isPresent() && !expected.orElseThrow().equals(selected.revision()))
-                    throw new Refusal(
-                        Code.SOURCE_CHANGED, "Settings changed; review them before reloading");
-                  revision.set(Optional.of(selected.revision()));
-                  return selected.revision();
-                })
-            .thenCompose(
-                captured ->
-                    context
-                        .onOwner(
-                            () -> {
-                              checkpoint.run();
-                              var previous = publication.get().generation();
-                              started.set(true);
-                              return reload
-                                  .get()
-                                  .thenCompose(
-                                      ignored ->
-                                          context.onOwner(
-                                              () -> {
-                                                checkpoint.run();
-                                                var applied = publication.get();
-                                                if (!applied.qualified()
-                                                    || !applied
-                                                        .revision()
-                                                        .equals(Optional.of(captured))
-                                                    || applied.generation().isEmpty()
-                                                    || applied.generation().equals(previous))
-                                                  return problem(
-                                                      State.FAILED,
-                                                      Code.GENERATION_MISMATCH,
-                                                      "Resources did not publish the saved settings; review resource details",
-                                                      Optional.of(captured));
-                                                var observation =
-                                                    new Result(
-                                                        State.APPLIED,
-                                                        Code.APPLIED,
-                                                        "Reloaded",
-                                                        Optional.of(captured),
-                                                        applied.generation(),
-                                                        applied.details());
-                                                confirmed.set(observation);
-                                                return observation;
-                                              }));
-                            })
-                        .thenCompose(stage -> stage)
-                        .thenCompose(
-                            observed -> {
-                              if (observed.state() != State.APPLIED)
-                                return CompletableFuture.completedStage(observed);
-                              return context
-                                  .onWorker(
-                                      () -> {
-                                        try {
-                                          return source.read();
-                                        } catch (IOException unavailable) {
-                                          throw new Refusal(
-                                              Code.SOURCE_UNAVAILABLE,
-                                              "Resources reloaded, but settings.json couldn't be checked; inspect the file before retrying",
-                                              unavailable);
-                                        }
-                                      })
-                                  .thenCompose(
-                                      current ->
-                                          context.onOwner(
-                                              () -> {
-                                                checkpoint.run();
-                                                if (!current.valid()
-                                                    || !current.revision().equals(captured))
-                                                  return observationProblem(
-                                                      State.REFUSED,
-                                                      Code.SOURCE_CHANGED,
-                                                      "Settings changed during reload; review the current file",
-                                                      revision.get(),
-                                                      confirmed.get());
-                                                if (!publication
-                                                    .get()
-                                                    .generation()
-                                                    .equals(observed.generation()))
-                                                  return observationProblem(
-                                                      State.UNKNOWN,
-                                                      Code.GENERATION_MISMATCH,
-                                                      "Another reload replaced this result; inspect resources before retrying",
-                                                      revision.get(),
-                                                      confirmed.get());
-                                                return observed;
-                                              }));
-                            }))
-            .handle(
-                (value, failed) -> {
-                  if (failed == null) return value;
-                  Throwable cause = failed;
-                  while (cause instanceof java.util.concurrent.CompletionException
-                      && cause.getCause() != null) cause = cause.getCause();
-                  if (cause instanceof Refusal refused) {
-                    if (refused.getCause() != null)
-                      LOGGER.warn(
-                          "Lootr: Styled settings source could not be checked", refused.getCause());
-                    return observationProblem(
-                        started.get() ? State.UNKNOWN : State.REFUSED,
-                        refused.code,
-                        refused.getMessage(),
-                        revision.get(),
-                        confirmed.get());
-                  }
-                  if (cause instanceof PolicyRefusal refused
-                      && refused.report().issues().stream()
-                          .anyMatch(issue -> issue.code().equals("operation.cancelled")))
-                    return observationProblem(
-                        started.get() ? State.UNKNOWN : State.CANCELLED,
-                        Code.CANCELLED,
-                        started.get()
-                            ? "Cancellation requested after reload started; inspect resources before retrying"
-                            : "Reload cancelled; saved settings remain",
-                        revision.get(),
-                        confirmed.get());
-                  if (!context.isOpen())
-                    return observationProblem(
-                        State.UNKNOWN,
-                        Code.CONTEXT_CLOSED,
-                        "The client closed before resource application was confirmed",
-                        revision.get(),
-                        confirmed.get());
-                  LOGGER.warn("Lootr: Styled resource application failed", cause);
-                  return problem(
-                      State.FAILED,
-                      Code.NATIVE_FAILURE,
-                      "Couldn't reload resources. Saved settings remain; inspect the client log before retrying.",
-                      revision.get());
-                });
+            .onWorker(() -> {
+              checkpoint.run();
+              Source selected;
+              try {
+                selected = source.read();
+              } catch (IOException unavailable) {
+                throw new Refusal(
+                    Code.SOURCE_UNAVAILABLE,
+                    "Couldn't read settings.json; check the file and its permissions before reloading",
+                    unavailable);
+              }
+              if (!selected.valid())
+                throw new Refusal(
+                    Code.SOURCE_UNAVAILABLE, "Check settings.json before reloading resources");
+              if (expected.isPresent() && !expected.orElseThrow().equals(selected.revision()))
+                throw new Refusal(
+                    Code.SOURCE_CHANGED, "Settings changed; review them before reloading");
+              revision.set(Optional.of(selected.revision()));
+              return selected.revision();
+            })
+            .thenCompose(captured ->
+                context
+                    .onOwner(() -> {
+                      checkpoint.run();
+                      var previous = publication.get().generation();
+                      started.set(true);
+                      return reload
+                          .get()
+                          .thenCompose(ignored ->
+                              context.onOwner(() -> {
+                                checkpoint.run();
+                                var applied = publication.get();
+                                if (!applied.qualified()
+                                    || !applied.revision().equals(Optional.of(captured))
+                                    || applied.generation().isEmpty()
+                                    || applied.generation().equals(previous))
+                                  return problem(
+                                      State.FAILED,
+                                      Code.GENERATION_MISMATCH,
+                                      "Resources did not publish the saved settings; review resource details",
+                                      Optional.of(captured));
+                                var observation =
+                                    new Result(
+                                        State.APPLIED,
+                                        Code.APPLIED,
+                                        "Reloaded",
+                                        Optional.of(captured),
+                                        applied.generation(),
+                                        applied.details());
+                                confirmed.set(observation);
+                                return observation;
+                              }));
+                    })
+                    .thenCompose(stage -> stage)
+                    .thenCompose(observed -> {
+                      if (observed.state() != State.APPLIED)
+                        return CompletableFuture.completedStage(observed);
+                      return context
+                          .onWorker(() -> {
+                            try {
+                              return source.read();
+                            } catch (IOException unavailable) {
+                              throw new Refusal(
+                                  Code.SOURCE_UNAVAILABLE,
+                                  "Resources reloaded, but settings.json couldn't be checked; inspect the file before retrying",
+                                  unavailable);
+                            }
+                          })
+                          .thenCompose(current ->
+                              context.onOwner(() -> {
+                                checkpoint.run();
+                                if (!current.valid() || !current.revision().equals(captured))
+                                  return observationProblem(
+                                      State.REFUSED,
+                                      Code.SOURCE_CHANGED,
+                                      "Settings changed during reload; review the current file",
+                                      revision.get(),
+                                      confirmed.get());
+                                if (!publication.get().generation().equals(observed.generation()))
+                                  return observationProblem(
+                                      State.UNKNOWN,
+                                      Code.GENERATION_MISMATCH,
+                                      "Another reload replaced this result; inspect resources before retrying",
+                                      revision.get(),
+                                      confirmed.get());
+                                return observed;
+                              }));
+                    }))
+            .handle((value, failed) -> {
+              if (failed == null) return value;
+              Throwable cause = failed;
+              while (cause instanceof java.util.concurrent.CompletionException
+                  && cause.getCause() != null) cause = cause.getCause();
+              if (cause instanceof Refusal refused) {
+                if (refused.getCause() != null)
+                  LOGGER.warn(
+                      "Lootr: Styled settings source could not be checked", refused.getCause());
+                return observationProblem(
+                    started.get() ? State.UNKNOWN : State.REFUSED,
+                    refused.code,
+                    refused.getMessage(),
+                    revision.get(),
+                    confirmed.get());
+              }
+              if (cause instanceof PolicyRefusal refused
+                  && refused.report().issues().stream()
+                      .anyMatch(issue -> issue.code().equals("operation.cancelled")))
+                return observationProblem(
+                    started.get() ? State.UNKNOWN : State.CANCELLED,
+                    Code.CANCELLED,
+                    started.get()
+                        ? "Cancellation requested after reload started; inspect resources before retrying"
+                        : "Reload cancelled; saved settings remain",
+                    revision.get(),
+                    confirmed.get());
+              if (!context.isOpen())
+                return observationProblem(
+                    State.UNKNOWN,
+                    Code.CONTEXT_CLOSED,
+                    "The client closed before resource application was confirmed",
+                    revision.get(),
+                    confirmed.get());
+              LOGGER.warn("Lootr: Styled resource application failed", cause);
+              return problem(
+                  State.FAILED,
+                  Code.NATIVE_FAILURE,
+                  "Couldn't reload resources. Saved settings remain; inspect the client log before retrying.",
+                  revision.get());
+            });
     var response = new CompletableFuture<Result>();
-    result.whenComplete(
-        (value, failed) -> {
-          if (value != null) last = value;
-          settled.complete(null);
-          if (failed == null) response.complete(value);
-          else response.completeExceptionally(failed);
-        });
+    result.whenComplete((value, failed) -> {
+      if (value != null) last = value;
+      settled.complete(null);
+      if (failed == null) response.complete(value);
+      else response.completeExceptionally(failed);
+    });
     return response.minimalCompletionStage();
   }
 

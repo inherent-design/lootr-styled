@@ -571,12 +571,11 @@ final class ProductionDocumentProbe {
             .navigation()
             .open(new ClientDestination.Import(StyleSettingsStore.DEFINITION.id()))
             .completion()
-            .thenAccept(
-                value -> {
-                  if (value.outcome()
-                      != design.inherent.reform.minecraft.client.NavigationAttempt.Outcome.REVEALED)
-                    throw new IllegalStateException("Import was not revealed: " + value);
-                })
+            .thenAccept(value -> {
+              if (value.outcome()
+                  != design.inherent.reform.minecraft.client.NavigationAttempt.Outcome.REVEALED)
+                throw new IllegalStateException("Import was not revealed: " + value);
+            })
             .toCompletableFuture();
   }
 
@@ -674,9 +673,8 @@ final class ProductionDocumentProbe {
           editor
               .form()
               .fieldControl(path)
-              .ifPresent(
-                  control ->
-                      controls.addProperty(path.toString(), control.getMessage().getString()));
+              .ifPresent(control ->
+                  controls.addProperty(path.toString(), control.getMessage().getString()));
         facts.add("nativeFieldMessages", controls);
       } catch (RuntimeException unavailable) {
         facts.addProperty("observerStateUnavailable", unavailable.toString());

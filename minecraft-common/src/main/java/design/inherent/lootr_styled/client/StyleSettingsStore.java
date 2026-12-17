@@ -71,14 +71,13 @@ public final class StyleSettingsStore extends TextStore<ClientSettings> {
       Schema.of(
           DocumentId.parse("lootr_styled:settings"),
           1,
-          RecordType.<ClientSettings>builder(
-                  values ->
-                      new ClientSettings(
-                          values.get(ENABLED),
-                          values.get(MODELS),
-                          values.get(ARTWORK),
-                          values.get(FRESH),
-                          values.get(POT_TEXTURES)))
+          RecordType.<ClientSettings>builder(values ->
+                  new ClientSettings(
+                      values.get(ENABLED),
+                      values.get(MODELS),
+                      values.get(ARTWORK),
+                      values.get(FRESH),
+                      values.get(POT_TEXTURES)))
               .field(ENABLED, ClientSettings::enabled)
               .field(MODELS, ClientSettings::models)
               .field(ARTWORK, ClientSettings::artwork)

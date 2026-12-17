@@ -392,10 +392,9 @@ final class CreatorJourneyProbe {
                 .orElseThrow();
         var graphic = ((GraphicPreparation.Ready) current.preparation().orElseThrow()).graphic();
         if (graphic.facts().stream()
-            .noneMatch(
-                fact ->
-                    fact.id().toString().equals("lootr_styled:preview/artwork_effective")
-                        && fact.value().equals(profileId)))
+            .noneMatch(fact ->
+                fact.id().toString().equals("lootr_styled:preview/artwork_effective")
+                    && fact.value().equals(profileId)))
           throw new IllegalStateException("Current A does not identify the newly applied Artwork");
         if (!image(mc, "creator-applied")) return null;
         result.addProperty("appliedAOnly", true);

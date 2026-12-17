@@ -48,11 +48,10 @@ final class RendererShutdownProbe {
     host = workflow.graphics(limits, 1);
     pending =
         WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION)
-            .thenAccept(
-                opened -> {
-                  editor = opened;
-                  view = host.open(opened, provider.provider());
-                });
+            .thenAccept(opened -> {
+              editor = opened;
+              view = host.open(opened, provider.provider());
+            });
   }
 
   void tick(Minecraft mc) {
@@ -120,31 +119,30 @@ final class RendererShutdownProbe {
             "Live shutdown preview could not draw", view.failure().orElseThrow());
       if (ticks >= 8 && !armed) {
         armed = true;
-        GraphicDrawAudit.afterNextRendered(
-            () -> {
-              var initial = new JsonObject();
-              initial.addProperty("workflowOpenAtStop", workflow.isOpen());
-              initial.addProperty("editorOpenAtStop", editor.isOpen());
-              initial.addProperty("pendingUsesAtStop", lease.state().outstandingUses());
-              initial.addProperty("nativeBytesAtStop", host.nativeOwnership().bytes());
-              initial.addProperty("sceneBytesAtStop", host.retainedOutput().bytes());
-              if (!workflow.isOpen()
-                  || !editor.isOpen()
-                  || lease.state().outstandingUses() < 1
-                  || host.nativeOwnership().bytes() == 0
-                  || host.retainedOutput().bytes() == 0)
-                throw new IllegalStateException(
-                    "Shutdown was not requested with a live submitted preview");
-              NativeProbe.requestLiveShutdown(
-                  mc,
-                  host,
-                  lease,
-                  settings,
-                  originalSettings,
-                  initial,
-                  workflow::isOpen,
-                  editor::isOpen);
-            });
+        GraphicDrawAudit.afterNextRendered(() -> {
+          var initial = new JsonObject();
+          initial.addProperty("workflowOpenAtStop", workflow.isOpen());
+          initial.addProperty("editorOpenAtStop", editor.isOpen());
+          initial.addProperty("pendingUsesAtStop", lease.state().outstandingUses());
+          initial.addProperty("nativeBytesAtStop", host.nativeOwnership().bytes());
+          initial.addProperty("sceneBytesAtStop", host.retainedOutput().bytes());
+          if (!workflow.isOpen()
+              || !editor.isOpen()
+              || lease.state().outstandingUses() < 1
+              || host.nativeOwnership().bytes() == 0
+              || host.retainedOutput().bytes() == 0)
+            throw new IllegalStateException(
+                "Shutdown was not requested with a live submitted preview");
+          NativeProbe.requestLiveShutdown(
+              mc,
+              host,
+              lease,
+              settings,
+              originalSettings,
+              initial,
+              workflow::isOpen,
+              editor::isOpen);
+        });
       }
     }
   }

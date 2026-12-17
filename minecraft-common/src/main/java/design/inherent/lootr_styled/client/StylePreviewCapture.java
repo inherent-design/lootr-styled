@@ -48,30 +48,27 @@ public final class StylePreviewCapture {
     var pack =
         NativeUi.activePack()
             .filter(value -> value.preparation().isPresent())
-            .orElseThrow(
-                () ->
-                    new PolicyRefusal(
-                        "preview.provider_unavailable",
-                        "Resources are unavailable; reload resources before preparing a preview"));
+            .orElseThrow(() ->
+                new PolicyRefusal(
+                    "preview.provider_unavailable",
+                    "Resources are unavailable; reload resources before preparing a preview"));
     var generation = pack.id();
     var source = editor.capturePreview(entry, expected);
     var completion =
         source
             .completion()
-            .thenApply(
-                input -> {
-                  StylePreferences.requireClient();
-                  if (!resourceCurrent(generation))
-                    throw new PolicyRefusal(
-                        "preview.stale",
-                        "Resources changed during capture; prepare the preview again");
-                  var profiles = input.observedReferences().get(StyleSettingsStore.PROFILES);
-                  if (profiles == null || !profiles.revision().equals(generation.toString()))
-                    throw new PolicyRefusal(
-                        "preview.stale",
-                        "The profile catalogue changed; wait for resources to finish reloading, then prepare again");
-                  return new Snapshot(input, generation);
-                });
+            .thenApply(input -> {
+              StylePreferences.requireClient();
+              if (!resourceCurrent(generation))
+                throw new PolicyRefusal(
+                    "preview.stale", "Resources changed during capture; prepare the preview again");
+              var profiles = input.observedReferences().get(StyleSettingsStore.PROFILES);
+              if (profiles == null || !profiles.revision().equals(generation.toString()))
+                throw new PolicyRefusal(
+                    "preview.stale",
+                    "The profile catalogue changed; wait for resources to finish reloading, then prepare again");
+              return new Snapshot(input, generation);
+            });
     return new Capture(source, completion);
   }
 

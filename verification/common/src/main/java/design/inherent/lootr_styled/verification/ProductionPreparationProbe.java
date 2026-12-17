@@ -296,12 +296,11 @@ final class ProductionPreparationProbe {
             workflow,
             StyleSettingsStore.DEFINITION,
             DestinationId.parse("lootr_styled:profiles_page"))
-        .thenAccept(
-            value -> {
-              if (editor != null && editor != value)
-                throw new IllegalStateException("Task return replaced settings owner");
-              editor = value;
-            });
+        .thenAccept(value -> {
+          if (editor != null && editor != value)
+            throw new IllegalStateException("Task return replaced settings owner");
+          editor = value;
+        });
   }
 
   private CompletableFuture<?> home() {
@@ -309,15 +308,14 @@ final class ProductionPreparationProbe {
     var attempt = workflow.navigation().open(target);
     return attempt
         .completion()
-        .thenApply(
-            value -> {
-              if (!value.id().equals(attempt.id())
-                  || !value.target().equals(target)
-                  || value.outcome()
-                      != design.inherent.reform.minecraft.client.NavigationAttempt.Outcome.REVEALED)
-                throw new IllegalStateException("Home was not actually revealed: " + value);
-              return value;
-            })
+        .thenApply(value -> {
+          if (!value.id().equals(attempt.id())
+              || !value.target().equals(target)
+              || value.outcome()
+                  != design.inherent.reform.minecraft.client.NavigationAttempt.Outcome.REVEALED)
+            throw new IllegalStateException("Home was not actually revealed: " + value);
+          return value;
+        })
         .toCompletableFuture();
   }
 

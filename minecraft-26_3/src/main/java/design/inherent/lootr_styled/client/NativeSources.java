@@ -50,12 +50,11 @@ final class NativeSources implements ResourceAccess {
     var result = new java.util.LinkedHashMap<ResourceId, Source>();
     sources
         .listResources(directory, id -> id.getPath().endsWith(".json"))
-        .forEach(
-            (id, resource) -> {
-              if (result.size() >= 64)
-                throw new IllegalArgumentException("Profile catalogue exceeds 64 descriptors");
-              result.put(ResourceId.parse(id.toString()), source(resource));
-            });
+        .forEach((id, resource) -> {
+          if (result.size() >= 64)
+            throw new IllegalArgumentException("Profile catalogue exceeds 64 descriptors");
+          result.put(ResourceId.parse(id.toString()), source(resource));
+        });
     return java.util.Map.copyOf(result);
   }
 
@@ -63,14 +62,13 @@ final class NativeSources implements ResourceAccess {
     Origin origin =
         resource
             .knownPackInfo()
-            .map(
-                pack -> {
-                  if (pack.namespace().equals("neoforge") && pack.id().equals("mod/lootr")
-                      || (pack.namespace().equals("fabric") || pack.namespace().equals("vanilla"))
-                          && pack.id().equals("lootr")) return Origin.LOOTR;
-                  if (pack.namespace().equals("minecraft")) return Origin.MINECRAFT;
-                  return Origin.OTHER;
-                })
+            .map(pack -> {
+              if (pack.namespace().equals("neoforge") && pack.id().equals("mod/lootr")
+                  || (pack.namespace().equals("fabric") || pack.namespace().equals("vanilla"))
+                      && pack.id().equals("lootr")) return Origin.LOOTR;
+              if (pack.namespace().equals("minecraft")) return Origin.MINECRAFT;
+              return Origin.OTHER;
+            })
             .orElse(Origin.OTHER);
     return new Source(origin, resource.sourcePackId(), resource::open);
   }

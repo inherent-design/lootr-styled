@@ -335,10 +335,8 @@ final class NativeBindings {
             throw new IllegalStateException("Generated barrel marker did not reach native bake");
           var target =
               targets.stream()
-                  .filter(
-                      t ->
-                          t.open() == open
-                              && t.material().equals(looted ? "opened_barrel" : "barrel"))
+                  .filter(t ->
+                      t.open() == open && t.material().equals(looted ? "opened_barrel" : "barrel"))
                   .findFirst()
                   .orElseThrow();
           var source =

@@ -61,12 +61,11 @@ final class SceneProbe {
       presets.addAll(settings.getAltPresetList());
       settings.setWorldType(
           presets.stream()
-              .filter(
-                  entry ->
-                      entry.preset() != null
-                          && entry
-                              .preset()
-                              .is(net.minecraft.world.level.levelgen.presets.WorldPresets.FLAT))
+              .filter(entry ->
+                  entry.preset() != null
+                      && entry
+                          .preset()
+                          .is(net.minecraft.world.level.levelgen.presets.WorldPresets.FLAT))
               .findFirst()
               .orElseThrow());
       NativeBindings.press(
@@ -176,14 +175,13 @@ final class SceneProbe {
       mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
       operation =
           mc.getSingleplayerServer()
-              .submit(
-                  () ->
-                      mc.getSingleplayerServer()
-                          .getPlayerList()
-                          .getPlayers()
-                          .getFirst()
-                          .connection
-                          .teleport(18.5, 103, 25, 180, 18));
+              .submit(() ->
+                  mc.getSingleplayerServer()
+                      .getPlayerList()
+                      .getPlayers()
+                      .getFirst()
+                      .connection
+                      .teleport(18.5, 103, 25, 180, 18));
       ticks = 0;
       stage = 18;
     } else if (stage == 18 && readyOperation() && ++ticks > 35) {
@@ -204,14 +202,13 @@ final class SceneProbe {
       if (java.nio.file.Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-pack"))) {
         operation =
             mc.getSingleplayerServer()
-                .submit(
-                    () ->
-                        mc.getSingleplayerServer()
-                            .getPlayerList()
-                            .getPlayers()
-                            .getFirst()
-                            .connection
-                            .teleport(34, 107, 27, 180, 25));
+                .submit(() ->
+                    mc.getSingleplayerServer()
+                        .getPlayerList()
+                        .getPlayers()
+                        .getFirst()
+                        .connection
+                        .teleport(34, 107, 27, 180, 25));
         ticks = 0;
         stage = 22;
       } else {
@@ -397,36 +394,31 @@ final class SceneProbe {
     mc.player.clientSideCloseContainer();
     operation =
         mc.getSingleplayerServer()
-            .submit(
-                () ->
-                    mc.getSingleplayerServer()
-                        .getPlayerList()
-                        .getPlayers()
-                        .getFirst()
-                        .closeContainer());
+            .submit(() ->
+                mc.getSingleplayerServer()
+                    .getPlayerList()
+                    .getPlayers()
+                    .getFirst()
+                    .closeContainer());
   }
 
   private static void open(Minecraft mc, BlockPos position) {
     var server = mc.getSingleplayerServer();
     operation =
-        server.submit(
-            () -> {
-              var player = server.getPlayerList().getPlayers().getFirst();
-              var level = server.overworld();
-              if (position.equals(BARREL))
-                player.connection.teleport(
-                    position.getX() + .5, 102.5, position.getZ() + 2.5, 180, 55);
-              else
-                player.connection.teleport(
-                    position.getX() + .5, 102, position.getZ() + 3.5, 180, 20);
-              level
-                  .getBlockState(position)
-                  .useWithoutItem(
-                      level,
-                      player,
-                      new BlockHitResult(
-                          Vec3.atCenterOf(position), Direction.SOUTH, position, false));
-            });
+        server.submit(() -> {
+          var player = server.getPlayerList().getPlayers().getFirst();
+          var level = server.overworld();
+          if (position.equals(BARREL))
+            player.connection.teleport(position.getX() + .5, 102.5, position.getZ() + 2.5, 180, 55);
+          else
+            player.connection.teleport(position.getX() + .5, 102, position.getZ() + 3.5, 180, 20);
+          level
+              .getBlockState(position)
+              .useWithoutItem(
+                  level,
+                  player,
+                  new BlockHitResult(Vec3.atCenterOf(position), Direction.SOUTH, position, false));
+        });
   }
 
   private static JsonObject observe(Minecraft mc) throws Exception {

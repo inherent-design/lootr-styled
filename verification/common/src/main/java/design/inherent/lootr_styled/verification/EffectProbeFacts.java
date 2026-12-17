@@ -25,24 +25,22 @@ public final class EffectProbeFacts {
     facts.addProperty("hasPersistenceReceipt", result.lootrStyled$persistence().isPresent());
     result
         .lootrStyled$persistence()
-        .ifPresent(
-            receipt -> {
-              facts.addProperty("persistence", receipt.persistence().name());
-              receipt.savedRevision().ifPresent(value -> facts.addProperty("savedRevision", value));
-            });
+        .ifPresent(receipt -> {
+          facts.addProperty("persistence", receipt.persistence().name());
+          receipt.savedRevision().ifPresent(value -> facts.addProperty("savedRevision", value));
+        });
     result
         .lootrStyled$application()
-        .ifPresent(
-            application -> {
-              facts.addProperty("application", application.state().name());
-              facts.addProperty("code", application.code().name());
-              application
-                  .sourceRevision()
-                  .ifPresent(value -> facts.addProperty("sourceRevision", value));
-              application
-                  .generation()
-                  .ifPresent(value -> facts.addProperty("generation", value.toString()));
-            });
+        .ifPresent(application -> {
+          facts.addProperty("application", application.state().name());
+          facts.addProperty("code", application.code().name());
+          application
+              .sourceRevision()
+              .ifPresent(value -> facts.addProperty("sourceRevision", value));
+          application
+              .generation()
+              .ifPresent(value -> facts.addProperty("generation", value.toString()));
+        });
     return facts;
   }
 }

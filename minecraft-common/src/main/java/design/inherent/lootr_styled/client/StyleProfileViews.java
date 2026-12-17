@@ -313,30 +313,29 @@ final class StyleProfileViews {
                         edited::set),
                     PreviewBranch.Role.CANDIDATE,
                     PreviewBranch.Entry.WHEN_READY_ONCE)));
-    composition.equivalence(
-        (baseline, candidate) -> {
-          if (baseline.stamp().isEmpty()
-              || candidate.stamp().isEmpty()
-              || !baseline
-                  .stamp()
-                  .orElseThrow()
-                  .resources()
-                  .snapshot()
-                  .equals(candidate.stamp().orElseThrow().resources().snapshot()))
-            return PreviewCompositionState.Equality.UNKNOWN;
-          var a =
-              baseline.facts().stream()
-                  .filter(f -> f.id().equals(StyleSceneComparison.IDENTITY))
-                  .findFirst();
-          var b =
-              candidate.facts().stream()
-                  .filter(f -> f.id().equals(StyleSceneComparison.IDENTITY))
-                  .findFirst();
-          if (a.isEmpty() || b.isEmpty()) return PreviewCompositionState.Equality.UNKNOWN;
-          return a.orElseThrow().value().equals(b.orElseThrow().value())
-              ? PreviewCompositionState.Equality.EQUAL
-              : PreviewCompositionState.Equality.DIFFERENT;
-        });
+    composition.equivalence((baseline, candidate) -> {
+      if (baseline.stamp().isEmpty()
+          || candidate.stamp().isEmpty()
+          || !baseline
+              .stamp()
+              .orElseThrow()
+              .resources()
+              .snapshot()
+              .equals(candidate.stamp().orElseThrow().resources().snapshot()))
+        return PreviewCompositionState.Equality.UNKNOWN;
+      var a =
+          baseline.facts().stream()
+              .filter(f -> f.id().equals(StyleSceneComparison.IDENTITY))
+              .findFirst();
+      var b =
+          candidate.facts().stream()
+              .filter(f -> f.id().equals(StyleSceneComparison.IDENTITY))
+              .findFirst();
+      if (a.isEmpty() || b.isEmpty()) return PreviewCompositionState.Equality.UNKNOWN;
+      return a.orElseThrow().value().equals(b.orElseThrow().value())
+          ? PreviewCompositionState.Equality.EQUAL
+          : PreviewCompositionState.Equality.DIFFERENT;
+    });
     playback.bind(composition);
     return new Preview(composition, java.util.Objects.requireNonNull(edited.get()), playback);
   }

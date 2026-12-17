@@ -120,7 +120,7 @@ class DistributionTest(unittest.TestCase):
         entries['design/inherent/lootr_styled/client/StyleScreen.class'] = entries['design/inherent/lootr_styled/ResourceId.class']
         self.refused(entries, 'retired settings/UI type')
 
-    def test_loader_minimum_tracks_the_qualified_runtime(self):
+    def test_loader_metadata_preserves_the_declared_api_minimum(self):
         entries = dict(self.entries)
         metadata = json.loads(entries['fabric.mod.json'])
         metadata['depends']['fabricloader'] = '>=0.19.5'
@@ -134,7 +134,11 @@ class DistributionTest(unittest.TestCase):
         name = 'META-INF/neoforge.mods.toml'
         import tomllib
         version = tomllib.loads(modern[name].decode())['mods'][0]['version']
-        modern[name] = modern[name].replace(b'versionRange="[26.3.0.115,)"', b'versionRange="[26.3.0.22-beta,)"')
+        parsed = tomllib.loads(modern[name].decode())
+        minimum = next(row['versionRange'] for row in parsed['dependencies']['lootr_styled'] if row['modId'] == 'neoforge')
+        needle = f'versionRange="{minimum}"'.encode()
+        self.assertEqual(1, modern[name].count(needle), 'Mutation must identify the actual packaged minimum')
+        modern[name] = modern[name].replace(needle, b'versionRange="[26.3.0.22-beta,)"')
         with self.assertRaisesRegex(ValueError, 'wrong NeoForge minimum'):
             verify(self.write(modern), '26.3', 'neoforge', version)
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>inherent-design/mc-mod-workflows#v0.2.1"
+    "github>inherent-design/mc-mod-workflows#v0.2.3"
   ],
   "configMigration": true,
   "automerge": false,
@@ -73,6 +73,33 @@
         "com.google.code.gson:gson"
       ],
       "enabled": false
+    },
+    {
+      "description": "Resolve Fabric runtime coordinates from their owning Maven repository",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchPackageNames": [
+        "net.fabricmc:fabric-loader",
+        "net.fabricmc.fabric-api:fabric-api"
+      ],
+      "registryUrls": [
+        "https://maven.fabricmc.net/"
+      ]
+    },
+    {
+      "description": "Minecraft targets are deliberate integration changes, not Maven dependencies",
+      "matchPackageNames": [
+        "com.mojang:minecraft"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Cloth Config is the legacy Fabric Lootr prerequisite; newer majors target other Minecraft versions",
+      "matchPackageNames": [
+        "me.shedaniel.cloth:cloth-config-fabric"
+      ],
+      "allowedVersions": "/^15\\./"
     }
   ]
 }

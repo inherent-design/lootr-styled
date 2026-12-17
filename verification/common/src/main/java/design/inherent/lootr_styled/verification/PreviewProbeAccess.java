@@ -331,73 +331,69 @@ final class PreviewProbeAccess {
                   design.inherent.reform.minecraft.client.ClientGraphicWork work) {
             return provider
                 .prepare(request, work)
-                .thenApply(
-                    result -> {
-                      if (!(result
-                          instanceof
-                          design.inherent.reform.presentation.graphics.GraphicScenePreparation.Ready
-                              ready)) return result;
-                      if (!request
-                          .input()
-                          .candidate()
-                          .value()
-                          .artwork()
-                          .equals(design.inherent.lootr_styled.profile.ClientSettings.VANILLA))
-                        throw new IllegalStateException(
-                            "Host failed to capture the unsaved artwork identity");
-                      var subject =
-                          subjectType()
-                              .codec()
-                              .encodeStart(
-                                  com.mojang.serialization.JsonOps.INSTANCE, request.subject())
-                              .getOrThrow()
-                              .getAsJsonObject();
-                      var chest =
-                          design.inherent.lootr_styled.client.ClientRuntime.targets()
-                              .chestArtwork(
-                                  subject.get("container").getAsString().equals("TRAPPED_CHEST"),
-                                  subject.get("looted").getAsBoolean());
-                      for (var entry : ready.graphic().scene().textures().entrySet()) {
-                        var id = entry.getKey();
-                        var target =
-                            id.toString().equals("lootr_styled:preview/chest")
-                                ? chest
-                                : originals.keySet().stream()
-                                    .filter(
-                                        t ->
-                                            id.toString()
-                                                .equals(
-                                                    "lootr_styled:preview/"
-                                                        + design.inherent.lootr_styled.resources
-                                                            .TextureImages.hash(
-                                                            t.toString()
-                                                                .getBytes(
-                                                                    java.nio.charset
-                                                                        .StandardCharsets.UTF_8))))
-                                    .findFirst()
-                                    .orElseThrow();
-                        var expected = originals.get(target);
-                        var pixels = entry.getValue();
-                        if (expected.getWidth() != pixels.width()
-                            || expected.getHeight() != pixels.height()
-                            || !java.util.Arrays.equals(
-                                expected.getRGB(
-                                    0,
-                                    0,
-                                    expected.getWidth(),
-                                    expected.getHeight(),
-                                    null,
-                                    0,
-                                    expected.getWidth()),
-                                pixels.argb()))
-                          throw new IllegalStateException(
-                              "Actual provider scene ignored the unsaved inherited artwork: "
-                                  + target);
-                        verifiedImages.incrementAndGet();
-                      }
-                      verifyStillMaterials(ready.graphic().scene());
-                      return result;
-                    });
+                .thenApply(result -> {
+                  if (!(result
+                      instanceof
+                      design.inherent.reform.presentation.graphics.GraphicScenePreparation.Ready
+                          ready)) return result;
+                  if (!request
+                      .input()
+                      .candidate()
+                      .value()
+                      .artwork()
+                      .equals(design.inherent.lootr_styled.profile.ClientSettings.VANILLA))
+                    throw new IllegalStateException(
+                        "Host failed to capture the unsaved artwork identity");
+                  var subject =
+                      subjectType()
+                          .codec()
+                          .encodeStart(com.mojang.serialization.JsonOps.INSTANCE, request.subject())
+                          .getOrThrow()
+                          .getAsJsonObject();
+                  var chest =
+                      design.inherent.lootr_styled.client.ClientRuntime.targets()
+                          .chestArtwork(
+                              subject.get("container").getAsString().equals("TRAPPED_CHEST"),
+                              subject.get("looted").getAsBoolean());
+                  for (var entry : ready.graphic().scene().textures().entrySet()) {
+                    var id = entry.getKey();
+                    var target =
+                        id.toString().equals("lootr_styled:preview/chest")
+                            ? chest
+                            : originals.keySet().stream()
+                                .filter(t ->
+                                    id.toString()
+                                        .equals(
+                                            "lootr_styled:preview/"
+                                                + design.inherent.lootr_styled.resources
+                                                    .TextureImages.hash(
+                                                    t.toString()
+                                                        .getBytes(
+                                                            java.nio.charset.StandardCharsets
+                                                                .UTF_8))))
+                                .findFirst()
+                                .orElseThrow();
+                    var expected = originals.get(target);
+                    var pixels = entry.getValue();
+                    if (expected.getWidth() != pixels.width()
+                        || expected.getHeight() != pixels.height()
+                        || !java.util.Arrays.equals(
+                            expected.getRGB(
+                                0,
+                                0,
+                                expected.getWidth(),
+                                expected.getHeight(),
+                                null,
+                                0,
+                                expected.getWidth()),
+                            pixels.argb()))
+                      throw new IllegalStateException(
+                          "Actual provider scene ignored the unsaved inherited artwork: " + target);
+                    verifiedImages.incrementAndGet();
+                  }
+                  verifyStillMaterials(ready.graphic().scene());
+                  return result;
+                });
           }
         };
     return new HostProvider(observed, threads, calls, clientCalls, verifiedImages);

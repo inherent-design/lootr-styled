@@ -113,16 +113,11 @@ final class SemanticScrollbarTrace {
               UiProbe.children(root).stream()
                   .filter(EditBox.class::isInstance)
                   .map(EditBox.class::cast)
-                  .filter(
-                      b ->
-                          b.active
-                              && b.visible
-                              && b.getMessage().getString().equals("Search profiles"))
+                  .filter(b ->
+                      b.active && b.visible && b.getMessage().getString().equals("Search profiles"))
                   .min(Comparator.comparingInt(AbstractWidget::getY))
-                  .orElseThrow(
-                      () ->
-                          new IllegalStateException(
-                              "No visible existing query for focused control"));
+                  .orElseThrow(() ->
+                      new IllegalStateException("No visible existing query for focused control"));
           if (!UiProbe.focusControl(root, query))
             throw new IllegalStateException("Existing query is not attached to original root");
           double qx = query.getX() + query.getWidth() / 2.0;
@@ -149,11 +144,10 @@ final class SemanticScrollbarTrace {
               UiProbe.children(root).stream()
                   .filter(AbstractButton.class::isInstance)
                   .map(AbstractButton.class::cast)
-                  .filter(
-                      b ->
-                          b.active
-                              && b.visible
-                              && b.getMessage().getString().equals("Close information"))
+                  .filter(b ->
+                      b.active
+                          && b.visible
+                          && b.getMessage().getString().equals("Close information"))
                   .findFirst()
                   .orElseThrow();
           pointer(close);
@@ -219,11 +213,10 @@ final class SemanticScrollbarTrace {
         .map(ScrollFrame.class::cast)
         .filter(frame -> callNumberUnchecked(frame, "maximumScroll") > 0)
         .max(Comparator.comparingDouble(frame -> numberUnchecked(frame, "height")))
-        .orElseGet(
-            () -> {
-              if (primary instanceof ScrollFrame frame) return frame;
-              throw new IllegalStateException("No current original form panel");
-            });
+        .orElseGet(() -> {
+          if (primary instanceof ScrollFrame frame) return frame;
+          throw new IllegalStateException("No current original form panel");
+        });
   }
 
   private void sample(String event, Boolean handled) throws ReflectiveOperationException {
