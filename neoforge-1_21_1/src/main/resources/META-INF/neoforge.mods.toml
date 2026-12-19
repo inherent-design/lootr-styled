@@ -8,7 +8,7 @@ displayName="Lootr: Styled"
 logoFile="assets/lootr_styled/logo.png"
 logoBlur=false
 authors="inherent.design contributors"
-description="Textures and barrel models for Lootr containers."
+description="A visual overhaul for Lootr containers."
 [[dependencies.lootr_styled]]
 modId="minecraft"
 type="required"

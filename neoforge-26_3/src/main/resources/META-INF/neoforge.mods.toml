@@ -9,7 +9,7 @@ iconFile="assets/lootr_styled/logo.png"
 iconBlur=false
 bannerFile="assets/lootr_styled/header.png"
 authors="inherent.design contributors"
-description="Textures and barrel models for Lootr containers."
+description="A visual overhaul for Lootr containers."
 [[dependencies.lootr_styled]]
 modId="minecraft"
 type="required"

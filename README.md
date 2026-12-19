@@ -3,12 +3,12 @@
 </p>
 
 <p align="center">
-  <a href="assets/header.png"><img src="assets/header.png" alt="Lootr: Styled — a visual overhaul for Lootr chests and barrels" width="960"></a>
+  <a href="assets/header.png"><img src="assets/header.png" alt="Lootr: Styled — A visual overhaul for Lootr containers." width="960"></a>
 </p>
 
 # Lootr: Styled
 
-Lootr: Styled changes the look of [Lootr](https://modrinth.com/mod/lootr) containers. Use the bundled artwork and barrel models, combine them with your resource packs, or make your own artwork profile.
+A visual overhaul for [Lootr](https://modrinth.com/mod/lootr) containers. Use the bundled artwork and barrel models, combine them with your resource packs, or make your own artwork profile.
 
 Styled runs on your client. Lootr continues to handle the loot and each player's looted state.
 
