@@ -42,8 +42,16 @@ tasks.named('test') {
 tasks.named('jar') {
     from project(':core').sourceSets.main.output
 }
+tasks.named('processResources') {
+    from(rootProject.files('assets/logo.png', 'assets/header.png')) {
+        into 'assets/lootr_styled'
+    }
+}
 tasks.named('sourcesJar') {
     from project(':core').sourceSets.main.allSource
+    from(rootProject.files('assets/logo.png', 'assets/header.png')) {
+        into 'assets/lootr_styled'
+    }
 }
 repositories {
     exclusiveContent {

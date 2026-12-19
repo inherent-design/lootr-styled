@@ -89,7 +89,9 @@ Use **1024×1024 for the square logo master** and **2048×512 for the horizontal
 
 The masters are OpenPencil/Figma `.fig` documents, each with an Artwork page and one selected design frame. Export that frame to its matching PNG; use another editor or source format if needed, while preserving these dimensions and destinations.
 
-Keep editable originals under `assets/` and the finished PNG destinations stable. Menu copies and provider-specific resized uploads use their separate target sizes below; an image export does not add loader metadata.
+Keep editable originals under `assets/` and the finished PNG destinations stable. The shared Gradle build copies both PNGs unchanged into `assets/lootr_styled/` in every runtime and source JAR; editable FIG files stay out of those JARs.
+
+Fabric uses `logo.png` through its `icon` declaration. NeoForge 1.21.1 uses it through `logoFile`, while NeoForge 26.3 uses `iconFile` for the logo and `bannerFile` for `header.png`. Provider-specific resized uploads can use the recommendations below; exporting a new PNG does not update a project page.
 
 Use relative image paths in repository Markdown. External project descriptions use `https://raw.githubusercontent.com/inherent-design/lootr-styled/main/assets/logo.png` and `https://raw.githubusercontent.com/inherent-design/lootr-styled/main/assets/header.png`. Those direct image URLs become usable after the finished exports are committed and pushed. Keep those names stable when changing the authoring tool or internal source arrangement.
 

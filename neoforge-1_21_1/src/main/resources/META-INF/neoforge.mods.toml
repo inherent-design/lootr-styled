@@ -5,6 +5,8 @@ license="Apache-2.0 (code); artwork terms in NOTICE"
 modId="lootr_styled"
 version="${version}"
 displayName="Lootr: Styled"
+logoFile="assets/lootr_styled/logo.png"
+logoBlur=false
 authors="inherent.design contributors"
 description="Textures and barrel models for Lootr containers."
 [[dependencies.lootr_styled]]

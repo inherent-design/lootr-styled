@@ -3,6 +3,7 @@
   "id": "lootr_styled",
   "version": "${version}",
   "name": "Lootr: Styled",
+  "icon": "assets/lootr_styled/logo.png",
   "description": "Textures and barrel models for Lootr containers.",
   "authors": [
     "inherent.design contributors"

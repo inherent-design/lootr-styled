@@ -144,10 +144,61 @@ class DistributionTest(unittest.TestCase):
 
     def test_pending_artwork_and_rig(self):
         for name in ('assets/lootr/textures/preview.png',
-                     'assets/lootr_styled/preview.jem', 'upstream.jar'):
+                     'assets/lootr_styled/preview.jem', 'assets/logo.fig', 'upstream.jar'):
             entries = dict(self.entries)
             entries[name] = b'not-admitted'
             self.refused(entries, 'unadmitted artwork/rig/archive')
+
+    def test_menu_images_must_match_the_reviewed_exports(self):
+        for name in ('assets/lootr_styled/logo.png', 'assets/lootr_styled/header.png'):
+            for replacement in (None, b'not the reviewed export'):
+                with self.subTest(image=name, replacement=replacement):
+                    entries = dict(self.entries)
+                    if replacement is None:
+                        del entries[name]
+                    else:
+                        entries[name] = replacement
+                    self.refused(entries, 'missing or changed menu artwork')
+
+    def test_fabric_menu_icon_must_reference_the_packaged_logo(self):
+        for replacement in (None, 'assets/lootr_styled/missing.png'):
+            entries = dict(self.entries)
+            metadata = json.loads(entries['fabric.mod.json'])
+            if replacement is None:
+                del metadata['icon']
+            else:
+                metadata['icon'] = replacement
+            entries['fabric.mod.json'] = json.dumps(metadata).encode()
+            self.refused(entries, 'wrong Fabric menu icon')
+
+    def test_neoforge_menu_fields_match_each_game_version(self):
+        for game, field in (('1.21.1', 'logoFile'), ('26.3', 'iconFile'), ('26.3', 'bannerFile')):
+            path = self.staged / f'lootr-styled-{game}-neoforge-{self.version}.jar'
+            with zipfile.ZipFile(path) as archive:
+                entries = {name: archive.read(name) for name in archive.namelist()}
+            metadata = 'META-INF/neoforge.mods.toml'
+            text = entries[metadata].decode()
+            expected = 'header.png' if field == 'bannerFile' else 'logo.png'
+            needle = f'{field}="assets/lootr_styled/{expected}"'
+            self.assertEqual(1, text.count(needle))
+            entries[metadata] = text.replace(needle, f'{field}="missing.png"').encode()
+            with self.subTest(game=game, field=field):
+                with self.assertRaisesRegex(ValueError, 'wrong NeoForge menu artwork'):
+                    verify(self.write(entries), game, 'neoforge', self.version)
+
+    def test_source_archives_also_require_menu_images(self):
+        target = Path(self.temp.name)
+        for path in self.staged.glob('*.jar'):
+            shutil.copy2(path, target / path.name)
+        source = target / f'lootr-styled-1.21.1-fabric-{self.version}-sources.jar'
+        with zipfile.ZipFile(source) as archive:
+            entries = {name: archive.read(name) for name in archive.namelist()
+                       if name != 'assets/lootr_styled/header.png'}
+        with zipfile.ZipFile(source, 'w') as archive:
+            for name, value in entries.items():
+                archive.writestr(name, value)
+        with self.assertRaisesRegex(ValueError, 'missing or changed menu artwork'):
+            distribution(target, self.version)
 
     def test_default_artwork_cannot_be_missing_or_changed(self):
         image = 'assets/lootr_styled/textures/default/chest.png'

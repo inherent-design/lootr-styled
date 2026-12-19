@@ -61,3 +61,8 @@ Default barrel trim
 The barrel material pattern was authored by the project owner. Its directional
 shading uses the Create: Skyweave palette and face-local trim boundaries;
 Spectral's chest-frame design is not the source of this barrel pattern.
+
+Logo and header artwork
+The barrel renders use the Default barrel geometry, wood and trim described
+above. These exports retain the same source credits and applicable artwork terms;
+their inclusion in menu metadata does not relicense them under Apache-2.0.
