@@ -28,13 +28,12 @@ final class ReformLoaderRangeTest {
           dependency.getAsJsonArray().forEach(value -> declarations.add(value.getAsString()));
         else declarations.add(dependency.getAsString());
       }
-      assertEquals(
-          java.util.Set.of(">=0.9.0 <0.10.0", "=0.9.0-dev.5"), java.util.Set.copyOf(declarations));
+      assertEquals(java.util.Set.of(">=0.9.0 <0.10.0"), java.util.Set.copyOf(declarations));
       var ranges =
           new java.util.ArrayList<net.fabricmc.loader.api.metadata.version.VersionPredicate>();
       for (var declaration : declarations)
         ranges.add(net.fabricmc.loader.api.metadata.version.VersionPredicate.parse(declaration));
-      assertEquals(java.util.Set.of("0.9.0-dev.5"), policy.development());
+      assertTrue(policy.development().isEmpty());
       assertTrue(loaderAdmits(ranges, policy.baseline()) && policy.admits(policy.baseline()));
       for (String version : new String[] {"0.9.0", "0.9.1", "0.9.99", "0.9.0+build.2"})
         assertTrue(loaderAdmits(ranges, version) && policy.admits(version));
@@ -49,6 +48,7 @@ final class ReformLoaderRangeTest {
             "0.9.0-dev.2",
             "0.9.0-dev.3",
             "0.9.0-dev.4",
+            "0.9.0-dev.5",
             "0.9.0-dev.5+build.1",
             "0.9.1-dev.1",
             "0.10.0",

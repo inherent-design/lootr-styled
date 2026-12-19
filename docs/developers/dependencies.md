@@ -53,7 +53,7 @@ The [catalogue](../../gradle/libs.versions.toml), [wrapper](../../gradle/wrapper
 
 Java 25 runs Gradle; core/1.21.1 outputs target Java 21, and 26.3 permits Java 25. Legacy Fabric uses official mappings and remapping Loom; unobfuscated 26.3 uses non-remapping Loom and ordinary implementation dependencies.
 
-JUnit 6 and google-java-format 2 are build-only upgrades. The formatter uses its new layout engine with non-whitespace cleanups disabled; no JUnit 5 compatibility layer is kept.
+JUnit and google-java-format are build-only dependencies. The formatter's layout engine has non-whitespace cleanups disabled; no JUnit 5 compatibility layer is kept.
 
 Bend/Lean are build-only. [Proof setup](../../tools/setup_proofs.py) verifies downloaded archives independently of sibling checkouts. [Proof checks](../../tools/check_proofs.py) require separate kernel and bounds verdicts; broken precedence must fail.
 

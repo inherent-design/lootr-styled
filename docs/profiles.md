@@ -2,7 +2,7 @@
 
 Start with the [README](../README.md#choose-and-preview-an-appearance) for first use or [Appearance](appearance.md) for combinations and preview controls. This page covers profile operations, then the file and resource reference.
 
-A profile can supply Models, Artwork, or both. Use Appearance to edit selections and Profiles to browse or try them; the [first-profile guide](creators/first-profile.md) walks through an editable copy.
+A profile can supply Models, Artwork, or both. Use Appearance to edit selections, Fresh Objects for the optional chest-model adaptation, and Profiles to browse or try profiles; the [first-profile guide](creators/first-profile.md) walks through an editable copy.
 
 ## Choose an appearance
 

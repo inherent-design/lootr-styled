@@ -87,7 +87,9 @@ Use **1024×1024 for the square logo master** and **2048×512 for the horizontal
 | Logo    | [assets/logo.fig](../../assets/logo.fig), 1024×1024    | `assets/logo.png`      |
 | Header  | [assets/header.fig](../../assets/header.fig), 2048×512 | `assets/header.png`    |
 
-The starters are OpenPencil/Figma `.fig` documents, each with an Artwork page and one empty, transparent design frame. Use them or choose another editor and source format. They are not finished branding, and no blank PNG exports are supplied. Keep editable originals under `assets/` and the finished PNG destinations stable; menu copies and provider-specific resized uploads use their separate target sizes below. A master or exported image does not by itself add loader metadata.
+The starters are OpenPencil/Figma `.fig` documents, each with an Artwork page and one empty, transparent design frame. Use them or choose another editor and source format; they are not finished branding, and no blank PNG exports are supplied.
+
+Keep editable originals under `assets/` and the finished PNG destinations stable. Menu copies and provider-specific resized uploads use their separate target sizes below; an image export does not add loader metadata.
 
 Use relative image paths in repository Markdown. External project descriptions use `https://raw.githubusercontent.com/inherent-design/lootr-styled/main/assets/logo.png` and `https://raw.githubusercontent.com/inherent-design/lootr-styled/main/assets/header.png`. Those direct image URLs become usable after the finished exports are committed and pushed. Keep those names stable when changing the authoring tool or internal source arrangement.
 

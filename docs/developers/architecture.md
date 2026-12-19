@@ -35,7 +35,9 @@ Namespace discovery prepares the immutable generation once before native listene
 
 ## Editing and application
 
-re:form owns the workspace, retained editing, conflicts, references, commands, and operation views. Home declares stable identity and navigation without opening a document. Appearance and Profiles share one document and save path; category presentation identities do not create another owner or alter serialized fields.
+re:form owns the workspace, retained editing, conflicts, references, commands, and operation views. Home declares stable identity and navigation without opening a document.
+
+Appearance, Fresh Objects, and Profiles share one document and save path. Appearance selects its four fields as a complete composed section; Fresh Objects selects the remaining field, while Profiles borrows the same editor for browsing. Page identities and field selections do not create another owner or alter serialized fields.
 
 The profile task borrows the same generation-bound catalogue used by Models/Artwork, with separate guarded actions for each field. Inspection never stages a value.
 

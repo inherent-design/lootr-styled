@@ -4,7 +4,29 @@ This page records tested inputs, observations, and their limits. [Development](d
 
 Compilation, native execution, a viewed image, and a public download establish different facts. Results below belong to their named source/artifact inputs, not later edits by inference.
 
-## Current qualification
+## Current settings interface
+
+Styled `0.6.2` resolves public re:form `0.9.0` for all four targets, with stable runtime admission `[0.9.0,0.10.0)` and no private exception. The four original runtime downloads pass both checksum checks and archive validation; all 705 Styled shipping class files remain identical to the qualified interface candidate. No saved-data migration is required.
+
+The public-input required build passes 1,222 JUnit cases with no failures or errors, ten existing opt-in installed-resource skips, and 140 repository-tool tests. The eight distribution archives pass verification. Bend/Lean model checks and 32 compiled decision vectors also pass; those checks cover their explicit models rather than the complete renderer.
+
+Actual public-input NeoForge 1.21.1 and 26.3 motion/layout cases each pass the same 26 checked conditions as the candidate, including paired draws, retained scrub capture, responsive layout, hide/re-entry, and final zero accounting. A separate public-input NeoForge 1.21.1 save/history case passes 20 conditions, including dirty page Back/Forward and exact saved-versus-applied revisions. All three wrappers finish successfully, and the owned JVMs are absent afterward.
+
+Retained runtime copies and loaded-class witnesses match the selected products. Four original captures were reviewed for the public-input cases; Fabric-native, physical-device/IME, spoken-output, and every optional-rig/GPU combination remain unrun. Hosted agreement, clean-source reproduction, and public file delivery retain their separate release evidence.
+
+### Retained development qualification
+
+The task-page implementation was qualified as Styled `0.6.2-dev.9` against exact re:form `0.9.0-dev.5`. Appearance selects the four styling/profile fields, Fresh Objects selects its integration field, and Profiles borrows the same editor; all tasks retain one complete draft, history, and save path.
+
+The required four-target build passes 1,222 JUnit executions without failures or errors, with ten opt-in installed-resource skips, plus 140 repository-tool tests. All eight distribution archives pass packaging checks. These results precede the public-library migration and remain attributed to their actual inputs.
+
+Affected NeoForge 1.21.1 and 26.3 motion cases each pass 26 observed conditions: paired submission, scrub capture through panel replacement, accepted lid value, responsive layout, retained native fields/caret/camera, hide/re-entry, old-port refusal, and final zero accounting. The separate NeoForge 1.21.1 status case passes 20 conditions, including dirty Back/Forward, hidden-field history/defaults/review, and separate Save/reload effects.
+
+Both programs and the status case terminate normally at the wrapper boundary, with owned JVMs absent afterward. Twenty-six original captures are retained, and six were visually reviewed. These are programmed native interactions on this host, not physical-device, IME, spoken-output, every-locale/GPU, or Fabric-native acceptance.
+
+A 360-pixel viewport refuses content below its declared minimum; the admitted 600-pixel narrow layout retains the tested controls and state. Earlier capture-loss, A-only screenshot, and empty-completion failures remain distinct from the corrected cases. A paired capture covers both rendered panes; installed frames alone do not establish two completed submissions.
+
+## Historical texture and settings checks
 
 ### Texture release checks
 
@@ -12,7 +34,7 @@ NeoForge 1.21.1 and 26.3 resource-only clients on `0.6.0-dev.3` pass initial loa
 
 The first attempt completed those resource observations, then entered an obsolete generic UI check. The corrected standalone texture case retains the same resource assertions and reports its scope explicitly; it does not count those observations as settings-interface, world-rendering, shader, or Fabric-native acceptance.
 
-The two actual installed-resource integration tests also pass on the current source using all four pinned Lootr archives and Redecorated Pot 3.0. They cover body transfer, trim/alpha preservation, Off, Inherit, explicit overrides, exact export/reimport, and unchanged borrowed inputs.
+The two actual installed-resource integration tests also passed on the texture-release source using all four pinned Lootr archives and Redecorated Pot 3.0. They cover body transfer, trim/alpha preservation, Off, Inherit, explicit overrides, exact export/reimport, and unchanged borrowed inputs.
 
 ### Documentation and interface copy checks
 

@@ -8,7 +8,7 @@ Engineering inputs, accepted installed versions, and pack selections are separat
 
 The stable API family is `>=0.9.0 <0.10.0` on Fabric and `[0.9.0,0.10.0)` on NeoForge. Compatible patches within that family do not require an engineering-pin update just to start; the exact build baseline remains in the manifest.
 
-Both entrypoints inspect raw installed metadata before registering settings, workers, owners, or listeners. Beta, snapshot, unknown version schemes, and unlisted prereleases are refused; the current development build admits only the exact candidate recorded in the manifest.
+Both entrypoints inspect raw installed metadata before registering settings, workers, owners, or listeners. Published builds have no private-candidate exception; beta, snapshot, unknown version schemes, and unlisted prereleases are refused.
 
 re:form is mandatory even when Enabled, Fresh Objects, or Pot textures is Off. Optional rendering fallback cannot replace the settings library.
 

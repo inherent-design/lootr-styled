@@ -15,7 +15,7 @@ final class ReformLoaderRangeTest {
           policy.baseline());
       assertEquals("0.9.0", policy.minimum());
       assertEquals("0.10.0", policy.maximumExclusive());
-      assertEquals(java.util.Set.of("0.9.0-dev.5"), policy.development());
+      assertTrue(policy.development().isEmpty());
       String metadata;
       try (var declaration =
           ReformRuntime.class.getResourceAsStream("/META-INF/neoforge.mods.toml")) {
@@ -53,6 +53,7 @@ final class ReformLoaderRangeTest {
             "0.9.0-dev.2",
             "0.9.0-dev.3",
             "0.9.0-dev.4",
+            "0.9.0-dev.5",
             "0.9.0-dev.5+build.1",
             "0.9.1-dev.1",
             "0.10.0",
