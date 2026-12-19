@@ -1,13 +1,15 @@
 {
-  "version": "0.8.2",
+  "version": "0.9.0-dev.5",
   "api": "design.inherent.reform.minecraft",
   "artifacts": {
-    "neoforge-1_21_1": "8da4fe900d62da491a309cf4acfc8409f721c36f2a2e05fb7344f69325dbd73c",
-    "fabric-1_21_1": "19b29cf82cab28cf74f7ba80fc0c131007c7b939f7eec4de91f5066b02521c67",
-    "neoforge-26_3": "2c628cd6f33930f954a5662ed89873d054539b1d7c0bf061796da97876c64aa1",
-    "fabric-26_3": "8ac11204a627088ad4572c62277bd4e8acf95a0ee4c9adda3cf6efa855a5b8e2"
+    "fabric-1_21_1": "50197747f648466ba35988e2927337214311d8bf9ff898fb0989be880a16480b",
+    "fabric-26_3": "c9023dfb76d177c7bdfe110d4fb517d324325ad02c74ed2f5d6afc3c3b2423e2",
+    "neoforge-1_21_1": "ccef87930711a5b6461d13a2d9381bb112e97be5711b5271999fef2849863960",
+    "neoforge-26_3": "0999b6aa748b356b548a67b9ff0d1540d24a8becaa24413c2bf52899370d072c"
   },
-  "apiMinimum": "0.8.0",
-  "apiMaximumExclusive": "0.9.0",
-  "runtimeDevelopmentVersions": []
+  "apiMinimum": "0.9.0",
+  "apiMaximumExclusive": "0.10.0",
+  "runtimeDevelopmentVersions": [
+    "0.9.0-dev.5"
+  ]
 }

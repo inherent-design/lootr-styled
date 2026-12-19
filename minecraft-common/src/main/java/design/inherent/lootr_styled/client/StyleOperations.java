@@ -112,11 +112,11 @@ final class StyleOperations {
                 if (revision.isEmpty())
                   throw new design.inherent.reform.owner.PolicyRefusal(
                       "resources.no_retry",
-                      "No saved reload to retry; use Reload resources instead");
+                      "No saved reload to retry. Use Reload resources instead.");
                 if (previous.state() == StyleApplication.State.APPLIED)
                   throw new design.inherent.reform.owner.PolicyRefusal(
                       "resources.no_retry",
-                      "Already reloaded; use Reload resources to reread files");
+                      "Already reloaded. Reload resources rereads saved files.");
                 yield application.reload(revision, execution::checkpoint).thenApply(Outcome::of);
               }
               case DETAILS ->
@@ -143,7 +143,7 @@ final class StyleOperations {
                         if (generation.isPresent()
                             && generation.orElseThrow().preparation().isEmpty())
                           throw new IllegalStateException(
-                              "Resources changed during export; reload before retrying");
+                              "Resources changed during export. Reload resources before retrying.");
                       };
                   current.run();
                   var destination =
@@ -164,9 +164,9 @@ final class StyleOperations {
                       List.of(
                           "Saved to " + destination,
                           action == Action.EXPORT_ARTWORK
-                              ? "Copies keep their artwork licenses. Select this copy for Artwork, and for Models if it changes barrel texture bindings."
+                              ? "Copies keep their artwork licenses. Select this copy for Artwork. Changed barrel texture bindings also need Models."
                               : "This copy contains geometry without artwork.",
-                          "Open profiles folder, edit the copy, and reload resources. Select the copy, then use Save and reload resources."));
+                          "Open profiles folder. Edit the copy, then reload resources. Select the copy for its intended role. Use Save and reload resources."));
                 });
               }
             };
@@ -208,12 +208,12 @@ final class StyleOperations {
 
   private static String context(Action action) {
     return switch (action) {
-      case RELOAD -> "Reload saved settings and profiles. Unsaved edits stay in the draft.";
-      case RETRY -> "Retry the previously saved revision without writing settings again.";
+      case RELOAD -> "Reload saved settings and profiles. Unsaved edits stay in your draft.";
+      case RETRY -> "Retry the same saved settings revision. This does not save again.";
       case EXPORT_ARTWORK ->
-          "Create a local copy of applied textures and barrel bindings. Existing copies are kept; source licenses still apply.";
+          "Copy applied textures and barrel bindings. Existing copies are kept. Source artwork licenses still apply.";
       case EXPORT_MODEL -> "Copy the Default barrel geometry without artwork.";
-      case DETAILS -> "Inspect current resource decisions and application status.";
+      case DETAILS -> "Inspect loaded resources and reload results.";
       case FOLDER -> "Open the local profile directory.";
     };
   }

@@ -65,7 +65,7 @@ CAPTURES = (
     'composition-current', 'composition-invalid', 'composition-selected', 'composition-restored',
     'chest-motion-closed', 'chest-motion-opening', 'chest-motion-open', 'chest-motion-pair',
     *(f'chest-motion-live-{i:02d}' for i in range(40)),
-    'status-saved', 'status-applied', 'status-combined',
+    'status-saved', 'status-applied', 'status-combined', 'status-profiles',
     'creator-export', 'creator-artwork-preview', 'creator-artwork-only', 'creator-applied',
     'comparison-current', 'comparison-subject-fraction', 'comparison-selected', 'comparison-rotated', 'comparison-stacked', 'comparison-returned', 'comparison-navigation-list', 'comparison-restored',
     'semantic-artwork', 'semantic-subject-trapped-open', 'semantic-subject-chest-open', 'semantic-subject-barrel-open', 'semantic-appearance', 'semantic-audition', 'semantic-audition-status', 'semantic-profiles-entry', 'semantic-header-appearance', 'semantic-header-profiles',
@@ -2326,10 +2326,10 @@ def main():
         raise RuntimeError(f'Client did not pass; inspect {fixture.relative_to(ROOT)}/launcher.log and report')
     if args.saved_status:
         status = data['savedStatus']
-        for key in ('dirtyDoesNotWrite', 'saveDoesNotApply', 'savedReloadNeededVisible', 'matchingAppliedRevisionQuiet', 'combinedDraftDoesNotWriteOrApply', 'combinedActionSavesAndAppliesExactRevision', 'combinedAppliedRevisionQuiet', 'sameOwnerAndClosed', 'allFinalLedgersZero'):
+        for key in ('integrationLocationMatchesDestination', 'dirtyDoesNotWrite', 'hiddenFreshReview', 'hiddenFreshUndo', 'hiddenFreshRedo', 'hiddenFreshDefaults', 'hiddenFreshDefaultsUndo', 'saveDoesNotApply', 'savedReloadNeededVisible', 'matchingAppliedRevisionQuiet', 'combinedDraftDoesNotWriteOrApply', 'combinedActionSavesAndAppliesExactRevision', 'combinedAppliedRevisionQuiet', 'profilesKeepsOwnerAndTaskActions', 'pageHistoryDirtyDraft', 'nativePageBack', 'nativePageForward', 'settingsInspectionRouteRestored', 'sameOwnerAndClosed', 'allFinalLedgersZero'):
             if status.get(key) is not True:
                 raise ValueError(f'Saved status did not qualify {key}')
-        for name in ('status-saved.png', 'status-applied.png', 'status-combined.png'):
+        for name in ('status-saved.png', 'status-applied.png', 'status-combined.png', 'status-profiles.png'):
             if not (fixture / name).is_file():
                 raise ValueError(f'Missing actual saved-status image: {name}')
     if args.creator_journey:

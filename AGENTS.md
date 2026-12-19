@@ -34,6 +34,8 @@ Attribute coupled failures through structured primary/related fields. Friendly t
 
 Follow [Interface writing](docs/developers/interface.md): effect-named actions, consistent captions, quiet routine facts, retained actionable errors, preserved drafts/focus, and text alongside visual cues. Keep typed diagnostic codes and machine output stable. An uncertain write requires inspection before retry; cancellation is not rollback or proof that work stopped. An OS-open receipt does not prove another application displayed anything.
 
+Aim for five or six words per routine help sentence, without cutting necessary conditions or recovery. Use host then feature when settings actually span hosts. For this client-only mod, prefer direct feature/task pages or meaningful concern then feature grouping. Identify named integrations where it helps discovery; do not add singleton mod/host wrappers merely to copy another project. Keep one native route per task and the original settings owner. Keep ordinary help stable and put availability in the original status and Information surfaces.
+
 ## Dependencies and checks
 
 Follow [Runtime admission](docs/developers/runtime-admission.md) and [Dependencies](docs/developers/dependencies.md). Exact build hashes, bounded stable admission/qualifiers, and installed pack selections remain separate. Change the manifest, four loader declarations, early guard, tests, and relevant guidance coherently. Future admitted patches remain attempted until tested; never admit an unknown suffix or sibling development build by inference.

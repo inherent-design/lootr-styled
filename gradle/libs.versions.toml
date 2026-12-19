@@ -15,7 +15,7 @@ cloth = "15.0.166"
 junit = "6.1.3"
 gson = "2.10.1"
 error-prone-annotations = "2.54.0"
-reform = "0.8.2"
+reform = "0.9.0-dev.5"
 
 [libraries]
 fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-loader" }

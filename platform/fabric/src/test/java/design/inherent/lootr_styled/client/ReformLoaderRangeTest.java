@@ -13,19 +13,46 @@ final class ReformLoaderRangeTest {
       assertEquals(
           java.util.Objects.requireNonNull(System.getProperty("styled.reformBaseline")),
           policy.baseline());
-      assertEquals("0.8.0", policy.minimum());
-      var range =
-          net.fabricmc.loader.api.metadata.version.VersionPredicate.parse(
-              ">=" + policy.minimum() + " <" + policy.maximumExclusive());
-      assertEquals(java.util.Set.of(), policy.development());
-      assertTrue(
-          range.test(net.fabricmc.loader.api.Version.parse(policy.baseline()))
-              && policy.admits(policy.baseline()));
-      for (String version : new String[] {"0.8.0", "0.8.1", "0.8.99", "0.8.0+build.2"})
-        assertTrue(
-            range.test(net.fabricmc.loader.api.Version.parse(version)) && policy.admits(version));
+      assertEquals("0.9.0", policy.minimum());
+      assertEquals("0.10.0", policy.maximumExclusive());
+      java.util.List<String> declarations = new java.util.ArrayList<>();
+      try (var descriptor = ReformRuntime.class.getResourceAsStream("/fabric.mod.json")) {
+        assertNotNull(descriptor);
+        var metadata =
+            com.google.gson.JsonParser.parseString(
+                    new String(descriptor.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8))
+                .getAsJsonObject();
+        assertEquals("lootr_styled", metadata.get("id").getAsString());
+        var dependency = metadata.getAsJsonObject("depends").get("reform");
+        if (dependency.isJsonArray())
+          dependency.getAsJsonArray().forEach(value -> declarations.add(value.getAsString()));
+        else declarations.add(dependency.getAsString());
+      }
+      assertEquals(
+          java.util.Set.of(">=0.9.0 <0.10.0", "=0.9.0-dev.5"), java.util.Set.copyOf(declarations));
+      var ranges =
+          new java.util.ArrayList<net.fabricmc.loader.api.metadata.version.VersionPredicate>();
+      for (var declaration : declarations)
+        ranges.add(net.fabricmc.loader.api.metadata.version.VersionPredicate.parse(declaration));
+      assertEquals(java.util.Set.of("0.9.0-dev.5"), policy.development());
+      assertTrue(loaderAdmits(ranges, policy.baseline()) && policy.admits(policy.baseline()));
+      for (String version : new String[] {"0.9.0", "0.9.1", "0.9.99", "0.9.0+build.2"})
+        assertTrue(loaderAdmits(ranges, version) && policy.admits(version));
       for (String version :
           new String[] {
+            "0.8.0",
+            "0.8.1",
+            "0.8.2",
+            "0.8.99",
+            "0.8.0+build.2",
+            "0.9.0-dev.1",
+            "0.9.0-dev.2",
+            "0.9.0-dev.3",
+            "0.9.0-dev.4",
+            "0.9.0-dev.5+build.1",
+            "0.9.1-dev.1",
+            "0.10.0",
+            "0.10.0-rc.1",
             "0.5.99",
             "0.6.0",
             "0.6.1",
@@ -57,7 +84,6 @@ final class ReformLoaderRangeTest {
             "0.8.0-dev.7+build.1",
             "0.8.0-dev.5",
             "0.8.0-rc.2",
-            "0.9.0",
             "0.9.0-rc.1",
             "0.6.0-dev.1",
             "0.6.0-dev.2",
@@ -66,10 +92,16 @@ final class ReformLoaderRangeTest {
             "0.6.0-dev.5",
             "0.6.0-dev.6",
             "0.6.1-dev.1"
-          })
-        assertFalse(
-            range.test(net.fabricmc.loader.api.Version.parse(version)) && policy.admits(version));
+          }) assertFalse(loaderAdmits(ranges, version) && policy.admits(version));
     }
+  }
+
+  private static boolean loaderAdmits(
+      java.util.List<net.fabricmc.loader.api.metadata.version.VersionPredicate> ranges,
+      String value)
+      throws Exception {
+    var version = net.fabricmc.loader.api.Version.parse(value);
+    return ranges.stream().anyMatch(range -> range.test(version));
   }
 
   @Test

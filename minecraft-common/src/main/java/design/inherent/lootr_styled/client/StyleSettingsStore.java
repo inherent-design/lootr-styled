@@ -135,7 +135,7 @@ public final class StyleSettingsStore extends TextStore<ClientSettings> {
     try {
       return DataResult.success(ResourceId.parse(value));
     } catch (IllegalArgumentException invalid) {
-      return DataResult.error(() -> "Enter a complete profile ID, such as lootr_styled:default");
+      return DataResult.error(() -> "Use a full profile ID. Example: lootr_styled:default");
     }
   }
 
@@ -153,7 +153,7 @@ public final class StyleSettingsStore extends TextStore<ClientSettings> {
                   Issue.error(
                       "settings.format",
                       FieldPath.ROOT,
-                      "Check settings.json: it must use format 1 and valid appearance values")),
+                      "settings.json needs format 1. Check that appearance values are valid.")),
               true));
     }
   }

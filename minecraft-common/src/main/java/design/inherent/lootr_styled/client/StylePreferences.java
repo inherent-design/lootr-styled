@@ -33,8 +33,7 @@ public final class StylePreferences {
   private static final Component TITLE = Component.literal("Lootr: Styled");
   private static final ApplicationEffects EFFECTS =
       ApplicationEffects.root(
-          ApplicationEffects.Timing.EXPLICIT_RELOAD,
-          "Save settings, then reload resources to update appearance.");
+          ApplicationEffects.Timing.EXPLICIT_RELOAD, "Save settings, then reload resources.");
   static final ReferenceLimits REFERENCES = new ReferenceLimits(4096, 1048576, 64, 256, 4096);
   private static final List<StyleWorkflow> workflows = new ArrayList<>();
   private static final ReferenceTitles profileTitles = new ReferenceTitles(Map.of());
@@ -226,7 +225,7 @@ public final class StylePreferences {
             definition -> Optional.of(StyleSettingsImports.catalog()))
         .withDefaults(
             Component.literal("Defaults"),
-            Component.literal("Load default appearance settings into this draft."))
+            Component.literal("Load defaults without saving your settings."))
         .withReferenceTitles(StyleSettingsStore.PROFILES, profileTitles)
         .withSection(
             new design.inherent.reform.presentation.FormTarget.Section("group:selection"),
@@ -272,7 +271,7 @@ public final class StylePreferences {
     return profiles;
   }
 
-  private static FormPresentation presentation() {
+  static FormPresentation presentation() {
     var root = design.inherent.reform.definition.FieldPath.ROOT;
     var enabled = root.field("enabled");
     var models = root.field("models");
@@ -291,7 +290,7 @@ public final class StylePreferences {
                     models,
                     "lootr_styled.settings.models",
                     "Models",
-                    "Chest and barrel shapes, separate from artwork."),
+                    "Choose chest and barrel shapes."),
                 new FormCatalog.Section(
                     artwork,
                     "lootr_styled.settings.artwork",
@@ -306,7 +305,7 @@ public final class StylePreferences {
                     potTextures,
                     "lootr_styled.settings.pot_textures",
                     "Pot textures",
-                    "Auto uses compatible pot textures from resource packs.")));
+                    "Auto uses compatible resource-pack pot textures.")));
     var layout =
         new FormLayout(
             List.of(new FormLayout.Row("profiles", List.of(models, artwork))),
@@ -329,16 +328,16 @@ public final class StylePreferences {
   private static String help(design.inherent.reform.definition.FieldPath path) {
     var root = design.inherent.reform.definition.FieldPath.ROOT;
     if (path.equals(root.field("enabled")))
-      return "Enable styling. Turning it off keeps your profile selections.";
+      return "Enable styling on this client. Off keeps your profile selections.";
     if (path.equals(root.field("models")))
-      return "Choose chest and barrel shapes independently of artwork. Missing profiles keep their saved ID and use a native fallback.";
+      return "Choose shapes independently of artwork. Missing profiles keep their saved ID. They use a native fallback.";
     if (path.equals(root.field("artwork")))
-      return "Choose textures independently of models. Explicit Lootr resource-pack overrides keep precedence over Default artwork.";
+      return "Choose textures independently of models. Explicit Lootr texture overrides outrank Default.";
     if (path.equals(root.field("freshObjects")))
-      return "Auto uses supported Fresh Objects models when available. Off disables automatic model adaptation. Explicit Lootr models stay in effect.";
+      return "Auto adapts supported Fresh Objects models. Off disables automatic model adaptation. Explicit Lootr models still take precedence.";
     if (path.equals(root.field("potTextures")))
-      return "With Default artwork, Auto uses compatible pot textures from installed packs, including Redecorated Pot. Off keeps Lootr's body textures. Trim, decorations, and explicit Lootr overrides stay in effect. Save, then reload resources.";
-    return "Save settings, then reload resources to update appearance.";
+      return "With Default artwork, Auto adapts compatible pot textures, including Redecorated Pot. Off keeps Lootr's body textures. Trim, decorations, and explicit Lootr overrides remain. Save, then reload resources.";
+    return "Save settings, then reload resources.";
   }
 
   static void refreshProfiles() {
@@ -410,7 +409,7 @@ public final class StylePreferences {
         return design.inherent.reform.reference.ReferenceResolution.unavailable(
             stamp,
             design.inherent.reform.reference.ReferenceResolution.Status.UNAVAILABLE_CONTEXT,
-            "Profiles are unavailable; finish reloading resources or check resource details");
+            "Profiles unavailable. Finish any pending resource reload. Otherwise, use Inspect resources.");
       }
 
       @Override
@@ -419,7 +418,7 @@ public final class StylePreferences {
         return design.inherent.reform.reference.ReferencePage.unavailable(
             stamp,
             design.inherent.reform.reference.ReferencePage.Availability.UNAVAILABLE_CONTEXT,
-            "Profiles are unavailable; finish reloading resources or check resource details");
+            "Profiles unavailable. Finish any pending resource reload. Otherwise, use Inspect resources.");
       }
     };
   }

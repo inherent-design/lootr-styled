@@ -102,14 +102,12 @@ final class StylePreviewPlayback implements UiMountLifecycle, AutoCloseable {
                         Views.action(
                             "play",
                             text("Play"),
-                            text(
-                                "Run the four-second reference cycle. This changes only the preview."),
+                            text("Play a four-second preview cycle."),
                             command(true)),
                         Views.action(
                             "pause",
                             text("Pause"),
-                            text(
-                                "Hold the current preview pose. Changing Lid position also pauses playback."),
+                            text("Hold the current preview pose."),
                             command(false)))),
                 Views.text(
                     "playback-state", text("Playback"), UiText.from(status, Component::literal)),
@@ -117,7 +115,7 @@ final class StylePreviewPlayback implements UiMountLifecycle, AutoCloseable {
                     "playback-binding",
                     text(""),
                     text(
-                        "Both previews share playback. Animated textures use their first frame."))));
+                        "Both previews share playback. Animated textures show their first frame."))));
     return Views.managed(
         "playback-owner",
         this,
@@ -171,7 +169,7 @@ final class StylePreviewPlayback implements UiMountLifecycle, AutoCloseable {
         playing = start;
         setStatus(
             start
-                ? "Playing the preview-only opening and closing cycle."
+                ? "Playing the preview cycle."
                 : String.format(
                     Locale.ROOT, "Paused at lid position %.2f.", clock.sample(now).lid()));
         previousSample = null;

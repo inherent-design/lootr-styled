@@ -17,6 +17,8 @@ Inherit resource packs keeps installed resources; it does not disable packs or p
 
 If a selected Models or Artwork profile is missing or refused, that choice falls back independently and its saved ID is retained. Read the profile's Details or Inspect resources for the reason and selected resources.
 
+Use **Appearance → Inspect resources** for reload results and resource choices. **Profiles** contains the browser and editable exports; both views keep the same appearance draft.
+
 ## Compare without applying
 
 **A: Current appearance** uses the available applied appearance. **B: Selected appearance** shows your valid edited selection or a profile you are trying; when the prepared appearances match, B is hidden.
@@ -44,6 +46,8 @@ Ordinary scrolling moves the settings page. **Frame subject** fits the container
 Applied resources can also become unavailable, making A unavailable. Read the reported reason; this does not discard your draft or change the world appearance.
 
 ## Fresh Objects
+
+Open **Fresh Objects** for this integration. The appearance choices remain under **Appearance**.
 
 Fresh Animations + FA+Objects is the intended companion setup for Styled's visuals. Both packs are optional.
 

@@ -1,6 +1,7 @@
 package design.inherent.lootr_styled.client;
 
 import design.inherent.reform.definition.DocumentId;
+import design.inherent.reform.definition.FieldPath;
 import design.inherent.reform.minecraft.client.ClientEditingWorkflow;
 import design.inherent.reform.minecraft.client.ClientEditor;
 import design.inherent.reform.minecraft.client.ClientForm;
@@ -11,11 +12,13 @@ import design.inherent.reform.operation.OperationScope;
 import design.inherent.reform.owner.CommitReceipt;
 import design.inherent.reform.owner.OwnerContext;
 import design.inherent.reform.owner.PolicyRefusal;
+import design.inherent.reform.presentation.FormSelection;
 import design.inherent.reform.value.ValueTypes;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -89,31 +92,7 @@ final class StyleWorkflow implements AutoCloseable {
                 scope.submit(save, OperationDescriptor.EntryPoint.GUI, StyleOperations.Signal.RUN),
             this::isOpen,
             StyleOperations::describe);
-    var placement =
-        new ClientWorkflowLayout.Placement(
-            StyleWorkspace.APPEARANCE,
-            form.route(),
-            Component.literal("Appearance"),
-            Optional.empty());
-    var layout =
-        new ClientWorkflowLayout(
-            List.of(
-                new ClientWorkflowLayout.Group(
-                    List.of(StyleWorkspace.settings()),
-                    List.of(placement),
-                    List.of(
-                        saveAction,
-                        operations.action(StyleOperations.Action.RELOAD),
-                        operations.action(StyleOperations.Action.RETRY))),
-                new ClientWorkflowLayout.Group(
-                    List.of(StyleWorkspace.profiles()),
-                    List.of(),
-                    List.of(
-                        operations.action(StyleOperations.Action.EXPORT_ARTWORK),
-                        operations.action(StyleOperations.Action.EXPORT_MODEL),
-                        operations.action(StyleOperations.Action.FOLDER),
-                        operations.action(StyleOperations.Action.DETAILS)))),
-            List.of());
+    var layout = layout(form.route(), saveAction, operations::action);
     workflow =
         ClientEditingWorkflow.open(
             parent,
@@ -123,12 +102,60 @@ final class StyleWorkflow implements AutoCloseable {
                 form.route(), () -> workflow.graphics(StyleWorkspace.PREVIEW_LIMITS, 2)));
   }
 
+  static ClientWorkflowLayout layout(
+      DocumentId route,
+      ClientWorkflowLayout.Action<?> saveAction,
+      Function<StyleOperations.Action, ClientWorkflowLayout.Action<?>> action) {
+    var placement =
+        new ClientWorkflowLayout.Placement(
+            StyleWorkspace.APPEARANCE,
+            route,
+            Component.literal("Appearance"),
+            new FormSelection.Fields(
+                List.of(
+                    FieldPath.ROOT.field("enabled"),
+                    StyleProfileViews.MODELS.field(),
+                    StyleProfileViews.ARTWORK.field(),
+                    FieldPath.ROOT.field("potTextures"))));
+    return new ClientWorkflowLayout(
+        List.of(
+            new ClientWorkflowLayout.Group(
+                    List.of(StyleWorkspace.settings()),
+                    List.of(placement),
+                    List.of(
+                        saveAction,
+                        action.apply(StyleOperations.Action.RELOAD),
+                        action.apply(StyleOperations.Action.RETRY),
+                        action.apply(StyleOperations.Action.DETAILS)))
+                .withNavigation(ClientWorkflowLayout.GroupNavigation.PAGE),
+            new ClientWorkflowLayout.Group(
+                    List.of(StyleWorkspace.freshObjects()),
+                    List.of(
+                        new ClientWorkflowLayout.Placement(
+                            StyleWorkspace.FRESH_OBJECTS,
+                            route,
+                            Component.literal("Fresh Objects"),
+                            new FormSelection.Subtree(FieldPath.ROOT.field("freshObjects")),
+                            Component.literal("Fresh Animations + FA+Objects chest models."),
+                            Set.of())),
+                    List.of())
+                .withNavigation(ClientWorkflowLayout.GroupNavigation.PAGE),
+            new ClientWorkflowLayout.Group(
+                    List.of(StyleWorkspace.profiles()),
+                    List.of(),
+                    List.of(
+                        action.apply(StyleOperations.Action.EXPORT_ARTWORK),
+                        action.apply(StyleOperations.Action.EXPORT_MODEL),
+                        action.apply(StyleOperations.Action.FOLDER)))
+                .withNavigation(ClientWorkflowLayout.GroupNavigation.PAGE)),
+        List.of());
+  }
+
   private void requireSubmission(ClientEditor<?> editor) {
     if (application.reloading())
       throw new PolicyRefusal("resources.busy", "Resource reload is running");
     if (!editor.canSubmit())
-      throw new PolicyRefusal(
-          "settings.pending", "Finish or correct the current edit before saving");
+      throw new PolicyRefusal("settings.pending", "Finish or correct edits before saving.");
   }
 
   private Optional<Component> blocked() {
@@ -145,7 +172,7 @@ final class StyleWorkflow implements AutoCloseable {
       try {
         requireSubmission(workflow.editor(document.document()));
       } catch (PolicyRefusal refused) {
-        return Optional.of(Component.literal("Correct the current edit before saving"));
+        return Optional.of(Component.literal("Finish or correct edits before saving."));
       }
     }
     return Optional.empty();

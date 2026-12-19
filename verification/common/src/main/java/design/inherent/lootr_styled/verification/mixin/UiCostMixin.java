@@ -1,6 +1,7 @@
 package design.inherent.lootr_styled.verification.mixin;
 
 import design.inherent.lootr_styled.verification.FrameAudit;
+import design.inherent.lootr_styled.verification.ScalarGestureTrace;
 import design.inherent.lootr_styled.verification.UiCostAudit;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,6 +15,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
     targets = "design.inherent.reform.minecraft.client.ClientEditingWorkflow$Overview",
     remap = false)
 abstract class UiCostMixin {
+  @Inject(method = "init", at = @At("HEAD"))
+  private void lootrStyled$beforeInit(CallbackInfo callback) {
+    ScalarGestureTrace.rebuild("overview-init-head", this);
+  }
+
+  @Inject(method = "init", at = @At("RETURN"))
+  private void lootrStyled$afterInit(CallbackInfo callback) {
+    ScalarGestureTrace.rebuild("overview-init-return", this);
+  }
+
   @Inject(
       method = "render(Ldesign/inherent/reform/minecraft/client/FormCanvas;IIF)V",
       at = @At("HEAD"))

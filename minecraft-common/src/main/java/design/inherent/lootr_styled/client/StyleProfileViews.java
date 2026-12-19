@@ -54,10 +54,9 @@ final class StyleProfileViews {
             parts.graphics(StyleWorkspace.PREVIEW_LIMITS, 2),
             "Appearance preview");
     preview.edited().activateAfterSelection(List.of(models, artwork));
-    return Views.browser(
+    return Views.row(
         "appearance-profiles",
-        12,
-        12,
+        new UiLayout.Row(12, 12),
         List.of(
             Views.frame(
                 "selection-width",
@@ -99,7 +98,7 @@ final class StyleProfileViews {
             new ReferencePickerView.Presentation<>(
                 text("Profiles"),
                 text(
-                    "Preview a profile without changing your settings. Select it for Models or Artwork when you want to use it."),
+                    "Try profiles without changing your selections. Select for Models or Artwork to edit. Preview my selections returns to your draft."),
                 text("Available profiles"),
                 text("Search profiles"),
                 List.of(
@@ -115,7 +114,7 @@ final class StyleProfileViews {
                 Views.action(
                     "models",
                     text("Try for Models"),
-                    text("Preview the inspected profile's models without selecting or saving it."),
+                    text(""),
                     command(
                         preview,
                         () ->
@@ -123,7 +122,7 @@ final class StyleProfileViews {
                 Views.action(
                     "artwork",
                     text("Try for Artwork"),
-                    text("Preview the inspected profile's artwork without selecting or saving it."),
+                    text(""),
                     command(
                         preview,
                         () ->
@@ -133,8 +132,7 @@ final class StyleProfileViews {
                 Views.action(
                     "draft",
                     text("Preview my selections"),
-                    text(
-                        "Return to the settings being edited without saving or reloading resources."),
+                    text(""),
                     command(preview, preview.edited()::draft))));
     return Views.column(
         "profiles",
@@ -180,7 +178,7 @@ final class StyleProfileViews {
             picker,
             new ReferencePickerView.Presentation<>(
                 text("Choose a profile"),
-                text("Choosing a row changes " + caption + " in this draft."),
+                text("Select " + caption + " for this draft."),
                 text("Available profiles"),
                 text("Search profiles"),
                 List.of(new ReferencePickerView.RoleAction<>(role, text("Select for " + caption))),
@@ -224,13 +222,12 @@ final class StyleProfileViews {
         .label(text("Container"))
         .help(
             text(
-                "Preview chests and barrels here. Check other container textures in the world. Pose controls keep their values when you switch containers."));
+                "Preview chests and barrels here. Check other textures in the world. Switching containers keeps their pose settings."));
     builder
         .toggle(
             "looted", new UiLens<>(StyleGraphicSubject::looted, StyleGraphicSubject::withLooted))
         .label(text("Looted appearance"))
-        .help(
-            text("Preview this player or team's looted appearance, not the container's contents."));
+        .help(text("Show the looted look in previews. This does not inspect container contents."));
     var context = builder.context();
     var barrel =
         context.equalTo(
@@ -252,9 +249,7 @@ final class StyleProfileViews {
                     "open",
                     new UiLens<>(StyleGraphicSubject::open, StyleGraphicSubject::withBarrelOpen))
                 .label(text("Barrel open"))
-                .help(
-                    text(
-                        "Preview the barrel's physical open state, independently of loot appearance.")));
+                .help(text("Show an open barrel in previews. Looted appearance stays separate.")));
     builder.when(
         "chest-pose",
         chest,
@@ -265,9 +260,7 @@ final class StyleProfileViews {
                     StyleGraphicSubject.LID_TYPE,
                     new UiLens<>(StyleGraphicSubject::lid, StyleGraphicSubject::withLid))
                 .label(text("Lid position"))
-                .help(
-                    text(
-                        "0 is closed; 1 is open. Setting a manual pose pauses playback; it does not change the world."))
+                .help(text("0 is closed; 1 is open. Moving the lid pauses playback."))
                 .presentation(NumberControlMode.SLIDER_WITH_INPUT));
   }
 

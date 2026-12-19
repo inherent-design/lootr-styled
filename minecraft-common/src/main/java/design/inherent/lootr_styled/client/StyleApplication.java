@@ -162,7 +162,7 @@ public final class StyleApplication {
               } catch (IOException unavailable) {
                 throw new Refusal(
                     Code.SOURCE_UNAVAILABLE,
-                    "Couldn't read settings.json; check the file and its permissions before reloading",
+                    "Couldn't read settings.json. Check the file and permissions.",
                     unavailable);
               }
               if (!selected.valid())
@@ -170,7 +170,7 @@ public final class StyleApplication {
                     Code.SOURCE_UNAVAILABLE, "Check settings.json before reloading resources");
               if (expected.isPresent() && !expected.orElseThrow().equals(selected.revision()))
                 throw new Refusal(
-                    Code.SOURCE_CHANGED, "Settings changed; review them before reloading");
+                    Code.SOURCE_CHANGED, "Settings changed. Review them before reloading.");
               revision.set(Optional.of(selected.revision()));
               return selected.revision();
             })
@@ -193,7 +193,7 @@ public final class StyleApplication {
                                   return problem(
                                       State.FAILED,
                                       Code.GENERATION_MISMATCH,
-                                      "Resources did not publish the saved settings; review resource details",
+                                      "Saved settings were not confirmed applied. Use Inspect resources.",
                                       Optional.of(captured));
                                 var observation =
                                     new Result(
@@ -218,7 +218,7 @@ public final class StyleApplication {
                             } catch (IOException unavailable) {
                               throw new Refusal(
                                   Code.SOURCE_UNAVAILABLE,
-                                  "Resources reloaded, but settings.json couldn't be checked; inspect the file before retrying",
+                                  "Resources reloaded. Couldn't check settings.json afterward. Inspect the file before retrying.",
                                   unavailable);
                             }
                           })
@@ -229,14 +229,14 @@ public final class StyleApplication {
                                   return observationProblem(
                                       State.REFUSED,
                                       Code.SOURCE_CHANGED,
-                                      "Settings changed during reload; review the current file",
+                                      "Settings changed during reload. Review settings.json before retrying.",
                                       revision.get(),
                                       confirmed.get());
                                 if (!publication.get().generation().equals(observed.generation()))
                                   return observationProblem(
                                       State.UNKNOWN,
                                       Code.GENERATION_MISMATCH,
-                                      "Another reload replaced this result; inspect resources before retrying",
+                                      "Another reload replaced this result. Inspect resources before retrying.",
                                       revision.get(),
                                       confirmed.get());
                                 return observed;
@@ -265,8 +265,8 @@ public final class StyleApplication {
                     started.get() ? State.UNKNOWN : State.CANCELLED,
                     Code.CANCELLED,
                     started.get()
-                        ? "Cancellation requested after reload started; inspect resources before retrying"
-                        : "Reload cancelled; saved settings remain",
+                        ? "Cancellation requested after reload started. Inspect resources before retrying."
+                        : "Reload cancelled. Saved settings remain.",
                     revision.get(),
                     confirmed.get());
               if (!context.isOpen())
@@ -280,7 +280,7 @@ public final class StyleApplication {
               return problem(
                   State.FAILED,
                   Code.NATIVE_FAILURE,
-                  "Couldn't reload resources. Saved settings remain; inspect the client log before retrying.",
+                  "Couldn't reload resources. Saved settings remain. Inspect the client log before retrying.",
                   revision.get());
             });
     var response = new CompletableFuture<Result>();

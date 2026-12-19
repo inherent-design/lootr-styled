@@ -179,7 +179,10 @@ final class PreviewAuthorityProbe {
                       Component.literal("Review owner"),
                       List.of(
                           new ClientWorkflowLayout.Placement(
-                              route, route, Component.literal("Appearance"), Optional.empty())),
+                              route,
+                              route,
+                              Component.literal("Appearance"),
+                              new design.inherent.reform.presentation.FormSelection.All())),
                       List.of())),
               List.of(
                   new ClientWorkflowLayout.ReviewScope(

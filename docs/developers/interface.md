@@ -2,6 +2,8 @@
 
 Write for the person using the control, then put developer detail in a clearly separate context. Use familiar words and established captions, without marketing, dramatic fragments, or implementation-first labels.
 
+Aim for five or six words per routine sentence when meaning permits. Use another short sentence for a needed condition; keep exact units, placeholders, action names, and safe recovery even when they need more words. Labels can be shorter than sentences.
+
 ## Prose, lists, and tables
 
 Use one to four sentences per ordinary prose paragraph, usually about two. Paragraphs introduce context, explain a relationship, or mark a context switch; do not pad them to hit a count.
@@ -26,11 +28,21 @@ Selectors show a profile's optional `title`, falling back to its ID. Keep the ex
 
 ## Navigation and responsive layout
 
-Use re:form's public layout declarations. Appearance groups Enabled, Fresh Objects, and Pot textures under Styling, and Models/Artwork under Profile selection. Shared rows stack in authored order when measured content does not fit; values and validation stay independent.
+Use re:form's public layout declarations. Appearance groups Enabled and Pot textures under Styling, and Models/Artwork under Profile selection. Fresh Objects contains the automatic chest-model integration.
+
+The Appearance row stacks in authored order when width no longer fits. Tall content scrolls within the wide columns. Values and validation stay independent.
+
+Below a control's declared minimum, show the shared layout limit rather than clipped controls. Widening the window restores access without changing values.
 
 Navigation follows that rendered order. re:form owns chooser structure, manual-ID containment, and action presentation; Styled supplies grouping, metadata, wording, and effects.
 
+Choose navigation depth from the actual tasks. Styled is client-only, so Client is not a useful split: prefer direct feature pages or a meaningful concern → feature grouping. Use mod → feature for integrations only when that grouping helps discovery, and add host distinctions only for real client, server, or world differences. Keep integration participants in help, search, or Information; a navigation label is not a dependency requirement.
+
+Keep one native navigation route per task and reuse the original document, draft, and history. Do not add a parallel single-page selector or another document inventory. Profiles remains a browsing, trying, selecting, and export task; saving, reload, retry, and Inspect resources stay with appearance settings. A menu change must retain complete custom sections and their canonical field controls, status, and Information.
+
 Keep field help to its purpose. Put source precedence, fallback rules, application detail, and adapter diagnostics in contextual information. Quiet setting facts and labeled alternatives describe the same observations; labels must not substitute for actual applicability, readiness, or running state.
+
+Keep ordinary help stable when a choice is unavailable. Describe availability through the original guard, status, Information, and narration rather than appending repeated inactive notices to help. A navigation label does not create a dependency or permission; Fresh Objects and pot adaptation keep their own requirements and fallbacks.
 
 When wording changes layout, check affected wrapping, narrow windows, text scale, keyboard focus, and narration. Preserve translation keys and arguments where meaning is unchanged, including plurals, units, sentinels, and fallback meanings. Use text alongside color/icons. [Verification](verification.md#development-settings-interface) records the checks performed; it does not promise accessibility in every language.
 

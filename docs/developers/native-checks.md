@@ -60,7 +60,7 @@ The viewport case preserves the original owner, complete draft, and preparation 
 
 It does not release/repress, reset, or extend the deadline to manufacture a pass.
 
-Navigation observers await the actual `REVEALED` attempt before inspecting or driving a mounted view. Actor admission or a handled callback alone does not establish that the target view is ready.
+Typed navigation observers await the actual `REVEALED` attempt before inspecting or driving a mounted view. For native history buttons, await the expected current destination and its live controls. Actor admission or a handled callback alone does not establish that the target view is ready.
 
 Reacquire controls after a rebuild; retired controls are refusal tests. Await Undo and other asynchronous readiness before the next action, and never use a direct actor edit to bypass mounted widget input.
 
@@ -68,15 +68,15 @@ Reacquire controls after a rebuild; retired controls are refusal tests. Await Un
 
 These cases keep the production owner and shared renderer while isolating comparison, save status, or creator workflows. Use the same prepare/access/run procedure above; a scoped result does not establish the other cases.
 
-| Selection                            | Scope                                                                                                                                                  |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--semantic-comparison`              | Retained coupled-scene comparison; use `--motion-comparison` for the current independent branch implementation                                         |
-| `--motion-comparison`                | Original loaded A and validated B, Play/Pause, projected lid edits, stale-port retirement, synchronized drawn phases, and final aggregate retirement   |
-| `--saved-status`                     | Native draft change, Save settings without reload, Saved; reload needed, then explicit reload of that saved revision                                   |
-| `--creator-journey`                  | Actual export, an automated PNG edit in the owned copy, discovery, audition, explicit Artwork selection, Save/reload, and refreshed A                  |
-| `--creator-journey --creator-barrel` | An exported barrel model with a new surface PNG, separate role auditions/selections, and Save/reload into A                                            |
-| `--graphics-only --motion-geometry`  | Isolated evaluated chest pose meshes through the public renderer; endpoint samples do not establish continuous playback                                |
-| `--graphics-only --state-grid`       | Twelve static ordinary/trapped/barrel subjects with independent loot and pose axes, visible fixture labels, narration, resource hashes, and retirement |
+| Selection                            | Scope                                                                                                                                                                                           |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--semantic-comparison`              | Retained coupled-scene comparison; use `--motion-comparison` for the current independent branch implementation                                                                                  |
+| `--motion-comparison`                | Original loaded A and validated B, Play/Pause, projected lid edits, stale-port retirement, synchronized drawn phases, and final aggregate retirement                                            |
+| `--saved-status`                     | Native edit, separate Save/reload, combined Save and reload, hidden-field history/defaults, dirty page Back/Forward, and Profiles/Appearance return with the same owner and no navigation write |
+| `--creator-journey`                  | Actual export, an automated PNG edit in the owned copy, discovery, audition, explicit Artwork selection, Save/reload, and refreshed A                                                           |
+| `--creator-journey --creator-barrel` | An exported barrel model with a new surface PNG, separate role auditions/selections, and Save/reload into A                                                                                     |
+| `--graphics-only --motion-geometry`  | Isolated evaluated chest pose meshes through the public renderer; endpoint samples do not establish continuous playback                                                                         |
+| `--graphics-only --state-grid`       | Twelve static ordinary/trapped/barrel subjects with independent loot and pose axes, visible fixture labels, narration, resource hashes, and retirement                                          |
 
 For the changing-preview path, prepare `--mode native --motion-comparison` without optional rigs, or `--mode fresh --motion-comparison` for the pinned optional stack.
 

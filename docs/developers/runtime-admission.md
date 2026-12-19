@@ -6,9 +6,9 @@ Engineering inputs, accepted installed versions, and pack selections are separat
 
 [gradle/reform.json](../../gradle/reform.json) records the exact four-target build hashes, API bounds, and any reviewed development exceptions. The build generates loader declarations and the early guard policy from those facts.
 
-The stable API family is `>=0.8.0 <0.9.0` on Fabric and `[0.8.0,0.9.0)` on NeoForge. Compatible patches within that family do not require an engineering-pin update just to start; the exact build baseline remains in the manifest.
+The stable API family is `>=0.9.0 <0.10.0` on Fabric and `[0.9.0,0.10.0)` on NeoForge. Compatible patches within that family do not require an engineering-pin update just to start; the exact build baseline remains in the manifest.
 
-Both entrypoints inspect raw installed metadata before registering settings, workers, owners, or listeners. Beta, snapshot, unknown version schemes, and unlisted prereleases are refused; no private exceptions are declared by the current manifest.
+Both entrypoints inspect raw installed metadata before registering settings, workers, owners, or listeners. Beta, snapshot, unknown version schemes, and unlisted prereleases are refused; the current development build admits only the exact candidate recorded in the manifest.
 
 re:form is mandatory even when Enabled, Fresh Objects, or Pot textures is Off. Optional rendering fallback cannot replace the settings library.
 

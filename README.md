@@ -15,7 +15,7 @@ Install Lootr, [re:form](https://github.com/inherent-design/reform/releases), an
 | Component                                                     | Requirement                          | Setup                                                        |
 | ------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------ |
 | Lootr                                                         | Required                             | Follow its own dependency instructions as well               |
-| re:form                                                       | Required                             | Use a stable `0.8.x` release for the settings interface      |
+| re:form                                                       | Required                             | Use the library version required by your Styled download     |
 | Fresh Animations                                              | Optional                             |                                                              |
 | FA+Objects                                                    | Optional                             |                                                              |
 | Entity Model Features (EMF) and Entity Texture Features (ETF) | Required for the optional pack setup | Use the versions required by Fresh Animations and FA+Objects |

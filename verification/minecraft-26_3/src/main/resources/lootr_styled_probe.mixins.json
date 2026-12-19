@@ -29,7 +29,10 @@
     "ScrollInputMixin",
     "CompositionProbeMixin",
     "PlaybackMembershipProbeMixin",
-    "PreviewEntryDemandProbeMixin"
+    "PreviewEntryDemandProbeMixin",
+    "ScalarGestureTraceMixin",
+    "HostGestureTraceMixin",
+    "FormGestureTraceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

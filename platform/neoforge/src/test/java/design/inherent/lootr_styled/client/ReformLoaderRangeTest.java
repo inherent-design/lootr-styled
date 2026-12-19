@@ -13,8 +13,9 @@ final class ReformLoaderRangeTest {
       assertEquals(
           java.util.Objects.requireNonNull(System.getProperty("styled.reformBaseline")),
           policy.baseline());
-      assertEquals("0.8.0", policy.minimum());
-      assertEquals(java.util.Set.of(), policy.development());
+      assertEquals("0.9.0", policy.minimum());
+      assertEquals("0.10.0", policy.maximumExclusive());
+      assertEquals(java.util.Set.of("0.9.0-dev.5"), policy.development());
       String metadata;
       try (var declaration =
           ReformRuntime.class.getResourceAsStream("/META-INF/neoforge.mods.toml")) {
@@ -33,16 +34,29 @@ final class ReformLoaderRangeTest {
                   new org.apache.maven.artifact.versioning.DefaultArtifactVersion(
                       policy.baseline()))
               && policy.admits(policy.baseline()));
-      for (String version : new String[] {"0.8.0", "0.8.1", "0.8.99", "0.8.0+build.2"})
+      for (String version : new String[] {"0.9.0", "0.9.1", "0.9.99", "0.9.0+build.2"})
         assertTrue(
             range.containsVersion(
                     new org.apache.maven.artifact.versioning.DefaultArtifactVersion(version))
                 && policy.admits(version));
       assertTrue(
           range.containsVersion(
-              new org.apache.maven.artifact.versioning.DefaultArtifactVersion("0.9.0-rc.1")));
+              new org.apache.maven.artifact.versioning.DefaultArtifactVersion("0.10.0-rc.1")));
       for (String version :
           new String[] {
+            "0.8.0",
+            "0.8.1",
+            "0.8.2",
+            "0.8.99",
+            "0.8.0+build.2",
+            "0.9.0-dev.1",
+            "0.9.0-dev.2",
+            "0.9.0-dev.3",
+            "0.9.0-dev.4",
+            "0.9.0-dev.5+build.1",
+            "0.9.1-dev.1",
+            "0.10.0",
+            "0.10.0-rc.1",
             "0.5.99",
             "0.6.0",
             "0.6.1",
@@ -74,7 +88,6 @@ final class ReformLoaderRangeTest {
             "0.8.0-dev.7+build.1",
             "0.8.0-dev.5",
             "0.8.0-rc.2",
-            "0.9.0",
             "0.9.0-rc.1",
             "0.6.0-dev.1",
             "0.6.0-dev.2",

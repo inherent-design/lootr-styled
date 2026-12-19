@@ -8,9 +8,14 @@ import design.inherent.lootr_styled.client.StylePreferences;
 import design.inherent.lootr_styled.client.StyleSettingsStore;
 import design.inherent.lootr_styled.profile.ClientSettings;
 import design.inherent.reform.definition.FieldPath;
+import design.inherent.reform.edit.DraftLimits;
+import design.inherent.reform.edit.DraftNode;
+import design.inherent.reform.edit.DraftTree;
+import design.inherent.reform.minecraft.client.ClientDestination;
 import design.inherent.reform.minecraft.client.ClientEditingWorkflow;
 import design.inherent.reform.minecraft.client.ClientEditor;
 import design.inherent.reform.minecraft.client.ClientGraphicHost;
+import design.inherent.reform.presentation.DestinationId;
 import design.inherent.reform.presentation.graphics.GraphicLimits;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,6 +35,8 @@ final class SavedStatusProbe {
   private final Path settings;
   private final byte[] original;
   private final ClientSettings expected;
+  private final String initialFresh;
+  private final DraftNode declaredDefaults;
   private final UUID generation;
   private final JsonObject result = new JsonObject();
   private final JsonArray captions = new JsonArray();
@@ -39,12 +46,31 @@ final class SavedStatusProbe {
   private FrameCapture capture;
   private UUID appliedGeneration;
   private long combinedFocusFrame = -1;
+  private int combinedControlIdentity;
+  private byte[] navigationSource;
+  private DraftNode beforeDefaults;
+  private DraftNode historyDraft;
+  private UUID historyGeneration;
+  private ClientDestination historyBackTarget, historyForwardTarget;
 
   SavedStatusProbe(Minecraft mc) throws Exception {
+    result.addProperty("nativePid", ProcessHandle.current().pid());
+    result.addProperty(
+        "nativeStart", ProcessHandle.current().info().startInstant().orElseThrow().toString());
     parent = NativeUi.current();
     settings = ClientRuntime.configuration().root().resolve("settings.json");
     original = Files.readAllBytes(settings);
     var saved = ClientSettings.parse(original);
+    initialFresh = saved.fresh().name();
+    if (saved.fresh() != ClientSettings.DEFAULTS.fresh())
+      throw new IllegalStateException(
+          "Saved-status fixture needs the declared Fresh Objects default");
+    declaredDefaults =
+        DraftTree.from(
+                StyleSettingsStore.DEFINITION.type(),
+                ClientSettings.DEFAULTS,
+                DraftLimits.CONFIGURATION)
+            .root();
     expected =
         new ClientSettings(
             saved.enabled(),
@@ -52,7 +78,8 @@ final class SavedStatusProbe {
             saved.artwork(),
             saved.fresh() == ClientSettings.Fresh.AUTO
                 ? ClientSettings.Fresh.OFF
-                : ClientSettings.Fresh.AUTO);
+                : ClientSettings.Fresh.AUTO,
+            saved.potTextures());
     generation = PreviewProbeAccess.generation(PreviewProbeAccess.activePack());
     workflow = StylePreferences.open(parent);
     host =
@@ -73,13 +100,36 @@ final class SavedStatusProbe {
       throw new IllegalStateException(
           "The original custom controls failed: " + editor.form().controlReport(),
           editor.form().controlFailure().orElse(null));
-    if (phase < 12
+    if (phase != 12
         && (NativeUi.current() != root || workflow.editor(StyleSettingsStore.DEFINITION) != editor))
       throw new IllegalStateException("Status actions replaced the original editor or screen");
     if (editor.busy()) return null;
     switch (phase) {
       case 0 -> {
         if (!editor.canSubmit() || editor.form().fieldControl(FRESH).isEmpty()) return null;
+        var location =
+            UiProbe.children(root).stream()
+                .filter(AbstractWidget.class::isInstance)
+                .map(AbstractWidget.class::cast)
+                .filter(
+                    widget -> widget.getClass().getName().endsWith("WorkspaceHeader$LocationText"))
+                .map(widget -> widget.getMessage().getString())
+                .toList();
+        if (!location.contains("Fresh Objects")
+            || location.stream()
+                .anyMatch(label -> !java.util.Set.of("Home", "Fresh Objects").contains(label)))
+          throw new IllegalStateException("Fresh Objects has the wrong location: " + location);
+        var labels = new JsonArray();
+        location.forEach(labels::add);
+        result.add("integrationBreadcrumb", labels);
+        result.addProperty("integrationLocationMatchesDestination", true);
+        if (UiProbe.hasButton(root, "Inspect resources")
+            || UiProbe.hasButton(root, "Export editable artwork"))
+          throw new IllegalStateException("Integration contains another task's operations");
+        for (var key : java.util.List.of("enabled", "models", "artwork", "potTextures"))
+          if (editor.form().fieldControl(FieldPath.ROOT.field(key)).isPresent())
+            throw new IllegalStateException(
+                "Integration exposes a native appearance field: " + key);
         if (!editor.form().focusField(FRESH) || !NativeBindings.activateFocused(root))
           throw new IllegalStateException("Fresh Objects rejected native keyboard activation");
         next(1);
@@ -90,9 +140,14 @@ final class SavedStatusProbe {
           throw new IllegalStateException("Draft activation wrote settings");
         result.addProperty("dirtyDoesNotWrite", true);
         pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
-        next(2);
+        next(15);
       }
       case 2 -> {
+        hiddenFieldUnchangedSource();
+        if (!UiProbe.hasButton(root, "Inspect resources")
+            || UiProbe.hasButton(root, "Export editable artwork"))
+          throw new IllegalStateException(
+              "Native resource actions are grouped under the wrong task");
         if (!press("Save settings")) return null;
         next(3);
       }
@@ -152,6 +207,7 @@ final class SavedStatusProbe {
                 PreviewProbeAccess.generation(PreviewProbeAccess.activePack())))
           throw new IllegalStateException("The second draft edit saved or applied itself");
         result.addProperty("combinedDraftDoesNotWriteOrApply", true);
+        pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
         next(9);
       }
       case 9 -> {
@@ -162,9 +218,18 @@ final class SavedStatusProbe {
           if (!UiProbe.focusControl(root, button))
             throw new IllegalStateException("The combined action is not attached");
           combinedFocusFrame = FrameAudit.rootSequence(root);
+          combinedControlIdentity = System.identityHashCode(button);
           return null;
         }
         if (FrameAudit.rootSequence(root) < combinedFocusFrame + 2) return null;
+        var focus = new JsonObject();
+        focus.addProperty("initialControlIdentity", combinedControlIdentity);
+        focus.addProperty("currentControlIdentity", System.identityHashCode(button));
+        focus.addProperty("active", button.active);
+        focus.addProperty("focusedPath", UiProbe.focusedPath(root, button));
+        focus.addProperty("windowActive", mc.isWindowActive());
+        focus.addProperty("focused", button.isFocused());
+        result.add("combinedFocus", focus);
         if (!button.active || !UiProbe.focusedPath(root, button))
           throw new IllegalStateException("The combined action lost native admission");
         NativeBindings.press(button);
@@ -203,9 +268,184 @@ final class SavedStatusProbe {
           throw new IllegalStateException("Combined application retained a stale field status");
         if (!image(mc, "status-combined")) return null;
         result.addProperty("combinedAppliedRevisionQuiet", true);
+        if (!editor.form().focusField(FRESH) || !NativeBindings.activateFocused(root))
+          throw new IllegalStateException("Page history could not stage its original Fresh edit");
+        next(33);
+      }
+      case 33 -> {
+        if (!rawFresh().equals(expected.fresh().name())
+            || !editor.view().dirty()
+            || !editor.canSubmit()) return null;
+        navigationSource = Files.readAllBytes(settings);
+        historyBackTarget = workflow.navigation().current().orElseThrow();
+        historyDraft = editor.view().snapshot().orElseThrow().draft().root();
+        historyGeneration = PreviewProbeAccess.generation(PreviewProbeAccess.activePack());
+        result.addProperty("pageHistoryDirtyDraft", true);
+        pending =
+            WorkflowReveal.view(
+                workflow,
+                StyleSettingsStore.DEFINITION,
+                DestinationId.parse("lootr_styled:profiles_page"));
+        next(13);
+      }
+      case 13 -> {
+        if (!UiProbe.hasButton(root, "Try for Models")
+            || !UiProbe.hasButton(root, "Try for Artwork")) return null;
+        if (UiProbe.hasButton(root, "Inspect resources")
+            || !UiProbe.hasButton(root, "Export editable artwork")
+            || !UiProbe.hasButton(root, "Export barrel model")
+            || workflow
+                .componentFailure(DestinationId.parse("lootr_styled:profiles_page"))
+                .isPresent())
+          throw new IllegalStateException("Profiles lost its original controls or task grouping");
+        if (!Arrays.equals(navigationSource, Files.readAllBytes(settings))
+            || workflow.documents().size() != 1)
+          throw new IllegalStateException("Profiles navigation wrote settings or added an owner");
+        if (!image(mc, "status-profiles")) return null;
+        result.addProperty("profilesKeepsOwnerAndTaskActions", true);
+        historyUnchanged();
+        historyForwardTarget = workflow.navigation().current().orElseThrow();
+        result.addProperty("historyBackTarget", historyBackTarget.toString());
+        result.addProperty("historyForwardTarget", historyForwardTarget.toString());
+        next(29);
+      }
+      case 29 -> {
+        if (!press("Back")) return null;
+        next(30);
+      }
+      case 30 -> {
+        if (!workflow.navigation().current().filter(historyBackTarget::equals).isPresent()
+            || editor.form().fieldControl(FRESH).isEmpty()) return null;
+        historyUnchanged();
+        if (UiProbe.hasButton(root, "Try for Models"))
+          throw new IllegalStateException("Back retained the Profiles page");
+        result.addProperty("nativePageBack", true);
+        next(31);
+      }
+      case 31 -> {
+        if (!press("Forward")) return null;
+        next(32);
+      }
+      case 32 -> {
+        if (!workflow.navigation().current().filter(historyForwardTarget::equals).isPresent()
+            || !UiProbe.hasButton(root, "Try for Models")) return null;
+        historyUnchanged();
+        if (editor.form().fieldControl(FRESH).isPresent())
+          throw new IllegalStateException("Forward retained the Fresh Objects page");
+        result.addProperty("nativePageForward", true);
+        pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
+        next(14);
+      }
+      case 14 -> {
+        if (!UiProbe.hasButton(root, "Inspect resources")) return null;
+        if (workflow.editor(StyleSettingsStore.DEFINITION) != editor
+            || !Arrays.equals(navigationSource, Files.readAllBytes(settings)))
+          throw new IllegalStateException("Returning to Settings replaced its draft or source");
+        result.addProperty("settingsInspectionRouteRestored", true);
         workflow.close();
         NativeUi.open(parent);
         next(12);
+      }
+      case 15 -> {
+        hiddenFieldUnchangedSource();
+        if (!press("Document actions…")) return null;
+        next(16);
+      }
+      case 16 -> {
+        if (!press("Undo")) return null;
+        next(17);
+      }
+      case 17 -> {
+        if (UiProbe.hasButton(root, "Undo") || !rawFresh().equals(initialFresh)) return null;
+        hiddenFieldUnchangedSource();
+        result.addProperty("hiddenFreshUndo", true);
+        pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
+        next(18);
+      }
+      case 18 -> {
+        if (!press("Document actions…")) return null;
+        next(19);
+      }
+      case 19 -> {
+        if (!press("Redo")) return null;
+        next(20);
+      }
+      case 20 -> {
+        if (UiProbe.hasButton(root, "Redo") || !rawFresh().equals(expected.fresh().name()))
+          return null;
+        hiddenFieldUnchangedSource();
+        beforeDefaults = editor.view().snapshot().orElseThrow().draft().root();
+        result.addProperty("hiddenFreshRedo", true);
+        pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
+        next(21);
+      }
+      case 21 -> {
+        if (!press("Document actions…")) return null;
+        next(22);
+      }
+      case 22 -> {
+        if (!press("Defaults")) return null;
+        next(23);
+      }
+      case 23 -> {
+        if (UiProbe.hasButton(root, "Defaults")
+            || !editor.view().snapshot().orElseThrow().draft().root().equals(declaredDefaults))
+          return null;
+        hiddenFieldUnchangedSource();
+        result.addProperty("hiddenFreshDefaults", true);
+        pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
+        next(24);
+      }
+      case 24 -> {
+        if (!press("Document actions…")) return null;
+        next(25);
+      }
+      case 25 -> {
+        if (!press("Undo")) return null;
+        next(26);
+      }
+      case 26 -> {
+        if (UiProbe.hasButton(root, "Undo")
+            || !editor.view().snapshot().orElseThrow().draft().root().equals(beforeDefaults))
+          return null;
+        hiddenFieldUnchangedSource();
+        if (!rawFresh().equals(expected.fresh().name()) || !editor.view().dirty())
+          throw new IllegalStateException(
+              "Defaults Undo did not restore the complete pending draft");
+        result.addProperty("hiddenFreshDefaultsUndo", true);
+        pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
+        next(27);
+      }
+      case 27 -> {
+        hiddenFieldUnchangedSource();
+        if (!press("Review changes…")) return null;
+        next(28);
+      }
+      case 28 -> {
+        var review = workflow.inspection().flatMap(value -> value.reviewedInput());
+        if (review.isEmpty()) return null;
+        var fresh =
+            review.orElseThrow().entries().stream()
+                .filter(entry -> entry.path().equals(FRESH))
+                .findFirst()
+                .orElseThrow(() ->
+                    new IllegalStateException(
+                        "Complete draft review omitted hidden Fresh Objects"));
+        if (!com.google.gson.JsonParser.parseString(fresh.baseline())
+                .getAsString()
+                .equals(initialFresh)
+            || !com.google.gson.JsonParser.parseString(fresh.draft())
+                .getAsString()
+                .equals(expected.fresh().name()))
+          throw new IllegalStateException("Review lost the hidden field's real values");
+        if (!Arrays.equals(original, Files.readAllBytes(settings))
+            || !generation.equals(PreviewProbeAccess.generation(PreviewProbeAccess.activePack())))
+          throw new IllegalStateException("Review saved or applied the pending draft");
+        result.addProperty("hiddenFreshReview", true);
+        result.addProperty("reviewedFreshBaseline", fresh.baseline());
+        result.addProperty("reviewedFreshDraft", fresh.draft());
+        pending = WorkflowReveal.document(workflow, StyleSettingsStore.DEFINITION);
+        next(2);
       }
       case 12 -> {
         if (workflow.isOpen() || editor.isOpen() || NativeUi.current() != parent) return null;
@@ -232,6 +472,31 @@ final class SavedStatusProbe {
         .map(AbstractWidget.class::cast)
         .anyMatch(
             widget -> widget.visible && widget.getMessage().getString().equals(expectedCaption));
+  }
+
+  private String rawFresh() {
+    return ((DraftNode.Scalar) editor.view().snapshot().orElseThrow().draft().at(FRESH)).raw();
+  }
+
+  private void hiddenFieldUnchangedSource() throws Exception {
+    if (editor.form().fieldControl(FRESH).isPresent())
+      throw new IllegalStateException(
+          "Appearance still renders the integration's Fresh Objects field");
+    if (!Arrays.equals(original, Files.readAllBytes(settings))
+        || !generation.equals(PreviewProbeAccess.generation(PreviewProbeAccess.activePack())))
+      throw new IllegalStateException("Navigation or document history saved or applied settings");
+  }
+
+  private void historyUnchanged() throws Exception {
+    if (workflow.editor(StyleSettingsStore.DEFINITION) != editor
+        || workflow.documents().size() != 1
+        || !editor.view().dirty()
+        || !historyDraft.equals(editor.view().snapshot().orElseThrow().draft().root())
+        || !Arrays.equals(navigationSource, Files.readAllBytes(settings))
+        || !historyGeneration.equals(
+            PreviewProbeAccess.generation(PreviewProbeAccess.activePack())))
+      throw new IllegalStateException(
+          "Page history changed its owner, draft, source, or resources");
   }
 
   private boolean press(String caption) {

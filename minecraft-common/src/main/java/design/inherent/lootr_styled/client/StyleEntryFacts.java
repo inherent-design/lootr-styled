@@ -35,13 +35,13 @@ final class StyleEntryFacts {
             ClientEntryFacts.applicability(
                 ClientEntryFacts.Applicability.CLIENT,
                 Component.literal(
-                    "Changes appearance on this client; no server setting is changed.")),
+                    "Changes appearance on this client. Server settings stay unchanged.")),
             new ClientEntryFacts.Fact(
                 ClientEntryMetadata.Kind.APPLICATION_REQUIREMENT,
                 ClientEntryFacts.Icon.RELOAD,
                 Component.literal("Reload resources"),
                 Component.literal(
-                    "Save settings, then reload resources to update appearance. Saving alone does not reload resources.")));
+                    "Save settings, then reload resources. Saving alone does not reload resources.")));
     return new ClientEntryFacts(
         facts, status(path, view, application, reloading, observedSavedRevision, appliedRevision));
   }
@@ -57,30 +57,30 @@ final class StyleEntryFacts {
       return status(
           ClientEntryFacts.State.PENDING_APPLICATION,
           "Reloading resources",
-          "The resource reload is still running. Its application is not confirmed yet.");
+          "Resource reload is still running. Appearance is not confirmed yet.");
     switch (application.state()) {
       case FAILED:
         return status(
             ClientEntryFacts.State.FAILED,
             "Resource reload failed",
             application.message()
-                + " Inspect resources before retrying; a confirmed save is retained.");
+                + " Inspect resources before retrying. Confirmed saves are kept.");
       case REFUSED:
         return status(
             ClientEntryFacts.State.UNAVAILABLE,
             "Resource reload unavailable",
-            application.message() + " Inspect resources and the saved settings before retrying.");
+            application.message() + " Inspect resources and saved settings first.");
       case CANCELLED:
         return status(
             ClientEntryFacts.State.UNKNOWN,
             "Reload outcome unknown",
-            "Cancellation does not confirm rollback. Inspect resources and the saved settings before retrying.");
+            "Cancellation does not confirm rollback. Inspect resources and saved settings first.");
       case UNKNOWN:
         if (application.code() != StyleApplication.Code.NOT_RELOADED)
           return status(
               ClientEntryFacts.State.UNKNOWN,
               "Reload outcome unknown",
-              application.message() + " Inspect resources and the saved settings before retrying.");
+              application.message() + " Inspect resources and saved settings first.");
         break;
       default:
         break;
@@ -89,28 +89,28 @@ final class StyleEntryFacts {
       return status(
           ClientEntryFacts.State.PENDING_APPLICATION,
           "Unsaved changes",
-          "This setting has unsaved changes. Save settings, then reload resources to use it.");
+          "This setting has unsaved changes. Save settings, then reload resources.");
     if (observedSavedRevision.isEmpty() || view.snapshot().isEmpty())
       return status(
           ClientEntryFacts.State.UNKNOWN,
           "Saved state not confirmed",
-          "No valid saved settings were observed. Inspect the saved settings before retrying.");
+          "No valid saved settings were observed. Inspect saved settings before retrying.");
     if (!observedSavedRevision.orElseThrow().equals(view.snapshot().orElseThrow().sourceRevision()))
       return status(
           ClientEntryFacts.State.UNKNOWN,
           "Saved source changed",
-          "The settings file changed since this editor read it. Inspect resources and reload the saved settings before continuing.");
+          "Saved settings changed outside this editor. Inspect resources, then use Reload saved.");
     if (appliedRevision.isPresent()) {
       if (appliedRevision.equals(observedSavedRevision)) return Optional.empty();
       return status(
           ClientEntryFacts.State.PENDING_APPLICATION,
           "Saved; reload needed",
-          "These saved settings have not been confirmed in the loaded resources. Reload resources to use them.");
+          "Saved settings are not confirmed applied. Reload resources to apply saved settings.");
     }
     return status(
         ClientEntryFacts.State.UNKNOWN,
         "Reload not confirmed",
-        "No matching successful resource reload is recorded. Inspect resources for the last reload result.");
+        "No matching reload has been confirmed. Inspect resources for the last result.");
   }
 
   private static Optional<ClientEntryFacts.Status> status(

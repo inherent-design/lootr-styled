@@ -22,6 +22,8 @@ final class StyleWorkspace {
   static final DocumentId APPEARANCE = DocumentId.parse("lootr_styled:appearance");
   static final DocumentId SETTINGS = DocumentId.parse("lootr_styled:settings_group");
   static final DocumentId PROFILES = DocumentId.parse("lootr_styled:profiles_page");
+  static final DocumentId FRESH_ANIMATIONS = DocumentId.parse("lootr_styled:fresh_animations");
+  static final DocumentId FRESH_OBJECTS = DocumentId.parse("lootr_styled:fresh_objects");
   // Match the existing native-qualified domain envelope; oversized previews refuse explicitly.
   static final GraphicLimits PREVIEW_LIMITS =
       new GraphicLimits(
@@ -52,22 +54,31 @@ final class StyleWorkspace {
                 DestinationId.parse("lootr_styled:home"),
                 Component.literal("Home"),
                 Component.literal("Change how Lootr containers look."),
-                List.of(new DestinationId(SETTINGS), new DestinationId(PROFILES))))
+                List.of(
+                    new DestinationId(SETTINGS),
+                    new DestinationId(FRESH_ANIMATIONS),
+                    new DestinationId(PROFILES))))
         .withView(profiles);
   }
 
   static ClientWorkflowLayout.Category settings() {
     return new ClientWorkflowLayout.Category(
         SETTINGS,
-        Component.literal("Settings"),
-        Component.literal("Choose models and artwork, and configure resource-pack support."));
+        Component.literal("Appearance"),
+        Component.literal("Choose appearance and resource-pack support."));
+  }
+
+  static ClientWorkflowLayout.Category freshObjects() {
+    return new ClientWorkflowLayout.Category(
+        FRESH_ANIMATIONS,
+        Component.literal("Fresh Objects"),
+        Component.literal("Optional Fresh Animations + FA+Objects support."));
   }
 
   static ClientWorkflowLayout.Category profiles() {
     return new ClientWorkflowLayout.Category(
         PROFILES,
         Component.literal("Profiles"),
-        Component.literal(
-            "Browse profiles, try their shapes or textures, and choose what to use."));
+        Component.literal("Browse, preview, and select profiles."));
   }
 }

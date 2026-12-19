@@ -50,6 +50,8 @@ final class ComposedBranchesProbe {
     LAYOUT_WIDE,
     LAYOUT_NARROW,
     LAYOUT_RETURN,
+    LAYOUT_TINY,
+    LAYOUT_TINY_RETURN,
     LIFECYCLE_HIDE,
     LIFECYCLE_REOPEN,
     CLOSED
@@ -91,6 +93,7 @@ final class ComposedBranchesProbe {
   private JsonObject mediaFrame;
   private long mediaStart, mediaLast;
   private final boolean layoutReview;
+  private final boolean scalarTrace;
   private int[] originalWindow;
   private java.util.Map<String, String> layoutRequests;
   private Object layoutCamera;
@@ -112,6 +115,8 @@ final class ComposedBranchesProbe {
     animated = Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-chest-motion"));
     recordMedia = Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-motion-media"));
     layoutReview = Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-layout-review"));
+    scalarTrace =
+        Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-scalar-reflow-trace"));
     lifecycleReview =
         Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-lifecycle-review"));
     trapped = Files.exists(mc.gameDirectory.toPath().resolve(".lootr-styled-motion-trapped"));
@@ -409,6 +414,8 @@ final class ComposedBranchesProbe {
           if (!Files.exists(request)) Files.writeString(request, "original-lid-input-ready\n");
           return null;
         }
+        if (scalarTrace)
+          result.add("scalarGestureTrace", ScalarGestureTrace.arm(root, editor.form(), slider));
         result.add("scrubBeforePress", sliderState(slider));
         if (!NativeBindings.pointerDown(
             root, slider.getX() + slider.getWidth() * .3, slider.getY() + slider.getHeight() / 2.0))
@@ -422,6 +429,8 @@ final class ComposedBranchesProbe {
         var sample = CompositionProbeAccess.sample();
         var state = state(composition);
         result.add("scrubFirst", subject);
+        if (ScalarGestureTrace.cancelled())
+          throw new IllegalStateException("Original lid capture cancelled: " + result);
         if (!subject.get("gesture").getAsBoolean()
             || sample == null
             || sample.playing()
@@ -562,7 +571,7 @@ final class ComposedBranchesProbe {
         if (FrameAudit.rootSequence(root) - navigationFrame < 6) return null;
         if (!image(mc, "comparison-layout-wide")) return null;
         observeLayout("wide", true, composition);
-        NativeBindings.resizeWindow(mc, 360, 700);
+        NativeBindings.resizeWindow(mc, 600, 700);
         navigationFrame = FrameAudit.rootSequence(root);
         next(Phase.LAYOUT_NARROW);
       }
@@ -579,6 +588,38 @@ final class ComposedBranchesProbe {
         if (!image(mc, "comparison-layout-returned")) return null;
         observeLayout("returned", null, composition);
         result.addProperty("responsiveAppearanceRetained", true);
+        NativeBindings.resizeWindow(mc, 360, 700);
+        navigationFrame = FrameAudit.rootSequence(root);
+        next(Phase.LAYOUT_TINY);
+      }
+      case LAYOUT_TINY -> {
+        if (FrameAudit.rootSequence(root) - navigationFrame < 6) return null;
+        var panelField = root.getClass().getDeclaredField("panel");
+        panelField.setAccessible(true);
+        var panel = panelField.get(root);
+        var problemsField = panel.getClass().getDeclaredField("layoutProblems");
+        problemsField.setAccessible(true);
+        var problems = (java.util.List<?>) problemsField.get(panel);
+        var notices = new JsonArray();
+        for (var problem : problems) {
+          var noticeMethod = problem.getClass().getDeclaredMethod("notice");
+          noticeMethod.setAccessible(true);
+          var notice = noticeMethod.invoke(problem);
+          var labelField = notice.getClass().getDeclaredField("label");
+          labelField.setAccessible(true);
+          notices.add(((net.minecraft.network.chat.Component) labelField.get(notice)).getString());
+        }
+        result.add("belowMinimumNotices", notices);
+        result.addProperty("belowMinimumWidth", root.width);
+        if (notices.isEmpty())
+          throw new IllegalStateException("Below-minimum layout did not report its refusal");
+        result.addProperty("belowMinimumRefusesWithoutEffects", true);
+        NativeBindings.resizeWindow(mc, originalWindow[0], originalWindow[1]);
+        navigationFrame = FrameAudit.rootSequence(root);
+        next(Phase.LAYOUT_TINY_RETURN);
+      }
+      case LAYOUT_TINY_RETURN -> {
+        if (FrameAudit.rootSequence(root) - navigationFrame < 6) return null;
         editField(ARTWORK, baseline.artwork().toString());
         next(Phase.ANIMATED_RESTORED);
       }
@@ -657,11 +698,8 @@ final class ComposedBranchesProbe {
           lifecycleSubject = CompositionProbeAccess.subjectState();
           retiredPort = composition.framePorts().get("current");
           pending =
-              workflow
-                  .navigation()
-                  .open(new ClientDestination.Home())
-                  .completion()
-                  .toCompletableFuture();
+              WorkflowReveal.field(
+                  workflow, StyleSettingsStore.DEFINITION, FieldPath.ROOT.field("freshObjects"));
           next(Phase.LIFECYCLE_HIDE);
           return null;
         }
@@ -669,6 +707,9 @@ final class ComposedBranchesProbe {
         next(Phase.CLOSED);
       }
       case LIFECYCLE_HIDE -> {
+        if (editor.form().fieldControl(FieldPath.ROOT.field("freshObjects")).isEmpty()) return null;
+        if (editor.form().fieldControl(MODELS).isPresent())
+          throw new IllegalStateException("Integration retained an Appearance field");
         if (host.nativeOwnership().bytes() != 0
             || host.nativeOwnership().resources() != 0
             || host.retainedInput().bytes() != 0
@@ -678,6 +719,7 @@ final class ComposedBranchesProbe {
         if (!retiredPort.state().closed())
           throw new IllegalStateException("Hiding Appearance retained its changing frame port");
         result.addProperty("hiddenFinalLedgersZero", true);
+        result.addProperty("integrationPageRetiredPreview", true);
         pending = WorkflowReveal.field(workflow, StyleSettingsStore.DEFINITION, MODELS);
         next(Phase.LIFECYCLE_REOPEN);
       }
@@ -1078,9 +1120,16 @@ final class ComposedBranchesProbe {
     topField.setAccessible(true);
     bottomField.setAccessible(true);
     int top = topField.getInt(panel), bottom = bottomField.getInt(panel);
-    if (widget.getHeight() > bottom - top)
-      throw new IllegalStateException("Viewport cannot fit this fixture's available page height");
-    int direction = widget.getY() < top ? 1 : widget.getY() + widget.getHeight() > bottom ? -1 : 0;
+    int targetTop = widget.getY(), targetBottom = widget.getY() + widget.getHeight();
+    AbstractWidget paired = null;
+    if (name.equals("chest-motion-pair")) {
+      paired = widget("B: Selected appearance");
+      targetTop = Math.min(targetTop, paired.getY());
+      targetBottom = Math.max(targetBottom, paired.getY() + paired.getHeight());
+    }
+    if (targetBottom - targetTop > bottom - top)
+      throw new IllegalStateException("Requested viewports cannot fit this fixture's page height");
+    int direction = targetTop < top ? 1 : targetBottom > bottom ? -1 : 0;
     var scrollField = ScrollFrame.class.getDeclaredField("scrollDistance");
     scrollField.setAccessible(true);
     var trace =
@@ -1096,6 +1145,12 @@ final class ComposedBranchesProbe {
     observation.addProperty("rootHeight", root.height);
     observation.addProperty("viewportY", widget.getY());
     observation.addProperty("viewportHeight", widget.getHeight());
+    observation.addProperty("targetTop", targetTop);
+    observation.addProperty("targetBottom", targetBottom);
+    if (paired != null) {
+      observation.addProperty("pairedY", paired.getY());
+      observation.addProperty("pairedHeight", paired.getHeight());
+    }
     observation.addProperty("top", top);
     observation.addProperty("bottom", bottom);
     observation.addProperty("scrollBefore", scrollField.getFloat(panel));
