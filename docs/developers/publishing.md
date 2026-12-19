@@ -82,12 +82,12 @@ Creating or changing a provider project is separate from file delivery. Completi
 
 Use **1024×1024 for the square logo master** and **2048×512 for the horizontal header master** as dimension references. These master sizes and the platform-specific export sizes below are project recommendations, not platform requirements.
 
-| Artwork | Optional editable starter                              | Stable PNG destination |
+| Artwork | Editable master                                        | Stable PNG destination |
 | ------- | ------------------------------------------------------ | ---------------------- |
 | Logo    | [assets/logo.fig](../../assets/logo.fig), 1024×1024    | `assets/logo.png`      |
 | Header  | [assets/header.fig](../../assets/header.fig), 2048×512 | `assets/header.png`    |
 
-The starters are OpenPencil/Figma `.fig` documents, each with an Artwork page and one empty, transparent design frame. Use them or choose another editor and source format; they are not finished branding, and no blank PNG exports are supplied.
+The masters are OpenPencil/Figma `.fig` documents, each with an Artwork page and one selected design frame. Export that frame to its matching PNG; use another editor or source format if needed, while preserving these dimensions and destinations.
 
 Keep editable originals under `assets/` and the finished PNG destinations stable. Menu copies and provider-specific resized uploads use their separate target sizes below; an image export does not add loader metadata.
 

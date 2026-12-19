@@ -1,6 +1,10 @@
-[![Styled containers beside a vanilla chest in a shader-lit Minecraft build](docs/images/lootr-artwork-showcase.webp)](docs/images/lootr-artwork-showcase.webp)
+<p align="center">
+  <a href="docs/images/lootr-artwork-showcase.webp"><img src="docs/images/lootr-artwork-showcase.webp" alt="Styled containers beside a vanilla chest in a shader-lit Minecraft build" width="960"></a>
+</p>
 
-Default artwork in a staged scene with shaders.
+<p align="center">
+  <a href="assets/header.png"><img src="assets/header.png" alt="Lootr: Styled — a visual overhaul for Lootr chests and barrels" width="960"></a>
+</p>
 
 # Lootr: Styled
 
